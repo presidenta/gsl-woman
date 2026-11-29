@@ -5,10 +5,12 @@ import { icons } from '../ui/icons.js';
 import * as circles from './circles.js';
 import { foldCard } from '../ui/fold.js';
 import { photoOf } from '../photos/photos.js';
+import { weekendQuestions, textsOf as wt } from '../weekend-talk/questions.js';
+import * as side from '../side/side.js';
 
 /* «РАЗГОВОР ПАРЫ» — седьмой день недели (владелец 13.11.2026: «день обсуждений, итогов и разговоров»; ТЗ раздел 7).
-   Сверху — «Итоги недели» (plan.weekReview: как прошла неделя, кто как себя вёл, что улучшить — по вопросам Готтманов,
-   владелец 15.11.2026), ниже — тема недели и три вопроса (plan.talk, сервер gsl/talks/). «Мы поговорили»: в паре — отметка в
+   С 255 (владелец 29.11.2026) — четыре вопроса выходного (js/weekend-talk/): как мы · один вопрос темы недели (plan.talk,
+   сервер gsl/talks/) · мой шаг · дело; вместо шести «Итогов недели» и трёх вопросов темы. «Мы поговорили»: в паре — отметка в
    контуре (talk, id «неделя.участник»), видна обоим; без пары — на этом телефоне (talks-local). */
 
 const LOCAL = 'talks-local';
@@ -57,14 +59,14 @@ export function talkCard(ctx, plan) {
     points: s.mine ? 1 : 0,
     body: [
     photoOf('talk'), // карточки с вопросами у костра — js/photos/
-    h('p', { class: 'card__text faint' }, t('us.talk.lead')),
-    ...(plan.weekReview ? [
-      h('p', { class: 'caps talk__theme-label' }, plan.weekReview.title),
-      h('ol', { class: 'talk__questions' }, ...plan.weekReview.questions.map((q) => h('li', {}, q))),
-    ] : []),
-    h('p', { class: 'caps talk__theme-label' }, t('us.talk.theme')),
-    h('h2', { class: 'card__title talk__theme' }, plan.talk.title),
-    h('ol', { class: 'talk__questions' }, ...plan.talk.questions.map((q) => h('li', {}, q))),
+    // Четыре вопроса выходного (js/weekend-talk/, владелец 29.11.2026): как мы · тема недели · мой шаг · дело —
+    // вместо шести «Итогов недели» и трёх вопросов темы («10 вопросов на выходные — каторга»)
+    h('p', { class: 'card__text faint' }, wt(ctx.lang).lead),
+    h('ol', { class: 'talk__questions talk__questions--weekend' }, ...weekendQuestions({ week: plan.week, talk: plan.talk, side: side.get(), lang: ctx.lang })
+      .map((q) => h('li', {},
+        h('span', { class: 'caps talk__theme-label' }, q.label),
+        h('span', { class: 'talk__q' }, q.text),
+        q.note ? h('span', { class: 'talk__q-note faint' }, q.note) : null))),
     h('div', { class: 'card__actions' },
       h('button', {
         type: 'button',

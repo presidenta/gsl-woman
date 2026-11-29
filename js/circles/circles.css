@@ -726,6 +726,12 @@
 
 .talk__questions li::marker { color: var(--c-gold); font-weight: 800; }
 
+/* Четыре вопроса выходного (js/weekend-talk/, с 255): подпись золотом, вопрос, под ним — тихое пояснение */
+.talk__questions--weekend { gap: var(--sp-3); }
+.talk__questions--weekend .talk__theme-label { display: block; margin-top: 0; font-size: var(--fs-sm); }
+.talk__questions--weekend .talk__q { display: block; }
+.talk__questions--weekend .talk__q-note { display: block; margin-top: var(--sp-1); font-size: var(--fs-sm); }
+
 .talk__note {
   margin-top: var(--sp-3);
   color: var(--c-text-dim);
