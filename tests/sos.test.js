@@ -38,6 +38,15 @@ test('Скорая помощь: партнёр подставлен по час
   assert.doesNotMatch(all(m), /спокойна сама|я тебя обняла|Я почувствовала…|тебе самой|Ты не виновата/);
 });
 
+test('Скорая помощь: только международные номера — без стран (владелец 29.11.2026: «международный сайт»)', () => {
+  for (const side of ['woman', 'man']) {
+    const text = all(content(side));
+    assert.doesNotMatch(text, /Украин|Росси|7333|8-800|116 123|10[23]/);
+    assert.match(text, /112/);
+    assert.match(text, /findahelpline\.com/);
+  }
+});
+
 test('Скорая помощь: надписи плашки на трёх языках, у каждой части свои фразы-якоря', () => {
   for (const lang of ['ru', 'ua', 'en']) {
     const T = sosText(lang);
@@ -58,6 +67,8 @@ test('Чепмен: тест дословно — 16 строк по 4 слов�
   assert.equal(tables.length, 4);
   for (const t of tables) assert.deepEqual(t.entries.map((e) => e.text), ['Эмоции', 'Мысли', 'Поступки', 'Климат отношений']);
   const m = chapmanItem('man');
-  assert.doesNotMatch(all(m), /где я была резкой|«Я почувствовала…», а не|я была неправа/);
-  assert.match(all(m), /где я был резким/);
+  for (const c of [w, m]) for (const str of strings(c)) assert.doesNotMatch(str, /[{}|]/, `осталась заготовка рода: ${str.slice(0, 80)}`);
+  assert.match(all(w), /Где я была резкой/);
+  assert.match(all(m), /Где я был резким/);
+  assert.match(all(m), /Я почувствовал…, когда…/);
 });
