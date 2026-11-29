@@ -39,6 +39,25 @@
   margin-top: var(--sp-2);
 }
 
+/* Остальные списки-сетки рядом с фото — тоже обычным блоком (владелец 29.11.2026: «под каждой фотографией должен быть
+   текст, текст обтекает и заполняет пустое пространство»): «Правила нашего дома», источники, цитаты «Поиска», вопросы
+   «Первого свидания», списки «Языков любви». Сетка вставала узкой колонкой рядом с фото, под фото — пустота */
+.has-photo :is(.help__rules, .help__source-list, .search-quotes, .meet__list, .love-why__list, .love-kinds) {
+  display: block;
+}
+
+.has-photo :is(.help__rules, .meet__list, .love-why__list) > * + * {
+  margin-top: var(--sp-2);
+}
+
+.has-photo .help__source-list > * + * {
+  margin-top: var(--sp-1);
+}
+
+.has-photo :is(.search-quotes, .love-kinds) > * + * {
+  margin-top: var(--sp-3);
+}
+
 /* «Я-сообщение»: пример течёт вокруг фото; рамки строк («как обычно» / «по-новому») встают рядом с фото, не под ним */
 .has-photo .imsg__example {
   display: block;

@@ -48,6 +48,7 @@ import * as circles from './circles/circles.js';
 import * as shortcut from './shortcut/shortcut.js'; // своя кнопка на панели (239)
 import * as listen from './listen/listen.js'; // «Слушать»: телефон читает книги вслух (250)
 import * as foldEnd from './fold-end/fold-end.js'; // конец раздела: черта и «Свернуть» внизу раскрытого (254)
+import * as keepOpen from './keep-open/keep-open.js'; // раскрытое остаётся раскрытым при перерисовке (29.11.2026)
 import { watchHabits } from './circles/goals-model.js';
 // Детский кабинет: телефон ребёнка или его дела ждут родителя — красная точка на «Мы» (kids/alerts.js)
 import { kidAlerts } from './kids/alerts.js';
@@ -345,7 +346,9 @@ function draw() {
     return;
   }
 
-  // Каркас пересобирается целиком, чтобы смена языка сразу дошла до шапки и панели
+  // Каркас пересобирается целиком, чтобы смена языка сразу дошла до шапки и панели. Перерисовка того же экрана не
+  // сворачивает открытые главы и не сбрасывает прокрутку (js/keep-open/: «Слушать» больше не выбивает из книги)
+  const keep = keepOpen.snapshot(shell?.view);
   shell = buildShell();
   const name = router.currentRoute() || router.routeName();
   const screen = { today, journal: journalScreen, path, goals: goalsScreen, settings: settingsScreen, love: loveScreen, meet: meetScreen, search: searchScreen, help: helpScreen, archive: archiveScreen, redflag: redflagScreen, sos: sosScreen, intim: intimScreen, us: usScreen, anketa: anketaScreen, charts: chartsScreen }[name] || today;
@@ -376,6 +379,7 @@ function draw() {
   shortcut.decorate(name, shell.view); // в разделах для чтения и анкетах: ленточка закладки и «Продолжить с закладки»
   listen.decorate(name, shell.view); // там же — кнопки «Слушать» у книг и глав; ушли с экрана — чтение стоп
   foldEnd.decorate(shell.view); // и конец у каждого раздела: золотая черта и «Свернуть» внизу (js/fold-end/)
+  keepOpen.restore(shell.view, keep);
   // Пришли из «Кванта» за значком — лист с кнопкой, как только вход и первая настройка позади
   install.offerIfRequested();
 }

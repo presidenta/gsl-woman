@@ -372,6 +372,7 @@ self.GSL_FILES = [
   './js/intim/weekend.js',
   './js/journal/journal.js',
   './js/journal/morning-log.js',
+  './js/keep-open/keep-open.js',
   './js/kids/ages.js',
   './js/kids/alerts.js',
   './js/kids/careers.js',
