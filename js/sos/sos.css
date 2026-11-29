@@ -3,7 +3,14 @@
 .sos__alarm > .help__folder-summary .help__folder-title,
 .sos__alarm .help__section-title {
   color: var(--c-red-flag);
-  font-weight: 700;
+  /* 600, а не 700: очень жирный красный на тёмном фоне «расплывается» (владелец 29.11.2026: «буквы нечёткие») */
+  font-weight: 600;
+}
+
+/* Спокойная часть красного названия — обычным цветом текста: «Панические атаки. Что делать? Скорая помощь»
+   (владелец 29.11.2026: золото на красном нечитабельно — «сделай белым, как обычный текст») */
+.sos__alarm .sos__calm {
+  color: var(--c-text);
 }
 .sos__alarm > .help__folder-summary .help__chevron {
   color: var(--c-red-flag);

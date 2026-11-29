@@ -18,14 +18,14 @@ export function sosPlate(lang) {
   return plateLink({ href: '#/sos', cls: 'plate--red', icon: icons.medic, title: T.title, lead: T.lead[sideOf()] });
 }
 
-/** Часть названия раздела — золотом, как в остальном приложении (`.gold-text`): «Панические атаки. Что делать? Скорая
-    помощь» — «Что делать?» золотом внутри красного названия (владелец 29.11.2026). */
-function goldPart(node, part) {
+/** Спокойная часть красного названия — обычным цветом текста (`.sos__calm`): «Панические атаки. Что делать? Скорая
+    помощь» — «Что делать?» белым (владелец 29.11.2026: золото на красном нечитабельно). */
+function calmPart(node, part) {
   const title = node.querySelector('.help__folder-title');
   const text = title?.textContent || '';
   const at = text.indexOf(part);
   if (at < 0) return;
-  title.replaceChildren(text.slice(0, at), h('span', { class: 'gold-text' }, part), text.slice(at + part.length));
+  title.replaceChildren(text.slice(0, at), h('span', { class: 'sos__calm' }, part), text.slice(at + part.length));
 }
 
 export function render(view, ctx) {
@@ -41,7 +41,7 @@ export function render(view, ctx) {
     h('div', { class: 'card sos' }, ...groups.map((g) => {
       const node = folder(g);
       if (g.alarm) node.classList.add('sos__alarm');
-      if (g.gold) goldPart(node, g.gold);
+      if (g.calm) calmPart(node, g.calm);
       // «Читать в книге» — разделы о детях ведут в книгу «Пять путей к сердцу ребёнка» (js/books/kids-heart/)
       if (g.link) node.querySelector('.help__folder-body')?.append(h('p', { class: 'sos__read' }, h('a', { class: 'kp-read', href: g.link.href }, g.link.text)));
       return node;
