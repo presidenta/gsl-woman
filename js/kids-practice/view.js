@@ -1,13 +1,14 @@
 import { h } from '../core/dom.js';
 import { icons } from '../ui/icons.js';
 import { plateLink } from '../ui/plate.js';
-import { ANGER } from '../books/kids-heart/parts/p6.js';
-import { KIDS_HEART_HREF } from '../books/kids-heart/index.js';
+import { KIDS_HEART_HREF, ladderTop } from '../books/kids-heart/index.js';
 import { practiceText } from './texts.js';
-import { LANGS, weekOf, pastWeeks, stateOf, setVessel, toggleHour, addChoice, undoChoice, countsOf, leadersOf, hoursLast4 } from './practice.js';
+import { KIND, LANGS, weekOf, pastWeeks, vesselOf, hourBy, hoursLast4, choicesOf, countsOf, leadersOf, hasMyChoice,
+  setVessel, toggleHour, addChoice, undoChoice } from './practice.js';
 
 /* ПРАКТИКИ В КАБИНЕТЕ РОДИТЕЛЯ («Мы» → «Семья» → «Дети»): плашка книги сверху и у каждого ребёнка — сосуд любви
-   0–10, «наш час на неделе», «выбор из двух», памятка «Лестница гнева». У каждой практики — «Читать в книге». */
+   0–10, «наш час на неделе» у каждого родителя, «выбор из двух», памятка «Лестница гнева». Отметки — общие записи
+   семьи: оба родителя видят, кто что отметил, и ведут практики вместе. У каждой практики — «Читать в книге». */
 
 /** Плашка книги — над карточками детей (и когда детей ещё нет). */
 export function bookPlate(lang) {
@@ -17,42 +18,47 @@ export function bookPlate(lang) {
 
 const readLink = (T) => h('a', { class: 'kp-read', href: KIDS_HEART_HREF }, T.read);
 
-// Вершина «Лестницы гнева» — дословно из книги (первая ступень главы 10)
-const ladderTop = () => ANGER.sections.find((s) => s.title.startsWith('Лестница гнева')).entries[0].text;
 
-/** Блок практик ребёнка — раскрывается по нажатию. */
-export function kidPractice(ctx, circleId, kid) {
+/** Блок практик ребёнка — раскрывается по нажатию. api — familyApi семьи, parents — родители семьи. */
+export function kidPractice(ctx, api, parents, kid) {
   const T = practiceText(ctx.lang);
-  const s = stateOf(circleId, kid.id);
+  const records = api.items(KIND);
   const week = weekOf();
-  const now = s.vessel[week];
-  const past = pastWeeks(4).map((w) => s.vessel[w]).filter((v) => v !== undefined);
-  const counts = countsOf(s.choices);
-  const leaders = leadersOf(s.choices);
+  const now = vesselOf(records, kid.id, week);
+  const past = pastWeeks(4).map((w) => vesselOf(records, kid.id, w)?.value).filter((v) => v !== undefined);
+  const choices = choicesOf(records, kid.id);
+  const counts = countsOf(choices);
+  const leaders = leadersOf(choices);
+  const hours = hourBy(records, kid.id, week);
   const redo = (fn) => () => { fn(); ctx.rerender(); };
 
   return h('details', { class: 'kp' },
     h('summary', { class: 'kid-sub kp__summary' }, T.title),
-    // 1. Сосуд любви
+    h('p', { class: 'faint kp__meta' }, T.shared),
+    // 1. Сосуд любви — одна оценка на неделю, общая
     h('div', { class: 'kp__part' },
       h('h5', { class: 'kp__title' }, T.vesselTitle),
       h('p', { class: 'faint' }, T.vesselLead.replace('{name}', kid.name)),
       h('div', { class: 'kp__scale', role: 'group', 'aria-label': T.vesselTitle },
         ...Array.from({ length: 11 }, (_, n) => h('button', {
           type: 'button',
-          class: `kp__num${now === n ? ' is-on' : ''}`,
-          'aria-pressed': String(now === n),
-          onclick: redo(() => setVessel(circleId, kid.id, n)),
+          class: `kp__num${now?.value === n ? ' is-on' : ''}`,
+          'aria-pressed': String(now?.value === n),
+          onclick: redo(() => setVessel(api, kid.id, n)),
         }, String(n)))),
+      now ? h('p', { class: 'faint kp__meta' }, T.vesselBy.replace('{name}', api.name(now.by))) : null,
       past.length ? h('p', { class: 'faint kp__meta' }, T.vesselPast.replace('{list}', past.join(' · '))) : null),
-    // 2. Наш час
+    // 2. Наш час — у каждого родителя свой
     h('div', { class: 'kp__part' },
       h('h5', { class: 'kp__title' }, T.hourTitle),
       h('p', { class: 'faint' }, T.hourLead),
-      h('button', { type: 'button', class: `btn ${s.hour[week] ? 'btn--gold' : 'btn--ghost'} kp__btn`, onclick: redo(() => toggleHour(circleId, kid.id)) },
-        s.hour[week] ? T.hourDone : T.hourMark),
-      h('p', { class: 'faint kp__meta' }, T.hourCount.replace('{n}', hoursLast4(s.hour)))),
-    // 3. Выбор из двух
+      h('button', { type: 'button', class: `btn ${hours.includes(api.me) ? 'btn--gold' : 'btn--ghost'} kp__btn`, onclick: redo(() => toggleHour(api, kid.id)) },
+        hours.includes(api.me) ? T.hourDone : T.hourMark),
+      h('ul', { class: 'kp__parents' }, ...parents.map((p) => h('li', {},
+        h('span', { class: hours.includes(p.id) ? 'gold-text' : 'faint' }, hours.includes(p.id) ? '✓' : '—'), ' ',
+        h('b', {}, api.name(p.id)), ' · ',
+        h('span', { class: 'faint' }, T.hourCount.replace('{n}', hoursLast4(records, kid.id, p.id))))))),
+    // 3. Выбор из двух — выборы обоих родителей складываются
     h('div', { class: 'kp__part' },
       h('h5', { class: 'kp__title' }, T.choiceTitle),
       h('p', { class: 'faint' }, T.choiceLead),
@@ -60,16 +66,19 @@ export function kidPractice(ctx, circleId, kid) {
         ...LANGS.map((l) => h('button', {
           type: 'button',
           class: `kp__choice${leaders.includes(l) ? ' is-on' : ''}`,
-          onclick: redo(() => addChoice(circleId, kid.id, l)),
+          onclick: redo(() => addChoice(api, kid.id, l)),
         }, `${T.langs[l]} · ${counts[l]}`))),
       h('p', { class: 'kp__meta gold-text' }, leaders.length ? T.choiceLeader.replace('{lang}', leaders.map((l) => T.langs[l]).join(', ')) : T.choiceNone),
-      s.choices.length ? h('button', { type: 'button', class: 'kp-undo', onclick: redo(() => undoChoice(circleId, kid.id)) }, T.undo) : null),
+      choices.length ? h('p', { class: 'faint kp__meta' }, T.choiceLast.replace('{list}',
+        choices.slice(-3).reverse().map((c) => `${T.langs[c.data.lang]} (${api.name(c.data.by)})`).join(' · '))) : null,
+      hasMyChoice(records, kid.id, api.me) ? h('button', { type: 'button', class: 'kp-undo', onclick: redo(() => undoChoice(api, kid.id)) }, T.undo) : null),
     // 4. Памятка «Лестница гнева»
     h('div', { class: 'kp__part' },
       h('h5', { class: 'kp__title' }, T.angerTitle),
       h('p', { class: 'faint' }, T.angerLead),
-      h('p', { class: 'kp__top' }, h('span', { class: 'faint' }, T.angerTop), ' ', h('b', {}, ladderTop())),
+      h('p', { class: 'kp__top' }, h('span', { class: 'faint' }, T.angerTop), ' ', h('b', {}, ladderTop(ctx.lang))),
+      h('p', { class: 'faint kp__meta' }, T.angerHow),
       h('ol', { class: 'kp__steps' }, ...T.angerSteps.map((x) => h('li', {}, x)))),
-    h('p', { class: 'faint kp__meta' }, T.device, ' ', readLink(T)),
+    h('p', { class: 'kp__meta' }, readLink(T)),
   );
 }

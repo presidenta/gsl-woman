@@ -78,3 +78,12 @@
 }
 /* Ссылка «Читать в книге» в «Скорой помощи» (js/sos/) */
 .sos__read { margin: var(--sp-3) 0 0; }
+/* Родители под «Моим часом»: без маркеров списка */
+.kp__parents {
+  list-style: none;
+  margin: var(--sp-2) 0 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+  font-size: var(--fs-sm);
+}

@@ -295,7 +295,7 @@ export function kidsView(ctx, circle) {
         dreamsBlock(api, kid),
         lettersBlock(api, kid),
         // Практики по книге: сосуд 0–10, наш час, выбор из двух, «Лестница гнева» (js/kids-practice/)
-        kidPractice(ctx, circle.id, kid),
+        kidPractice(ctx, api, circle.members.filter((m) => m.role === 'parent'), kid),
       );
     }),
   );

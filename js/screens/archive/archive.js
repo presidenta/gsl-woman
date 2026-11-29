@@ -32,7 +32,7 @@ export function render(view, ctx) {
   // Книга Чепмена — после «9 заповедей гештальта» (своя папка js/books/chapman/, с приложением, а не с сервера)
   const at = items.findIndex((i) => i.key === 'gestalt');
   // …и сразу за ней — «Пять путей к сердцу ребёнка» (js/books/kids-heart/)
-  items.splice(at < 0 ? items.length : at + 1, 0, chapmanItem(side.get()), kidsHeartItem(side.get()));
+  items.splice(at < 0 ? items.length : at + 1, 0, chapmanItem(side.get(), ctx.lang), kidsHeartItem(side.get(), ctx.lang));
   add(view,
     h('h1', { class: 'screen-title' }, t('archive.title')),
     h('p', { class: 'help__intro' }, t('archive.lead')),
