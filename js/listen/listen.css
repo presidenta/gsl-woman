@@ -1,0 +1,62 @@
+/* ЧТЕНИЕ ВСЛУХ (js/listen/). Кнопка «Слушать» под заголовком книги и главы, звучащий абзац — золотом, панель внизу. */
+
+.listen-btn {
+  display: inline-flex; align-items: center; gap: 8px; margin: var(--sp-3) 0 0; padding: 7px 16px 7px 12px;
+  border: 1px solid rgba(var(--rgb-gold), .7); border-radius: 999px; cursor: pointer; background-color: transparent;
+  background-image: linear-gradient(120deg, rgba(var(--rgb-gold), .18), rgba(var(--rgb-gold), .04));
+  color: var(--c-gold); font: inherit; font-size: var(--fs-sm); font-weight: 600; letter-spacing: .02em;
+  box-shadow: 0 0 14px rgba(var(--rgb-gold), .15);
+}
+.listen-btn svg { width: 18px; height: 18px; }
+.listen-btn > span:first-child { display: grid; place-items: center; }
+.listen-btn:active { transform: scale(.96); }
+.listen-btn--chapter { margin: var(--sp-2) 0 var(--sp-1); padding: 5px 13px 5px 10px; font-size: var(--fs-xs, .8rem); }
+.listen-btn--chapter svg { width: 15px; height: 15px; }
+.listen-btn--screen { margin: 0 0 var(--sp-3); }
+
+/* Звучащий абзац: мягкий золотой фон и черта слева — видно, где голос, и не мешает читать глазами */
+.listen-now {
+  border-radius: 6px; background-color: rgba(var(--rgb-gold), .12);
+  box-shadow: inset 3px 0 0 var(--c-gold), 0 0 0 4px rgba(var(--rgb-gold), .12);
+  transition: background-color .3s ease, box-shadow .3s ease;
+}
+
+/* Панель чтения — над нижней панелью и над ленточкой закладки, не уезжает при листании */
+.listen-bar {
+  position: fixed; left: 12px; right: 12px; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 72px); z-index: 26;
+  margin: 0 auto; max-width: 460px; padding: 10px 12px 12px; border: 1px solid rgba(var(--rgb-gold), .65); border-radius: var(--r-lg, 18px);
+  background: rgba(var(--rgb-bg), .95); color: var(--c-text);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .55), 0 0 22px rgba(var(--rgb-gold), .22);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); animation: listen-in .3s ease both;
+}
+@keyframes listen-in { from { opacity: 0; transform: translateY(10px); } }
+.listen-bar__head { display: flex; align-items: center; gap: 8px; }
+.listen-bar__icon { display: grid; place-items: center; color: var(--c-gold); }
+.listen-bar__icon svg { width: 18px; height: 18px; }
+.listen-bar__title {
+  flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--c-gold); font-size: var(--fs-sm); font-weight: 600;
+}
+.listen-bar__note { margin: 8px 0 0; font-size: var(--fs-xs, .8rem); line-height: 1.4; color: var(--c-text-dim); }
+.listen-bar__link {
+  display: inline; margin-left: 6px; padding: 0; border: 0; background: none; color: var(--c-gold);
+  font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer;
+}
+.listen-bar__ctrls { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 8px; }
+.listen-bar__btn {
+  display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 1px solid rgba(var(--rgb-gold), .45);
+  border-radius: 50%; background: none; color: var(--c-gold); cursor: pointer; font: inherit;
+}
+.listen-bar__btn svg { width: 18px; height: 18px; }
+.listen-bar__btn > span { display: grid; place-items: center; }
+.listen-bar__btn:active { transform: scale(.92); }
+.listen-bar__main { width: 52px; height: 52px; border: 0; background: var(--c-gold); color: rgb(var(--rgb-bg)); }
+.listen-bar__main svg { width: 22px; height: 22px; }
+.listen-bar__rate { font-size: var(--fs-xs, .8rem); font-weight: 700; }
+.listen-bar__stop { width: 30px; height: 30px; border-color: transparent; color: var(--c-text-dim); }
+.listen-bar__stop svg { width: 14px; height: 14px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .listen-bar { animation: none; }
+  .listen-now { transition: none; }
+}

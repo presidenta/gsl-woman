@@ -45,6 +45,7 @@ import * as chartsScreen from './screens/charts/charts.js'; // «Карты ро
 import * as anketaScreen from './screens/anketa/anketa.js'; // «Единая анкета партнёра» (js/anketa/, 26.11.2026)
 import * as circles from './circles/circles.js';
 import * as shortcut from './shortcut/shortcut.js'; // своя кнопка на панели (239)
+import * as listen from './listen/listen.js'; // «Слушать»: телефон читает книги вслух (250)
 import { watchHabits } from './circles/goals-model.js';
 // Детский кабинет: телефон ребёнка или его дела ждут родителя — красная точка на «Мы» (kids/alerts.js)
 import { kidAlerts } from './kids/alerts.js';
@@ -370,6 +371,7 @@ function draw() {
   }
   screen.render(shell.view, ctx);
   shortcut.decorate(name, shell.view); // в разделах для чтения и анкетах: ленточка закладки и «Продолжить с закладки»
+  listen.decorate(name, shell.view); // там же — кнопки «Слушать» у книг и глав; ушли с экрана — чтение стоп
   // Пришли из «Кванта» за значком — лист с кнопкой, как только вход и первая настройка позади
   install.offerIfRequested();
 }

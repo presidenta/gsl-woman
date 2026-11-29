@@ -32,6 +32,9 @@ export const icons = {
   // Голосовые в чате (circles/chat-view.js, 14.11.2026)
   play: wrap('<path d="M8.5 5.5v13l10-6.5z" fill="currentColor"/>'),
   pause: wrap('<path d="M8.5 5.5v13M15.5 5.5v13"/>'),
+  headphones: wrap('<path d="M4 15.5V12a8 8 0 0 1 16 0v3.5"/><rect x="3.5" y="13.5" width="4.5" height="7" rx="1.6"/><rect x="16" y="13.5" width="4.5" height="7" rx="1.6"/>'), // «Слушать» (js/listen/)
+  skipBack: wrap('<path d="M6.5 5.5v13"/><path d="M18 5.5v13l-9-6.5z" fill="currentColor"/>'),
+  skipFwd: wrap('<path d="M17.5 5.5v13"/><path d="M6 5.5v13l9-6.5z" fill="currentColor"/>'),
   check: wrap('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
   plus: wrap('<path d="M12 5v14M5 12h14"/>'),
   // Плашки «Помощи» и «Целей» (15.11.2026): разговор, дом, календарь, конверт

@@ -16,6 +16,13 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
+    <!-- Чтение вслух (js/listen/): с Android 11 приложение видит синтез речи телефона, только если просит о нём здесь -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
     <application>
 
         <!-- Сработавшее напоминание: обычное уведомление или будильник на весь экран -->

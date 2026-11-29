@@ -13,6 +13,8 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
 import android.util.Base64;
 
 import androidx.core.content.FileProvider;
@@ -32,6 +34,9 @@ import org.json.JSONObject;
 
 import java.io.File;
 import java.io.FileOutputStream;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 
 /**
  * Мост между веб-частью GSL Woman+ (js/native/native.js) и Android:
@@ -40,7 +45,8 @@ import java.io.FileOutputStream;
  *  labels — подписи кнопок и каналов на языке женщины;
  *  lockScreen / unlockScreen / lockState — закрепление экрана на время живой игры ребёнка (детский кабинет,
  *  js/kids/nophone.js): телефон отдыхает, звонки работают; вышли из закрепления — игра это замечает;
- *  status / requestNotifications / openSettings — что разрешено и где это включить.
+ *  status / requestNotifications / openSettings — что разрешено и где это включить;
+ *  speak / stopSpeaking — чтение вслух родным голосом Android (js/listen/).
  */
 @CapacitorPlugin(
     name = "GslNative",
@@ -122,13 +128,15 @@ public class GslNativePlugin extends Plugin {
         call.resolve(ret);
     }
 
-    /** Открыть нужный экран настроек телефона: what = exact | fullScreen | notifications. */
+    /** Открыть нужный экран настроек телефона: what = exact | fullScreen | notifications | tts. */
     @PluginMethod
     public void openSettings(PluginCall call) {
         Context c = getContext();
         String what = call.getString("what", "notifications");
         Intent i;
-        if ("exact".equals(what) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        if ("tts".equals(what)) {
+            i = new Intent("com.android.settings.TTS_SETTINGS"); // «Синтез речи»: скачать голос языка
+        } else if ("exact".equals(what) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             i = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + c.getPackageName()));
         } else if ("fullScreen".equals(what) && Build.VERSION.SDK_INT >= 34) {
             i = new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:" + c.getPackageName()));
@@ -242,5 +250,107 @@ public class GslNativePlugin extends Plugin {
         } catch (Exception e) {
             call.reject("shareFile: " + e.getMessage());
         }
+    }
+
+    /* ЧТЕНИЕ ВСЛУХ (веб-часть js/listen/, владелец 29.11.2026: «чтобы текст читал сам телефон: включил книжку
+       и слушаешь»). У окна приложения нет голоса браузера — читает родной синтез речи Android. Весь текст приходит
+       очередью (items — куски по фразам), поэтому голос читает дальше и при погасшем экране. Каждый кусок помечен
+       «поколение:номер»: новое чтение или стоп меняют поколение — отголоски прежней очереди подсветку не сбивают.
+       Веб-части — события ttsProgress {index} (начал кусок), ttsEnd (дочитал), ttsError {code}. */
+    private TextToSpeech tts;
+    private volatile int ttsState; // 0 — не будили, 1 — просыпается, 2 — готов, -1 — синтеза речи в телефоне нет
+    private volatile int ttsGen;
+    private PluginCall ttsPending; // просьба, пришедшая, пока голос просыпался
+
+    @PluginMethod
+    public void speak(PluginCall call) {
+        synchronized (this) {
+            if (ttsState == 2) { speakNow(call); return; }
+            if (ttsState == -1) { call.reject("no-tts", "no-tts"); return; }
+            if (ttsPending != null) ttsPending.resolve(); // прежняя просьба устарела — читаем новую
+            ttsPending = call;
+            if (ttsState == 1) return;
+            ttsState = 1;
+        }
+        new Handler(Looper.getMainLooper()).post(() -> tts = new TextToSpeech(getContext(), status -> {
+            PluginCall waiting;
+            synchronized (this) {
+                ttsState = status == TextToSpeech.SUCCESS ? 2 : -1;
+                waiting = ttsPending;
+                ttsPending = null;
+            }
+            if (status == TextToSpeech.SUCCESS) tts.setOnUtteranceProgressListener(progress);
+            if (waiting == null) return;
+            if (status == TextToSpeech.SUCCESS) speakNow(waiting);
+            else waiting.reject("no-tts", "no-tts");
+        }));
+    }
+
+    private void speakNow(PluginCall call) {
+        JSArray items = call.getArray("items");
+        String lang = call.getString("lang", "uk-UA");
+        Float rate = call.getFloat("rate", 1f);
+        try {
+            List<Object> list = items == null ? new ArrayList<Object>() : items.<Object>toList();
+            int from = Math.max(0, call.getInt("start", 0));
+            int res = tts.setLanguage(Locale.forLanguageTag(lang));
+            if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
+                call.reject("no-voice", "no-voice"); // голоса этого языка нет — веб-часть предложит «Синтез речи»
+                return;
+            }
+            tts.setSpeechRate(rate == null ? 1f : rate);
+            int gen;
+            synchronized (this) { gen = ++ttsGen; }
+            tts.stop();
+            for (int i = from; i < list.size(); i++) {
+                String id = gen + ":" + i + (i == list.size() - 1 ? ":end" : "");
+                tts.speak(String.valueOf(list.get(i)), i == from ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, null, id);
+            }
+            if (from >= list.size()) notifyListeners("ttsEnd", new JSObject());
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("speak: " + e.getMessage());
+        }
+    }
+
+    @PluginMethod
+    public void stopSpeaking(PluginCall call) {
+        synchronized (this) {
+            ttsGen++;
+            if (ttsPending != null) { ttsPending.resolve(); ttsPending = null; }
+        }
+        if (tts != null && ttsState == 2) tts.stop();
+        call.resolve();
+    }
+
+    private final UtteranceProgressListener progress = new UtteranceProgressListener() {
+        @Override public void onStart(String id) { ttsEvent(id, "ttsProgress"); }
+        @Override public void onDone(String id) { if (id != null && id.endsWith(":end")) ttsEvent(id, "ttsEnd"); }
+        @Override public void onError(String id) { ttsEvent(id, "ttsError"); }
+    };
+
+    private void ttsEvent(String id, String event) {
+        if (id == null) return;
+        String[] part = id.split(":");
+        try {
+            if (Integer.parseInt(part[0]) != ttsGen) return; // кусок прежнего чтения
+            JSObject data = new JSObject();
+            if ("ttsProgress".equals(event)) data.put("index", Integer.parseInt(part[1]));
+            if ("ttsError".equals(event)) data.put("code", "error");
+            notifyListeners(event, data);
+        } catch (NumberFormatException e) {
+            // чужая метка — не наша очередь
+        }
+    }
+
+    @Override
+    protected void handleOnDestroy() {
+        if (tts != null) {
+            tts.stop();
+            tts.shutdown();
+            tts = null;
+            ttsState = 0;
+        }
+        super.handleOnDestroy();
     }
 }
