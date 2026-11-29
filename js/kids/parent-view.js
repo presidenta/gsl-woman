@@ -13,6 +13,7 @@ import { gamesFor, gameForm, minusButton, hiddenBlock } from './games-list.js';
 import { parentSetup } from './ages.js';
 import { SKILL_SECTIONS } from './catalog.js';
 import { ask } from '../ui/ask.js';
+import { bookPlate, kidPractice } from '../kids-practice/view.js'; // «Пять путей к сердцу ребёнка» (29.11.2026)
 
 /* «СЕМЬЯ» → «ДЕТИ» — КАБИНЕТ РЕБЁНКА ГЛАЗАМИ РОДИТЕЛЯ (владелец 14.11.2026: «в кабинете родителя всё должно
    отображаться»; ТЗ — docs/TZ-deti.md).
@@ -268,12 +269,14 @@ export function kidsView(ctx, circle) {
   const kids = circle.members.filter((m) => m.role === 'child');
   load(circle.id, ctx.rerender, Date.now() - (info[circle.id]?.at || 0) > POLL_MS);
   watch(circle.id, ctx.rerender);
-  if (!kids.length) return h('section', { class: 'card' }, h('p', { class: 'card__text faint' }, kt('parent.noKids')));
+  // Сверху — книга «Пять путей к сердцу ребёнка» (js/kids-practice/), и когда детей ещё нет
+  if (!kids.length) return h('div', { class: 'kid-parent' }, bookPlate(ctx.lang), h('section', { class: 'card' }, h('p', { class: 'card__text faint' }, kt('parent.noKids'))));
   const api = familyApi(circle);
   const data = { deeds: api.items('deed'), oks: api.items('ok'), tasks: api.items('task'), awards: api.items('award') };
   const d = new Date();
   const monday = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)).toISOString();
   return h('div', { class: 'kid-parent' },
+    bookPlate(ctx.lang),
     h('p', { class: 'card__text faint' }, kt('parent.lead')),
     ...kids.map((kid) => {
       const total = starsOf(kid.id, data);
@@ -291,6 +294,8 @@ export function kidsView(ctx, circle) {
         careersBlock(api, kid),
         dreamsBlock(api, kid),
         lettersBlock(api, kid),
+        // Практики по книге: сосуд 0–10, наш час, выбор из двух, «Лестница гнева» (js/kids-practice/)
+        kidPractice(ctx, circle.id, kid),
       );
     }),
   );

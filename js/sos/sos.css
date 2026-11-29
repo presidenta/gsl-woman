@@ -10,9 +10,10 @@
 }
 
 /* Пояснение под пунктом — с новой строки (в списках с номерами и точками текст пункта стоит в строку с номером,
-   и пояснение прилипало к нему). Здесь и в книге Чепмена (js/books/chapman/, плашка «Тайного архива»). */
+   и пояснение прилипало к нему). Здесь и в книгах Чепмена (js/books/chapman/ и js/books/kids-heart/, плашки «Тайного архива»). */
 .sos .help__list > .help__entry > .help__note,
-[data-plate="chapman"] .help__list > .help__entry > .help__note {
+[data-plate="chapman"] .help__list > .help__entry > .help__note,
+[data-plate="kidsheart"] .help__list > .help__entry > .help__note {
   display: block;
   margin-top: var(--sp-1);
 }

@@ -29,6 +29,8 @@ export function render(view, ctx) {
     h('div', { class: 'card sos' }, ...groups.map((g) => {
       const node = folder(g);
       if (g.alarm) node.classList.add('sos__alarm');
+      // «Читать в книге» — разделы о детях ведут в книгу «Пять путей к сердцу ребёнка» (js/books/kids-heart/)
+      if (g.link) node.querySelector('.help__folder-body')?.append(h('p', { class: 'sos__read' }, h('a', { class: 'kp-read', href: g.link.href }, g.link.text)));
       return node;
     })),
   );
