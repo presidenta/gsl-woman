@@ -313,6 +313,8 @@ self.GSL_FILES = [
   './js/cycle/cycle.css',
   './js/cycle/cycle.js',
   './js/evening/evening.js',
+  './js/fold-end/fold-end.css',
+  './js/fold-end/fold-end.js',
   './js/goals/audio-seek.js',
   './js/goals/audio.js',
   './js/goals/draft.js',
