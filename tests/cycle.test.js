@@ -76,3 +76,12 @@ test('овуляция пересчитывается со своей длино
   assert.equal(ovulation([]).peak.size, 0);
   assert.equal(nextOvulation([], null, '2026-10-01'), null);
 });
+
+test('Дни рождения: вид записи bday, чьи — по дню (ММ-ДД)', async () => {
+  const { isBday, birthdaysOn } = await import('../js/cycle/cycle.js');
+  const list = [{ md: '12-03', title: 'Мама', kind: 'bday' }, { md: '12-03', title: 'День знакомства' }, { md: '05-10', title: 'Маша', kind: 'bday' }];
+  assert.equal(isBday(list[0]), true);
+  assert.equal(isBday(list[1]), false);
+  assert.deepEqual(birthdaysOn(list, '12-03'), ['Мама']);
+  assert.deepEqual(birthdaysOn(list, '01-01'), []);
+});

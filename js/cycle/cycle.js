@@ -212,8 +212,13 @@ export function paint() {
   const pulse = care !== null;
   const manNote = pulse && side.get() === 'man';
   button.classList.toggle('is-pulse', pulse);
-  button.setAttribute('aria-label', manNote ? `${t('cycle.open')}. ${t('cycle.manAlert')}` : t('cycle.open'));
-  button.title = manNote ? t('cycle.manAlert') : '';
+  // День рождения — кружок пульсирует сиреневым (поверх цвета цикла), подсказка — чей (владелец 29.11.2026)
+  const bdays = birthdaysOn(events(), today.slice(5));
+  const bdayNote = bdays.length ? t('cycle.bdayToday', { names: bdays.join(', ') }) : '';
+  button.classList.toggle('is-bday', !!bdays.length);
+  const note = [bdayNote, manNote ? t('cycle.manAlert') : ''].filter(Boolean).join('. ');
+  button.setAttribute('aria-label', note ? `${t('cycle.open')}. ${note}` : t('cycle.open'));
+  button.title = note;
 }
 
 /** Что сегодня: 'period' — отмеченный день, 'soon' — ожидаемый, 'near' — ожидаемые через день-два, null — обычный. */
@@ -234,7 +239,9 @@ const STATE = {
   '10-01': 'cycle.holidays.defenders', '12-25': 'cycle.holidays.christmas',
 };
 
-/* СВОИ ПРАЗДНИКИ — каждый год в этот день (день знакомства, свадьбы, дни рождения): { md: 'ММ-ДД', title }.
+/* СВОИ ПРАЗДНИКИ — каждый год в этот день (день знакомства, свадьбы, дни рождения): { md: 'ММ-ДД', title, kind? }.
+   kind: 'bday' — день рождения (владелец 29.11.2026: «добавить дни рождения; в этот день кружок вверху маячит своим
+   цветом»): title — чей; в календаре — сиреневым, в шапке в этот день кружок пульсирует сиреневым. Без kind — праздник.
    В паре — общие: запись пары events/list, править может каждый из двоих. Без пары — на телефоне (ключ events).
    Вошли в пару — свои праздники переносятся в общий список. */
 const EV_KEY = 'events';
@@ -258,11 +265,16 @@ export function events() {
 }
 
 function saveEvents(list) {
-  const clean = list.filter((e) => e.title).slice(0, 200);
+  const clean = list.filter((e) => e.title).map((e) => (e.kind === 'bday' ? { md: e.md, title: e.title, kind: 'bday' } : { md: e.md, title: e.title })).slice(0, 200);
   const pair = pairOk();
   if (pair) circles.put(pair.id, 'events', 'list', { list: clean });
   else write(EV_KEY, { list: clean });
 }
+
+export const isBday = (e) => e?.kind === 'bday';
+
+/** Чьи дни рождения в этот день (ММ-ДД). */
+export const birthdaysOn = (list, md) => list.filter((e) => isBday(e) && e.md === md).map((e) => e.title);
 
 /** Вошли в пару — свои праздники с телефона уходят в общий список (один раз). */
 function mergeEvents() {
@@ -318,20 +330,22 @@ function dayCell(date, ctx) {
   const md = iso.slice(5);
   const marked = ctx.days.includes(iso);
   const soon = !marked && ctx.soon.has(iso);
-  const own = ctx.events.filter((e) => e.md === md);
+  const own = ctx.events.filter((e) => e.md === md && !isBday(e));
+  const bdays = birthdaysOn(ctx.events, md);
   const state = STATE[md];
   const weekend = date.getDay() === 0 || date.getDay() === 6;
   const ov = ovulOf(iso, ctx);
-  const cls = `cycle-day${weekend ? ' is-weekend' : ''}${state ? ' is-state' : ''}${own.length ? ' is-event' : ''}`
+  const cls = `cycle-day${weekend ? ' is-weekend' : ''}${state ? ' is-state' : ''}${own.length ? ' is-event' : ''}${bdays.length ? ' is-bday' : ''}`
     + `${inOpen(iso, ctx) ? ' is-open' : ''}${iso === ctx.picked ? ' is-picked' : ''}`
     + `${marked ? ' is-period' : ''}${soon ? ' is-soon' : ''}${iso === ctx.today ? ' is-today' : ''}${iso === ctx.editing ? ' is-editing' : ''}`
     + `${ov ? ` is-ovul${ov === 'peak' ? ' is-ovul-peak' : ''}` : ''}`;
-  const names = [iso === ctx.start ? t('cycle.start') : '', state ? t(state) : '', ...own.map((e) => e.title), ov ? t(ov === 'peak' ? 'cycle.ovulPeak' : 'cycle.ovul') : ''].filter(Boolean);
+  const names = [iso === ctx.start ? t('cycle.start') : '', state ? t(state) : '', ...own.map((e) => e.title), ...bdays.map((name) => t('cycle.bdayLine', { name })), ov ? t(ov === 'peak' ? 'cycle.ovulPeak' : 'cycle.ovul') : ''].filter(Boolean);
   const cell = h('button', { type: 'button', class: cls, title: names.join(' · ') || null, 'aria-pressed': String(marked), 'aria-label': ov ? `${dayMonth(iso)}, ${t(ov === 'peak' ? 'cycle.ovulPeak' : 'cycle.ovul')}` : dayMonth(iso), onclick: () => ctx.tap(iso) },
     String(date.getDate()), heartOf(ov, 'cycle-day__'));
   const notes = [
     ...(state ? [h('li', { class: 'is-state' }, `${dayMonth(iso)} — ${t(state)}`)] : []),
     ...own.map((e) => h('li', { class: 'is-event' }, `${dayMonth(iso)} — ${e.title}`)),
+    ...bdays.map((name) => h('li', { class: 'is-bday' }, `${dayMonth(iso)} — ${t('cycle.bdayLine', { name })}`)),
   ];
   return { cell, notes };
 }
@@ -407,10 +421,11 @@ function yearGrid(center, ctx, openMonth) {
       const iso = isoDate(new Date(year, m, d));
       const marked = ctx.days.includes(iso);
       const soon = !marked && ctx.soon.has(iso);
-      const ev = ctx.events.some((e) => e.md === iso.slice(5));
+      const ev = ctx.events.some((e) => e.md === iso.slice(5) && !isBday(e));
+      const bd = ctx.events.some((e) => e.md === iso.slice(5) && isBday(e));
       const dow = new Date(year, m, d).getDay();
       const ov = ovulOf(iso, ctx);
-      dots.push(h('i', { class: `cycle-mini__d${dow === 0 || dow === 6 ? ' is-weekend' : ''}${STATE[iso.slice(5)] ? ' is-state' : ''}${marked ? ' is-period' : ''}${soon ? ' is-soon' : ''}${ev ? ' is-event' : ''}${iso === ctx.today ? ' is-today' : ''}${inOpen(iso, ctx) ? ' is-open' : ''}${iso === ctx.picked ? ' is-picked' : ''}${ov ? ` is-ovul${ov === 'peak' ? ' is-ovul-peak' : ''}` : ''}` },
+      dots.push(h('i', { class: `cycle-mini__d${dow === 0 || dow === 6 ? ' is-weekend' : ''}${STATE[iso.slice(5)] ? ' is-state' : ''}${marked ? ' is-period' : ''}${soon ? ' is-soon' : ''}${ev ? ' is-event' : ''}${bd ? ' is-bday' : ''}${iso === ctx.today ? ' is-today' : ''}${inOpen(iso, ctx) ? ' is-open' : ''}${iso === ctx.picked ? ' is-picked' : ''}${ov ? ` is-ovul${ov === 'peak' ? ' is-ovul-peak' : ''}` : ''}` },
         String(d), heartOf(ov, 'cycle-mini__')));
     }
     const name = new Intl.DateTimeFormat(locale(), { month: 'long' }).format(first);
@@ -450,27 +465,44 @@ function yearStatsView(days, year, today) {
     h('ul', { class: 'cycle-hist__list' }, ...rows));
 }
 
-/** Форма своего праздника: подпись дня, «Сохранить», «Убрать». */
+/** Форма своего праздника: вид («Праздник» / «День рождения»), подпись дня, «Сохранить», «Убрать». */
+let formKind = null;
 function eventForm(iso, done) {
   const md = iso.slice(5);
   const now = events();
   const mine = now.find((e) => e.md === md);
-  const input = h('input', { type: 'text', class: 'input', maxlength: '60', value: mine?.title || '', placeholder: t('cycle.eventPh'), 'aria-label': t('cycle.eventPh') });
+  const kind = formKind || (isBday(mine) ? 'bday' : 'event');
+  const ph = t(kind === 'bday' ? 'cycle.bdayPh' : 'cycle.eventPh');
+  const input = h('input', { type: 'text', class: 'input', maxlength: '60', value: mine?.title || '', placeholder: ph, 'aria-label': ph });
   const save = () => {
     const title = input.value.trim();
-    saveEvents([...now.filter((e) => e.md !== md), ...(title ? [{ md, title }] : [])]);
+    formKind = null;
+    saveEvents([...now.filter((e) => e.md !== md), ...(title ? [{ md, title, ...(kind === 'bday' ? { kind: 'bday' } : {}) }] : [])]);
     done();
   };
+  // Вид записи — две кнопки; при переключении набранное остаётся
+  const kinds = h('div', { class: 'cycle-event__kinds', role: 'group' }, ...['event', 'bday'].map((k) => h('button', {
+    type: 'button', class: `btn ${kind === k ? 'btn--gold' : 'btn--ghost'} cycle-bar__btn`, 'aria-pressed': String(kind === k),
+    onclick: () => {
+      formKind = k;
+      const typed = input.value;
+      const form = eventForm(iso, done);
+      form.querySelector('input').value = typed;
+      box.replaceWith(form);
+    },
+  }, t(`cycle.kind.${k}`))));
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter') save(); });
   setTimeout(() => input.focus(), 50);
-  return h('div', { class: 'cycle-event' },
+  const box = h('div', { class: 'cycle-event' },
     h('p', { class: 'caps cycle-event__date' }, dayMonth(iso)),
+    kinds,
     input,
     h('div', { class: 'cycle-event__actions' },
       h('button', { type: 'button', class: 'btn btn--gold', onclick: save }, t('cycle.eventSave')),
-      mine ? h('button', { type: 'button', class: 'btn btn--ghost', onclick: () => { saveEvents(now.filter((e) => e.md !== md)); done(); } }, t('cycle.eventRemove')) : null,
-      h('button', { type: 'button', class: 'btn btn--ghost', onclick: () => done() }, t('common.cancel'))),
+      mine ? h('button', { type: 'button', class: 'btn btn--ghost', onclick: () => { formKind = null; saveEvents(now.filter((e) => e.md !== md)); done(); } }, t('cycle.eventRemove')) : null,
+      h('button', { type: 'button', class: 'btn btn--ghost', onclick: () => { formKind = null; done(); } }, t('common.cancel'))),
   );
+  return box;
 }
 
 /** Галочка ⌄: открывает и закрывает пояснение рядом; открыто — смотрит вверх (владелец 18.11.2026: «с какого перепуга
@@ -538,7 +570,7 @@ function content() {
     picked: pick?.value || null,
     tap: (iso) => {
       if (pick && mode === 'pick') { const { onPick } = pick; closeSheet(); onPick(iso); return; }
-      if (mode === 'event') { editing = iso; redraw(); return; }
+      if (mode === 'event') { editing = iso; formKind = null; redraw(); return; }
       const own = ownDays();
       saveOwn(own.includes(iso) ? own.filter((d) => d !== iso) : [...own, iso]);
       redraw();
@@ -563,6 +595,8 @@ function content() {
       }, t(man && m === 'period' ? 'cycle.manMode' : `cycle.mode.${m}`))),
       infoButton(helpOpen, t('cycle.helpLabel'), () => { helpOpen = !helpOpen; redraw(); })),
     pick && mode === 'pick' ? h('p', { class: 'faint cycle__hint' }, t('cycle.pickLead')) : null,
+    // Сегодня чей-то день рождения — строкой наверху (кружок в шапке в этот день пульсирует сиреневым)
+    ((names) => (names.length ? h('p', { class: 'cycle__bday-today' }, t('cycle.bdayToday', { names: names.join(', ') })) : null))(birthdaysOn(ctx.events, today.slice(5))),
     // Пояснение к «Месячные» — только по галочке
     helpOpen ? h('div', { class: 'cycle__help' },
       h('p', { class: 'card__text' }, alone ? t('cycle.manAlone') : t(man ? 'cycle.manLead' : 'cycle.lead')),
@@ -606,7 +640,8 @@ function content() {
         openDays.kind === 'paid' ? h('li', {}, h('span', { class: 'cycle-dot is-open' }), t('cycle.openDays')) : null,
         h('li', {}, h('span', { class: 'cycle-dot is-state' }), t('cycle.state')),
         h('li', {}, h('span', { class: 'cycle-dot is-weekend' }), t('cycle.weekend')),
-        h('li', {}, h('span', { class: 'cycle-dot is-event' }), t('cycle.event'))),
+        h('li', {}, h('span', { class: 'cycle-dot is-event' }), t('cycle.event')),
+        h('li', {}, h('span', { class: 'cycle-dot is-bday' }), t('cycle.bday'))),
       // Срок доступа: до какого числа и сколько дней осталось (тест-режим может остановиться в любой момент)
       openDays.kind === 'paid' ? accessNote(openDays) : null),
   );

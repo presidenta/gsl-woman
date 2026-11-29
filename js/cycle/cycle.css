@@ -174,3 +174,19 @@ button.cycle-day { cursor: pointer; }
 /* Срок доступа — зелёным, тем же неоном, что «Доступ открыт» (владелец 25.11.2026: «должно бросаться в глаза: время
    ограничено, нужна следующая оплата»). Перебивает приглушённый .faint. */
 .cycle-key .cycle__access { color: rgb(var(--open)); opacity: 1; font-weight: 600; }
+
+/* ДНИ РОЖДЕНИЯ (владелец 29.11.2026: «кружочек маячит своим цветом — ярким»). Сиреневый — единственный цвет календаря,
+   который ни с чем не путается: красный и розовый — месячные, золото — наши праздники, зелёный — доступ, коричневый —
+   государственные праздники. Праздничный, как воздушные шарики; на тёмном фоне контраст 7,5. */
+:root { --bday: 195, 140, 255; }
+.cycle-day.is-bday { box-shadow: inset 0 0 0 2px rgb(var(--bday)); color: rgb(var(--bday)); font-weight: 700; }
+.cycle-mini__d.is-bday { box-shadow: inset 0 0 0 1px rgb(var(--bday)); color: rgb(var(--bday)); opacity: 1; }
+.cycle-dot.is-bday { box-shadow: inset 0 0 0 2px rgb(var(--bday)); }
+.cycle-month__events .is-bday { color: rgb(var(--bday)); font-weight: 600; }
+.cycle__bday-today { margin: 0; padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(var(--bday), .55); background: rgba(var(--bday), .1); color: rgb(var(--bday)); font-weight: 600; }
+.cycle-event__kinds { display: flex; gap: 6px; flex-wrap: wrap; }
+/* Кружок в шапке в день рождения — сиреневое кольцо пульсирует (поверх цвета цикла) */
+.cycle-btn.is-bday { --pulse: var(--bday); border-color: rgb(var(--bday)); animation: cycle-ring 1.6s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .cycle-btn.is-bday { animation: none; box-shadow: 0 0 0 3px rgba(var(--bday), .85); }
+}
