@@ -1,5 +1,5 @@
-/* Надписи раздела «Скорая помощь для пары» на трёх языках. Само содержание — content-ru.js (пока русский на всех
-   языках, как «9 заповедей гештальта»; украинский и английский — следующей сборкой). Партнёр — по части приложения. */
+/* Надписи раздела «Скорая помощь для пары» на трёх языках. Само содержание — content-ru.js и content-ua.js (украинский,
+   29.11.2026); на английском — пока русский с пометкой (долг в docs/PLAN.md). Партнёр — по части приложения. */
 
 const T = {
   ru: {
@@ -12,13 +12,13 @@ const T = {
     title: 'Швидка допомога для пари',
     lead: { woman: '«Я зараз сама не своя» · «Треба виговоритися — як не посваритися» · «Як залишитися в мирі» · «Усе дратує» · «Він нічого не хоче робити» · «Панічна атака»', man: '«Я зараз сам не свій» · «Треба виговоритися — як не посваритися» · «Як залишитися в мирі» · «Усе дратує» · «Вона нічого не хоче робити» · «Панічна атака»' },
     intro: 'Відкрий розділ, який зараз про тебе. Якщо накрило сильно — насамперед зателефонуй живій людині: розділи, позначені червоним, — про це.',
-    langNote: 'Розділ поки російською — український переклад готується.',
+    langNote: '',
   },
   en: {
     title: 'First aid for couples',
     lead: { woman: '“I’m not myself right now” · “I need to talk it out without a fight” · “How to keep the peace” · “Everything annoys me” · “He won’t do anything” · “Panic attack”', man: '“I’m not myself right now” · “I need to talk it out without a fight” · “How to keep the peace” · “Everything annoys me” · “She won’t do anything” · “Panic attack”' },
     intro: 'Open the part that fits you right now. If it hits hard, first call a living person — the parts marked in red are about that.',
-    langNote: 'This section is in Russian for now — the English translation is on its way.',
+    langNote: 'English version in development — for now this section is in Russian.',
   },
 };
 

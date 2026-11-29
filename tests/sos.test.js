@@ -72,3 +72,24 @@ test('Чепмен: тест дословно — 16 строк по 4 слов�
   assert.match(all(m), /Где я был резким/);
   assert.match(all(m), /Я почувствовал…, когда…/);
 });
+
+test('Скорая помощь на украинском: те же разделы и пункты, что в русской; «Що робити?» золотом; род подставлен', async () => {
+  const { contentUa } = await import('../js/sos/content-ua.js');
+  const shape = (c) => c.groups.map((g) => [!!g.alarm, !!g.link, (g.entries || []).length, (g.sections || []).map((s) => s.entries.length)]);
+  for (const side of ['woman', 'man']) {
+    const ru = content(side);
+    const ua = contentUa(side);
+    assert.deepEqual(shape(ua), shape(ru));
+    for (const str of strings(ua)) assert.doesNotMatch(str, /\{[^}]*\}|\(а\)/, `заготовка: ${str.slice(0, 80)}`);
+    const panic = ua.groups.find((g) => g.title.startsWith('Панічні атаки'));
+    assert.equal(panic.gold, 'Що робити?');
+    assert.ok(panic.title.includes(panic.gold));
+    assert.doesNotMatch(all(ua), /Украин|Росси|8-800|7333/);
+  }
+  assert.equal(content('woman').groups.find((g) => g.title.startsWith('Панические')).gold, 'Что делать?');
+  assert.match(all(contentUa('woman')), /Він нічого не хоче робити/);
+  assert.match(all(contentUa('man')), /Вона нічого не хоче робити/);
+  assert.match(all(contentUa('man')), /Я зірвався на дитину/);
+  assert.match(all(contentUa('woman')), /Я зірвалася на дитину/);
+  assert.equal(sosText('ua').langNote, '');
+});

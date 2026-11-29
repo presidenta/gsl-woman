@@ -506,6 +506,7 @@ self.GSL_FILES = [
   './js/side/early.js',
   './js/side/side.js',
   './js/sos/content-ru.js',
+  './js/sos/content-ua.js',
   './js/sos/sos.css',
   './js/sos/sos.js',
   './js/sos/texts.js',
