@@ -198,21 +198,10 @@ export function render(view, ctx) {
   add(view,
     // «Настройка «Я⁺ • Любовь»» (владелец 18.11.2026)
     h('h1', { class: 'screen-title quest-title' }, t('settings.title'), questMark({ quoted: true })),
+    /* Порядок — от главного к служебному (владелец 29.11.2026: «сначала фото профиля, потом „Обо мне“ и язык; каждый раздел
+       по важности; скачивание на телефон — в самом низу»): я и мои данные → мои отношения → напоминания → вид
+       приложения → копия → служебное администратора → приложение для телефона и значок на экран. */
     accountCard({ onLogout: ctx.logout, update: updateButton() }),
-    partCard(ctx),
-    nativeCard(),
-    installCard(),
-    // Копия всего на почту человека и возврат из файла (backup/, 15.11.2026)
-    backupCard(),
-
-    profileCard(ctx),
-
-    h('a', { class: 'card settings__link', href: '#/love' },
-      h('span', { class: 'card__icon' }, svg(icons.heart)),
-      h('span', { class: 'settings__link-text' }, t('love.title')),
-      svg(icons.chevronRight, 'settings__link-chevron'),
-    ),
-
 
     h('section', { class: 'card settings__section' },
       h('h2', { class: 'caps settings__heading' }, t('settings.profile')),
@@ -233,6 +222,14 @@ export function render(view, ctx) {
       start.node,
     ),
 
+    profileCard(ctx),
+
+    h('a', { class: 'card settings__link', href: '#/love' },
+      h('span', { class: 'card__icon' }, svg(icons.heart)),
+      h('span', { class: 'settings__link-text' }, t('love.title')),
+      svg(icons.chevronRight, 'settings__link-chevron'),
+    ),
+
     h('section', { class: 'card settings__section' },
       h('h2', { class: 'caps settings__heading' }, t('settings.times')),
       timeFields(s.times, (slot, value) => {
@@ -240,14 +237,6 @@ export function render(view, ctx) {
         toast({ title: t('entry.saved') });
       }),
     ),
-
-    // Своя кнопка на панели — золотом (владелец 28.11.2026: «отдельно светится»). Не первой: наверху — профиль с фото
-    // (владелец 29.11.2026: «кнопка не может быть в самом верху»); рядом с «Разделами дня» — тоже настройка вида.
-    // Шестерёнка на кнопке прокручивает сюда сама (shortcut/settings-card.js → reveal)
-    shortcutCard(ctx),
-
-    // «Разделы дня» — конструктор: что показывать на «Сегодня» (js/sections/; сюда ведёт шестерёнка в шапке дня)
-    sections.settingsBlock(switchRow),
 
     h('section', { class: 'card settings__section' },
       h('h2', { class: 'caps settings__heading' }, t('settings.notifications')),
@@ -260,6 +249,24 @@ export function render(view, ctx) {
         onChange: (on) => settings.update({ showTaskInNotice: on }),
       }),
     ),
+
+    // «Разделы дня» — конструктор: что показывать на «Сегодня» (js/sections/; сюда ведёт шестерёнка в шапке дня)
+    sections.settingsBlock(switchRow),
+
+    // Своя кнопка на панели — золотом (владелец 28.11.2026: «отдельно светится»). Не первой: наверху — профиль с фото
+    // (владелец 29.11.2026: «кнопка не может быть в самом верху»); рядом с «Разделами дня» — тоже настройка вида.
+    // Шестерёнка на кнопке прокручивает сюда сама (shortcut/settings-card.js → reveal)
+    shortcutCard(ctx),
+
+    // Копия всего на почту человека и возврат из файла (backup/, 15.11.2026)
+    backupCard(),
+
+    partCard(ctx), // только у администратора: посмотреть женскую или мужскую часть
+
+    // Приложение для телефона — в самом низу (владелец 29.11.2026): виджет и будильник (в браузере — ссылка на
+    // приложение) и значок на экран
+    nativeCard(),
+    installCard(),
 
     h('p', { class: 'settings__version faint' }, `${t('app.name')} · ${t('settings.version', { v: ctx.version })}`),
     h('div', { class: 'settings__danger' }, reset),
