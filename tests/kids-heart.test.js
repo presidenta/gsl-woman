@@ -123,7 +123,26 @@ test('Украинский перевод: глава в главу с русс�
   assert.match(all(kidsHeartItem('woman', 'ua')), /я вся твоя/);
   assert.match(kidsHeartItem('woman', 'en').lead, /^English version in development/);
   assert.doesNotMatch(ua.lead, /development|розробці/);
-  assert.match(chapmanItem('woman', 'ua').lead, /^Українська версія в розробці/);
+  assert.doesNotMatch(chapmanItem('woman', 'ua').lead, /розробці|development/);
   assert.match(chapmanItem('woman', 'en').lead, /^English version in development/);
   assert.doesNotMatch(chapmanItem('woman', 'ru').lead, /розробці|development/);
+});
+
+test('«Четыре сезона брака» на украинском: глава в главу с русским, тест 16×4, таблицы сезонов, род подставлен', async () => {
+  const { CHAPMAN } = await import('../js/books/chapman/ru.js');
+  const { CHAPMAN_UA } = await import('../js/books/chapman/ua.js');
+  const { chapmanItem } = await import('../js/books/chapman/index.js');
+  const shape = (b) => b.groups.map((g) => [(g.entries || []).length, (g.sections || []).map((s) => s.entries.length)]);
+  assert.deepEqual(shape(CHAPMAN_UA), shape(CHAPMAN));
+  const w = chapmanItem('woman', 'ua');
+  assert.equal(w.title, '«Чотири пори року в шлюбі» — переказ');
+  const rows = w.groups.find((g) => g.title.startsWith('Розділ 6')).sections.find((s) => s.title.startsWith('Шістнадцять рядків')).entries;
+  assert.equal(rows.length, 16);
+  for (const r of rows) assert.equal(r.text.split(' · ').length, 4);
+  const tables = w.groups.flatMap((g) => g.sections || []).filter((s) => s.title.startsWith('Коротко про пору року'));
+  assert.equal(tables.length, 4);
+  for (const t of tables) assert.deepEqual(t.entries.map((e) => e.text), ['Емоції', 'Думки', 'Вчинки', 'Клімат стосунків']);
+  for (const side of ['woman', 'man']) for (const str of strings(chapmanItem(side, 'ua'))) assert.doesNotMatch(str, /[{}|]/, `заготовка: ${str.slice(0, 80)}`);
+  assert.match(all(chapmanItem('woman', 'ua')), /Де я була різкою/);
+  assert.match(all(chapmanItem('man', 'ua')), /Де я був різким/);
 });
