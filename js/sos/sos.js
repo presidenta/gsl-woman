@@ -1,0 +1,35 @@
+import { h, svg, add } from '../core/dom.js';
+import { icons } from '../ui/icons.js';
+import { plateLink } from '../ui/plate.js';
+import { folder } from '../screens/help/help.js';
+import * as side from '../side/side.js';
+import { content } from './content-ru.js';
+import { sosText } from './texts.js';
+
+/* ЭКРАН «СКОРАЯ ПОМОЩЬ ДЛЯ ПАРЫ» (#/sos, владелец 29.11.2026). Красный крест в кружке; разделы — папками, как в
+   «Помощи»; разделы-тревоги («Если накрыло», «Панические атаки», «Безопасность») — красным названием. */
+
+const sideOf = () => (side.get() === 'man' ? 'man' : 'woman');
+
+/** Плашка в «Артефактах» (screens/goals/): красный крест, под названием — фразы-якоря. */
+export function sosPlate(lang) {
+  const T = sosText(lang);
+  return plateLink({ href: '#/sos', cls: 'plate--red', icon: icons.medic, title: T.title, lead: T.lead[sideOf()] });
+}
+
+export function render(view, ctx) {
+  const T = sosText(ctx.lang);
+  const { groups } = content(sideOf());
+  add(view,
+    h('div', { class: 'redflag__head' },
+      h('span', { class: 'plate__icon redflag__icon sos__icon', 'aria-hidden': 'true' }, svg(icons.medic)),
+      h('h1', { class: 'screen-title redflag__title' }, T.title)),
+    h('p', { class: 'help__intro' }, T.intro),
+    T.langNote ? h('p', { class: 'faint' }, T.langNote) : null,
+    h('div', { class: 'card sos' }, ...groups.map((g) => {
+      const node = folder(g);
+      if (g.alarm) node.classList.add('sos__alarm');
+      return node;
+    })),
+  );
+}

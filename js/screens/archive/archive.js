@@ -4,6 +4,8 @@ import * as help from '../../help/help.js';
 import * as meet from '../../meet/meet.js';
 import { itemPlate, openPlate } from '../help/help.js';
 import { photo, fixed } from '../../photos/photos.js';
+import { chapmanItem } from '../../books/chapman/index.js'; // Чепмен «Четыре сезона брака» своими словами (29.11.2026)
+import * as side from '../../side/side.js';
 
 /* ЭКРАН «ТАЙНЫЙ АРХИВ» (#/archive; до 22.11.2026 — «Библиотека», в коде — до сборки 240; владелец 15.11.2026: «библиотеку вынесем отдельно — это немножко библиотека, это не
    помощь; в помощи — что-то быстрое»). Те же пункты, что были в «Помощи» под заголовком «Библиотека»: слова, КПК /
@@ -26,6 +28,9 @@ export function render(view, ctx) {
   // Без вопросов («Вопросы»), «Красного флага» (свой экран), комплиментов (своя плашка в «Артефактах», с 76) и анкет
   // (свой раздел «Анкеты» в «Артефактах», с 176)
   const items = data.items.filter((i) => !['questions', 'surveys', 'redline', 'compliments'].includes(i.key));
+  // Книга Чепмена — после «9 заповедей гештальта» (своя папка js/books/chapman/, с приложением, а не с сервера)
+  const at = items.findIndex((i) => i.key === 'gestalt');
+  items.splice(at < 0 ? items.length : at + 1, 0, chapmanItem(side.get()));
   add(view,
     h('h1', { class: 'screen-title' }, t('archive.title')),
     h('p', { class: 'help__intro' }, t('archive.lead')),

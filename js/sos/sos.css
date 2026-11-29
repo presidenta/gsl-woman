@@ -1,0 +1,18 @@
+/* «Скорая помощь для пары» (js/sos/): названия разделов-тревог — красным (владелец 29.11.2026: «выдели красными
+   строчками — название»), цвет тот же, что у «Красного флага». */
+.sos__alarm > .help__folder-summary .help__folder-title,
+.sos__alarm .help__section-title {
+  color: var(--c-red-flag);
+  font-weight: 700;
+}
+.sos__alarm > .help__folder-summary .help__chevron {
+  color: var(--c-red-flag);
+}
+
+/* Пояснение под пунктом — с новой строки (в списках с номерами и точками текст пункта стоит в строку с номером,
+   и пояснение прилипало к нему). Здесь и в книге Чепмена (js/books/chapman/, плашка «Тайного архива»). */
+.sos .help__list > .help__entry > .help__note,
+[data-plate="chapman"] .help__list > .help__entry > .help__note {
+  display: block;
+  margin-top: var(--sp-1);
+}

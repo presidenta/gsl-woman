@@ -26,6 +26,7 @@ import { formatDuration } from '../../goals/audio.js';
 import { draft, setDraft, resetDraft } from '../../goals/draft.js';
 import { now as syncNow } from '../../sync/sync.js';
 import { STX as chartsText } from '../charts/texts.js';
+import { sosPlate } from '../../sos/sos.js'; // «Скорая помощь для пары» (29.11.2026)
 
 /* ЭКРАН «ЦЕЛИ»: вкладки «Мои · Пара · Семья» (владелец 13.11.2026: «цели у женщины, если она одна, и цели пары,
    если они вместе; и семьи»). «Мои» — сверху строка «Новая цель» и золотой «+», ниже — цели в работе, внизу —
@@ -190,6 +191,7 @@ export function render(view, ctx) {
     photoOf('goals.mine', 'photo--hero'), // мечта вместе: лайнер, дом на колёсах, доска мечты, купола — лентой (js/photos/)
     goalsBox({ list, open, done, form, input }),
     redFlagPlate(),
+    sosPlate(ctx.lang), // «Скорая помощь для пары» — сразу под «Красным флагом» (js/sos/)
     meetPlate(ctx),
     // «Вопросы» — двумя разделами (с 177, владелец 23.11.2026): первое свидание и для пары
     helpPlate('date'),

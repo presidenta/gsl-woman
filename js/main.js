@@ -39,6 +39,7 @@ import * as searchScreen from './screens/search/search.js';
 import * as helpScreen from './screens/help/help.js';
 import * as archiveScreen from './screens/archive/archive.js';
 import * as redflagScreen from './screens/redflag/redflag.js';
+import * as sosScreen from './sos/sos.js'; // «Скорая помощь для пары» (29.11.2026)
 import * as intimScreen from './screens/intim/intim.js'; // «Интим 18⁺» (js/intim/, 21.11.2026)
 import * as usScreen from './screens/us/us.js';
 import * as chartsScreen from './screens/charts/charts.js'; // «Карты рождения» (js/charts/, 26.11.2026)
@@ -94,6 +95,7 @@ router.define('search', searchScreen);
 router.define('help', helpScreen);
 router.define('archive', archiveScreen);
 router.define('redflag', redflagScreen);
+router.define('sos', sosScreen);
 router.define('intim', intimScreen);
 router.define('us', usScreen);
 router.define('anketa', anketaScreen);
@@ -345,11 +347,11 @@ function draw() {
   // Каркас пересобирается целиком, чтобы смена языка сразу дошла до шапки и панели
   shell = buildShell();
   const name = router.currentRoute() || router.routeName();
-  const screen = { today, journal: journalScreen, path, goals: goalsScreen, settings: settingsScreen, love: loveScreen, meet: meetScreen, search: searchScreen, help: helpScreen, archive: archiveScreen, redflag: redflagScreen, intim: intimScreen, us: usScreen, anketa: anketaScreen, charts: chartsScreen }[name] || today;
+  const screen = { today, journal: journalScreen, path, goals: goalsScreen, settings: settingsScreen, love: loveScreen, meet: meetScreen, search: searchScreen, help: helpScreen, archive: archiveScreen, redflag: redflagScreen, sos: sosScreen, intim: intimScreen, us: usScreen, anketa: anketaScreen, charts: chartsScreen }[name] || today;
 
   // Шапка: везде — кто вошёл (фото, имя, кабинет) и название; в настройках — «назад» вместо себя
   // «Пять языков любви» — тоже подэкран: «назад» вместо себя
-  const sub = name === 'settings' || name === 'love' || name === 'meet' || name === 'search' || name === 'help' || name === 'archive' || name === 'redflag' || name === 'intim' || name === 'us' || name === 'anketa' || name === 'charts';
+  const sub = name === 'settings' || name === 'love' || name === 'meet' || name === 'search' || name === 'help' || name === 'archive' || name === 'redflag' || name === 'sos' || name === 'intim' || name === 'us' || name === 'anketa' || name === 'charts';
   // «Назад» — на всех экранах, кроме «Сегодня» (владелец 14.11.2026)
   noteRoute(name);
   shell.back.hidden = name === 'today';
