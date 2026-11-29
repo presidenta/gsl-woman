@@ -492,7 +492,7 @@ function eventForm(iso, done) {
     },
   }, t(`cycle.kind.${k}`))));
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter') save(); });
-  setTimeout(() => input.focus(), 50);
+  setTimeout(() => { box.scrollIntoView({ block: 'nearest' }); input.focus({ preventScroll: true }); }, 50);
   const box = h('div', { class: 'cycle-event' },
     h('p', { class: 'caps cycle-event__date' }, dayMonth(iso)),
     kinds,
@@ -533,6 +533,9 @@ function cycleStepper(s, ownCycle, redraw, extra) {
 }
 
 let mode = 'period';
+// «＋ Добавить день рождения» (владелец 29.11.2026: «где кнопка поставить день рождения, как подписать, чей»): режим
+// «Праздник», где нажатие на число сразу открывает форму дня рождения
+let bdayMode = false;
 let editing = null;
 // Выбор даты (поле «Дата старта»): { value, onPick } — тот же календарь, нажатие на число выбирает дату
 let pick = null;
@@ -570,7 +573,7 @@ function content() {
     picked: pick?.value || null,
     tap: (iso) => {
       if (pick && mode === 'pick') { const { onPick } = pick; closeSheet(); onPick(iso); return; }
-      if (mode === 'event') { editing = iso; formKind = null; redraw(); return; }
+      if (mode === 'event') { editing = iso; formKind = bdayMode ? 'bday' : null; redraw(); return; }
       const own = ownDays();
       saveOwn(own.includes(iso) ? own.filter((d) => d !== iso) : [...own, iso]);
       redraw();
@@ -591,10 +594,11 @@ function content() {
         type: 'button', class: `btn ${mode === m ? 'btn--gold' : 'btn--ghost'} cycle-bar__btn`, 'aria-pressed': String(mode === m),
         // При выборе даты (поле «Дата старта») обе кнопки не нажаты и число выбирает дату; нажал «Месячные» или «Праздник» —
         // календарь отмечает дни, ещё раз на ту же — снова выбор даты (владелец 18.11.2026: «один календарь, все кнопки на месте»)
-        onclick: () => { mode = pick && mode === m ? 'pick' : m; editing = null; redraw(); },
+        onclick: () => { mode = pick && mode === m ? 'pick' : m; editing = null; bdayMode = false; redraw(); },
       }, t(man && m === 'period' ? 'cycle.manMode' : `cycle.mode.${m}`))),
       infoButton(helpOpen, t('cycle.helpLabel'), () => { helpOpen = !helpOpen; redraw(); })),
     pick && mode === 'pick' ? h('p', { class: 'faint cycle__hint' }, t('cycle.pickLead')) : null,
+    mode === 'event' && !editing ? h('p', { class: `cycle__hint${bdayMode ? ' cycle__hint--bday' : ''}` }, t(bdayMode ? 'cycle.bdayHint' : 'cycle.eventHint')) : null,
     // Сегодня чей-то день рождения — строкой наверху (кружок в шапке в этот день пульсирует сиреневым)
     ((names) => (names.length ? h('p', { class: 'cycle__bday-today' }, t('cycle.bdayToday', { names: names.join(', ') })) : null))(birthdaysOn(ctx.events, today.slice(5))),
     // Пояснение к «Месячные» — только по галочке
@@ -604,7 +608,7 @@ function content() {
       h('p', { class: 'faint cycle__hint' }, t('cycle.ovulHint'))) : null,
     // Длина цикла — одной строкой
     cycleStepper(s, man ? own().cycle : sh.cycle, redraw, () => yearStatsView(days, now.getFullYear(), today)),
-    editing ? eventForm(editing, () => { editing = null; redraw(); }) : null,
+    editing ? eventForm(editing, () => { editing = null; bdayMode = false; redraw(); }) : null,
     ...(view === 'roll' ? [rollingGrid(ctx)] : []),
     ...(view === 'year' ? [
       h('div', { class: 'cycle-yearnav' },
@@ -642,6 +646,11 @@ function content() {
         h('li', {}, h('span', { class: 'cycle-dot is-weekend' }), t('cycle.weekend')),
         h('li', {}, h('span', { class: 'cycle-dot is-event' }), t('cycle.event')),
         h('li', {}, h('span', { class: 'cycle-dot is-bday' }), t('cycle.bday'))),
+      h('button', { type: 'button', class: 'btn btn--ghost cycle-addbday', onclick: () => {
+        mode = 'event'; bdayMode = true; editing = null; redraw();
+        // Подсказка — наверху календаря: показать её
+        requestAnimationFrame(() => document.querySelector('.cycle__hint--bday')?.scrollIntoView({ block: 'center', behavior: 'smooth' }));
+      } }, t('cycle.addBday')),
       // Срок доступа: до какого числа и сколько дней осталось (тест-режим может остановиться в любой момент)
       openDays.kind === 'paid' ? accessNote(openDays) : null),
   );
@@ -657,6 +666,7 @@ function accessNote(open) {
 export function openCalendar(opts = {}) {
   share();
   editing = null;
+  bdayMode = false;
   helpOpen = false;
   lenOpen = false;
   const mine = opts.pick ? { value: opts.pick.value, onPick: opts.pick.onPick } : null;
