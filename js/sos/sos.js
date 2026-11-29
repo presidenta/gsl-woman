@@ -12,10 +12,12 @@ import { sosText } from './texts.js';
 
 const sideOf = () => (side.get() === 'man' ? 'man' : 'woman');
 
-/** Плашка в «Артефактах» (screens/goals/): красный крест, под названием — фразы-якоря. */
+/** Плашка в «Артефактах» (screens/goals/): красный крест; в названии «для пары» — красным, как «Красный флаг —
+    Оценивать запрещено» (владелец 29.11.2026); под названием — фразы-якоря. */
 export function sosPlate(lang) {
   const T = sosText(lang);
-  return plateLink({ href: '#/sos', cls: 'plate--red', icon: icons.medic, title: T.title, lead: T.lead[sideOf()] });
+  const [head, tail] = T.plate;
+  return plateLink({ href: '#/sos', cls: 'plate--red', icon: icons.medic, title: [`${head} `, h('span', { class: 'plate__red' }, tail)], lead: T.lead[sideOf()] });
 }
 
 /** Спокойная часть красного названия — обычным цветом текста (`.sos__calm`): «Панические атаки. Что делать? Скорая
