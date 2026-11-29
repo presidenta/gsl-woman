@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { pieces } from '../js/listen/listen.js';
 import { ALL } from '../js/listen/texts.js';
 import { langTag } from '../js/listen/engine.js';
-import { READING } from '../js/shortcut/bookmarks.js';
+import { isReading } from '../js/shortcut/bookmarks.js';
 
 test('куски: по фразам, не длиннее 180 знаков, ни одно слово не теряется', () => {
   const text = 'Перша фраза. Друга фраза? Третя! ' + 'Дуже довге речення без крапки, яке йде і йде, '.repeat(12) + 'кінець.';
@@ -32,10 +32,13 @@ test('тексты: одинаковые ключи на трёх языках, 
   for (const l of ['ru', 'ua', 'en']) for (const k of keys) assert.ok(ALL[l][k]?.trim(), `${l}.${k}`);
 });
 
-test('«Слушать» — во всех разделах для чтения (те же, где закладки)', () => {
+test('«Слушать» — во всех разделах для чтения (те же, где закладки), новый раздел получает её сам', () => {
   const src = readFileSync(new URL('../js/listen/listen.js', import.meta.url), 'utf8');
-  const list = src.match(/const SCREENS = new Set\(\[([^\]]+)\]\)/)[1].match(/'([a-z]+)'/g).map((s) => s.slice(1, -1));
-  assert.deepEqual(new Set(list), READING);
+  assert.match(src, /if \(!isReading\(name\) \|\| !v\) return;/);
+  assert.ok(!/const SCREENS/.test(src), 'своего списка разделов у «Слушать» нет');
+  // «Скорая помощь для пары» (251) и любой будущий раздел — для чтения; дела дня и настройки — нет
+  for (const r of ['sos', 'archive', 'help', 'goals', 'meet', 'redflag', 'новый-раздел']) assert.ok(isReading(r), r);
+  for (const r of ['today', 'settings', 'journal', 'us']) assert.ok(!isReading(r), r);
 });
 
 test('Android: в плагине есть speak и stopSpeaking, в манифесте — доступ к синтезу речи', () => {

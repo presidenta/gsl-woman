@@ -15,8 +15,11 @@ import { ST } from './texts.js';
    Хранится на этом телефоне, тихо (writeQuiet) — без перерисовки экрана. */
 const KEY = 'bookmarks';
 const MAX = 30;
-// Разделы, где можно читать или заполнять анкеты: ленточка и «Продолжить с закладки»
-export const READING = new Set(['archive', 'help', 'goals', 'love', 'anketa', 'intim', 'charts', 'meet', 'redflag']);
+// Разделы, где можно читать или заполнять анкеты: ленточка, «Продолжить с закладки» и «Слушать» (js/listen/).
+// Список от обратного (владелец 29.11.2026: «кнопка должна появляться автоматически в каждом разделе, который мы будем
+// добавлять»): новый раздел для чтения получает их сам; здесь — только экраны, где читать нечего.
+export const NOT_READING = new Set(['today', 'journal', 'path', 'settings', 'search', 'us', 'onboarding', 'login', 'gender', 'entry']);
+export const isReading = (name) => Boolean(name) && !NOT_READING.has(name);
 
 const all = () => read(KEY, {}) || {};
 const view = () => document.getElementById('view');
@@ -256,7 +259,7 @@ function startPick(fab) {
 /** Каждая отрисовка раздела для чтения: ленточка справа внизу и сверху — закладки этого раздела. */
 export function decorate(name, v) {
   stopPick(); // экран перерисован или сменился — выбор места дальше не тянется
-  if (!READING.has(name) || !v) return;
+  if (!isReading(name) || !v) return;
   const T = ST().bm;
   if (Object.values(all()).some((bm) => bm.hash === place())) {
     const list = Object.values(all()).filter((bm) => bm.hash === place()).sort((a, b) => b.at.localeCompare(a.at));

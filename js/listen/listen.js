@@ -4,6 +4,7 @@ import { icons } from '../ui/icons.js';
 import { read, writeQuiet } from '../core/store.js';
 import { voice, langTag, oldApp, isNative, hasVoice, openVoiceSettings } from './engine.js';
 import { LT } from './texts.js';
+import { isReading } from '../shortcut/bookmarks.js';
 
 /* ЧТЕНИЕ ВСЛУХ (владелец 29.11.2026: «чтобы текст читал сам телефон: включил книжку и слушаешь»; «кнопку „Слушать“
    везде, где можно слушать, — можно банально не видеть»; «сразу и для компьютера, и для iPhone, и для Android»).
@@ -14,8 +15,6 @@ import { LT } from './texts.js';
    - Панель внизу: назад / пауза / вперёд по абзацам, скорость, стоп. Ушли с экрана — чтение останавливается.
    Голос — engine.js. Стыковка: main.js → listen.decorate(name, view) после каждой отрисовки экрана. */
 
-// Разделы для чтения — те же, где закладки (shortcut/bookmarks.js → READING)
-const SCREENS = new Set(['archive', 'help', 'goals', 'love', 'anketa', 'intim', 'charts', 'meet', 'redflag']);
 const BLOCKS = 'p, li, h2, h3, h4, h5, h6, blockquote, summary, label, dt, dd';
 // Не читать: кнопки и служебное (ленты закладок, значки, панель)
 const SKIP = 'button, svg, script, style, [hidden], [aria-hidden="true"], .bm-ribbon, .bm-here, .listen-btn';
@@ -227,8 +226,10 @@ const enough = (scope) => (scope.textContent || '').replace(/\s+/g, ' ').length 
 
 /** Каждая отрисовка экрана: в разделах для чтения — кнопки «Слушать»; ушли с экрана — чтение остановить. */
 export function decorate(name, v) {
-  if (now && (now.screen !== screenOf() || !SCREENS.has(name))) stop();
-  if (!SCREENS.has(name) || !v) return;
+  // Разделы для чтения — те же, где закладки: все, кроме дел дня, дневника, настроек и т. п. (shortcut/bookmarks.js →
+  // isReading). Новый раздел получает «Слушать» сам (владелец 29.11.2026).
+  if (now && (now.screen !== screenOf() || !isReading(name))) stop();
+  if (!isReading(name) || !v) return;
   for (const d of detailsOf(v)) {
     const head = d.querySelector(':scope > summary');
     if (!head || d.querySelector(':scope > .listen-btn') || !enough(d)) continue;

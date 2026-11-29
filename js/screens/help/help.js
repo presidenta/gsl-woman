@@ -127,6 +127,10 @@ export function folderBody(g, verdicts) {
   ];
 }
 
+/** openFolders у пункта: true — раскрыты все папки; число N — первые N (комплименты: первая, остальные — разделами
+    по случаям жизни, владелец 29.11.2026). */
+const openAt = (item, i) => item.openFolders === true || (Number.isInteger(item.openFolders) && i < item.openFolders);
+
 /** Папка внутри пункта: с заголовком — раскрывается по нажатию; без заголовка — просто список. */
 export function folder(g, { open = false, verdicts, photo = null } = {}) {
   const body = folderBody(g, verdicts);
@@ -238,7 +242,7 @@ export function itemPlate(item, ctx, verdicts, { photo = null, before = [], extr
       h('p', { class: 'card__text help__lead' }, item.lead),
       // Главы книжечки — со своим фото (photos/catalog.js → CHAPTERS, у него и у неё — разные); у прочих — без фото
       ...before, // «Анкеты»: «Единая анкета партнёра» — первой (screens/goals/, 26.11.2026)
-      ...(rulesPart ? rulesPart.nodes : item.groups.map((g, i) => folder(g, { open: !!item.openFolders, verdicts, photo: photoNode(chapter(item.key, i)) }))),
+      ...(rulesPart ? rulesPart.nodes : item.groups.map((g, i) => folder(g, { open: openAt(item, i), verdicts, photo: photoNode(chapter(item.key, i)) }))),
       // «Правила нашего дома»: под списком — светофор границ, бланк «3 ⇄ 3», памятка (сервер gsl/help/agreements-ru.js, 26.11.2026)
       ...(rulesPart && item.folders ? item.folders.map((g) => folder(g)) : []),
       ...extra, // «Анкеты»: ссылка на «Пять языков любви» (screens/goals/)

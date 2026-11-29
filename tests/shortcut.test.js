@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { OPTIONS, option } from '../js/shortcut/options.js';
 import { ALL } from '../js/shortcut/texts.js';
-import { place, READING } from '../js/shortcut/bookmarks.js';
+import { place, isReading } from '../js/shortcut/bookmarks.js';
 
 const main = readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
 const routes = new Set([...main.matchAll(/router\.define\('([a-z]+)'/g)].map((m) => m[1]));
@@ -46,6 +46,6 @@ test('закладки: у раздела — свой адрес без «от�
   assert.equal(place('#/archive?open=types'), '#/archive');
   assert.equal(place('#/help?date'), '#/help?date');
   assert.equal(place('#/goals?tab=mine&open=secret'), '#/goals?tab=mine');
-  for (const r of ['archive', 'help', 'goals', 'anketa', 'love', 'intim', 'charts']) assert.ok(READING.has(r), r);
-  assert.ok(!READING.has('today') && !READING.has('settings'));
+  for (const r of ['archive', 'help', 'goals', 'anketa', 'love', 'intim', 'charts', 'sos']) assert.ok(isReading(r), r);
+  assert.ok(!isReading('today') && !isReading('settings'));
 });
