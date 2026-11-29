@@ -13,7 +13,7 @@ test('Скорая помощь: у обеих частей — красные �
   for (const side of ['woman', 'man']) {
     const { groups } = content(side);
     const red = groups.filter((g) => g.alarm).map((g) => g.title);
-    assert.equal(red[0], 'Если накрыло сильно — позвони близкому человеку или специалисту');
+    assert.equal(red[0], 'Если накрыло сильно — звони за помощью');
     assert.equal(red[1], 'Панические атаки. Что делать? Скорая помощь');
     assert.ok(red[2].startsWith('Когда это уже не ссора'));
     assert.equal(groups[0].alarm, true, 'первым — живой человек');
