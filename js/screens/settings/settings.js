@@ -198,8 +198,6 @@ export function render(view, ctx) {
   add(view,
     // «Настройка «Я⁺ • Любовь»» (владелец 18.11.2026)
     h('h1', { class: 'screen-title quest-title' }, t('settings.title'), questMark({ quoted: true })),
-    shortcutCard(ctx), // своя кнопка — первой и золотом (владелец 28.11.2026: «отдельно светится»)
-
     accountCard({ onLogout: ctx.logout, update: updateButton() }),
     partCard(ctx),
     nativeCard(),
@@ -242,6 +240,11 @@ export function render(view, ctx) {
         toast({ title: t('entry.saved') });
       }),
     ),
+
+    // Своя кнопка на панели — золотом (владелец 28.11.2026: «отдельно светится»). Не первой: наверху — профиль с фото
+    // (владелец 29.11.2026: «кнопка не может быть в самом верху»); рядом с «Разделами дня» — тоже настройка вида.
+    // Шестерёнка на кнопке прокручивает сюда сама (shortcut/settings-card.js → reveal)
+    shortcutCard(ctx),
 
     // «Разделы дня» — конструктор: что показывать на «Сегодня» (js/sections/; сюда ведёт шестерёнка в шапке дня)
     sections.settingsBlock(switchRow),
