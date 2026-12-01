@@ -224,7 +224,7 @@ export function openPlate(id) {
 /** Раздел «Вопросов» из адреса: #/help?date или #/help?pair (плашки «Артефактов»); без него — оба раздела. */
 const sceneOf = () => ({ date: 'date', pair: 'pair' })[location.hash.split('?')[1]] || null;
 
-export function itemPlate(item, ctx, verdicts, { photo = null, before = [], extra = [], extraCount = 0 } = {}) {
+export function itemPlate(item, ctx, verdicts, { photo = null, before = [], extra = [], extraCount = 0, archive = false } = {}) {
   const rulesPart = item.editable ? rulesBody(item, () => { opened.add(item.key); ctx.rerender(); }) : null;
   // «Анкеты» — счёт по анкетам; остальное — по записям
   const n = extraCount + (rulesPart ? rulesPart.count : item.groups.every((g) => g.check) ? item.groups.length : item.groups.filter((g) => g.unit === item.unit).reduce((s, g) => s + entriesOf(g).length, 0));
@@ -246,7 +246,7 @@ export function itemPlate(item, ctx, verdicts, { photo = null, before = [], extr
       ...before, // «Анкеты»: «Единая анкета партнёра» — первой (screens/goals/, 26.11.2026)
       ...(rulesPart ? rulesPart.nodes : item.groups.map((g, i) => {
         const make = () => folder(g, { open: openAt(item, i), verdicts, photo: photoNode(chapter(item.key, i)) });
-        const id = groupLock(item.key, i); // замок папки — js/locks/ids.js
+        const id = groupLock(item.key, i, item.groups.length, archive); // замок папки — js/locks/ids.js (archive — книги по 2 главы)
         return id ? gate(id, make, g.title) : make();
       })),
       // «Правила нашего дома»: под списком — светофор границ, бланк «3 ⇄ 3», памятка (сервер gsl/help/agreements-ru.js, 26.11.2026)

@@ -63,3 +63,14 @@ test('этап 4: замки в «Первом свидании», «Вопро�
   for (const id of ['intim.why', 'intim.safety', 'intim.map', 'intim.weekend']) assert.ok(src('js/screens/intim/intim.js').includes(`gate('${id}'`), id);
   assert.match(src('js/screens/intim/intim.js'), /folders\(x\.massage, 'massage', true\)/);
 });
+
+test('этап 5: «Тайный архив» — книга по 2 главы, короткий пункт целиком', async () => {
+  const { groupLock, itemLock } = await import('../js/locks/ids.js');
+  assert.equal(groupLock('book-k6', 0, 7, true), 'archive.book-k6.1');
+  assert.equal(groupLock('book-k6', 3, 7, true), 'archive.book-k6.2');
+  assert.equal(groupLock('chapman', 18, 19, true), 'archive.chapman.10');
+  assert.equal(groupLock('book-k6', 0, 7, false), null, 'вне архива книги не делятся');
+  assert.equal(itemLock('rules', 1), 'archive.rules');
+  assert.equal(itemLock('book-k6', 7), null);
+  assert.match(src('js/screens/archive/archive.js'), /archive: true/);
+});
