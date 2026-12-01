@@ -31,4 +31,5 @@ export function ladderTop(lang = 'ru') {
 }
 
 /** Адрес книги в «Тайном архиве» — сюда ведут «Скорая помощь» и раздел «Дети». */
-export const KIDS_HEART_HREF = '#/archive?open=kidsheart';
+// Книга живёт в плашке «Дети» «Артефактов» (js/kids-guide/, владелец 01.12.2026: «чтобы не лежали в двух разных местах»)
+export const KIDS_HEART_HREF = '#/goals?open=kidsheart';

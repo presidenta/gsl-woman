@@ -324,5 +324,7 @@ export function onEnter() {
   tab = 'mine'; // плашки — на вкладке «Мои»
   if (key === 'secret') secretOpen = true;
   if (key === 'letters') lettersOpen = true;
+  // «Пять путей к сердцу ребёнка» — внутри плашки «Дети»: раскрыть и её
+  if (key === 'kidsheart') openPlate('kids');
   openPlate(key);
 }

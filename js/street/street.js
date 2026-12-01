@@ -9,9 +9,10 @@ import { st } from './texts.js';
 /* УЛИЧНОЕ УПРАЖНЕНИЕ НЕДЕЛИ (владелец 01.12.2026: «в первый или второй месяц… растянуть на 3 месяца, и чтобы каждые
    3 месяца они повторялись, особенно для тех, кто в поиске»; «Помыть ноги мужчине» — только в отношениях).
    Тексты — на сервере (gsl/street/, поле street у недели): недели 3–11, повтор через 12 недель.
-   Карточка — в дни практики (4–5), сразу под карточкой практики. «Получилось» — +1 балл (score/deeds, вид street). */
+   Карточка — в 4-й день недели (первый день практики), сразу под карточкой практики. «Получилось» — +1 балл (score/deeds, вид street). */
 
 export const DEED = 'street';
+export const STREET_DAY = 4;
 
 /** Упражнение недели в словах профиля; «только в отношениях» (pair) у «в поиске» не показываем. */
 export function streetFor(ex, profile = currentProfile()) {
@@ -23,7 +24,8 @@ const sayItem = (s) => h('li', { class: 'say' }, h('span', { class: 'say__label'
 
 /** Карточка в дни практики: plan — день программы (program/index.js → dayPlan). */
 export function streetCard(ctx, plan) {
-  const ex = plan?.kind === 'flow' ? plan.street : null;
+  // Только 4-й день (владелец 01.12.2026: «не четвёртый и пятый, а только в четвёртый — они будут сильно загружены»)
+  const ex = plan?.kind === 'flow' && plan.dayInWeek === STREET_DAY ? plan.street : null;
   if (!ex) return null;
   const done = deeds.isDone(ctx.todayIso, DEED);
   const levels = st('levels');
