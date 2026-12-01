@@ -1,0 +1,5 @@
+/* Анкета «Карты рождения и языки любви» по ссылке (README.md): общий вид — у анкеты партнёра (js/anketa/anketa.css),
+   здесь только своё — подписи в ответе человека и кнопка «Открыть карты рождения». */
+.share-cap { margin: var(--sp-3) 0 2px; font-size: var(--fs-xs); }
+.share-love .card__text { margin: 0; }
+.share-open { margin-top: var(--sp-3); }

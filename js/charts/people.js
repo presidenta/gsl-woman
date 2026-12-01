@@ -13,6 +13,8 @@ export const list = () => (Array.isArray(read(KEY, [])) ? read(KEY, []) : []);
 /** p.noName — подпись «без имени» на языке экрана. */
 export function add(p) {
   const item = { id: `p${Date.now().toString(36)}`, name: String(p.name || '').trim().slice(0, 40) || p.noName || '—', role: ROLES.includes(p.role) ? p.role : 'other', date: p.date || '', time: p.time || '', city: p.city || null };
+  // Пришёл по ссылке «Карты рождения и языки любви» (js/share/) — чтобы второй раз не добавить того же человека
+  if (p.shareId) item.shareId = p.shareId;
   write(KEY, [...list(), item]);
   return item;
 }

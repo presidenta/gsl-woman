@@ -17,6 +17,7 @@ import * as help from '../../help/help.js';
 import { at } from '../../anketa/texts.js';
 import { ht } from '../../honest-test/texts.js';
 import { partOf } from '../../honest-test/honest.js';
+import { st } from '../../share/texts.js';
 import { itemPlate, openPlate } from '../help/help.js';
 import { intimLink } from '../intim/intim.js';
 import { secretPlate } from '../../secret/secret.js';
@@ -294,7 +295,17 @@ function surveysPlate(ctx) {
   // «Честный тест» — сразу после ответов (владелец 01.12.2026); название у части своё (js/honest-test/)
   const honest = h('a', { class: 'help__folder surveys__link', href: '#/honest' },
     h('span', { class: 'help__folder-summary' }, svg(icons.heart, 'help__chevron'), h('span', { class: 'help__folder-title' }, ht('title', partOf(ctx))), svg(icons.chevronRight, 'surveys__arrow')));
-  return item ? itemPlate(item, ctx, null, { photo: photo(fixed('surveys', 0)), before: [anketa, results, honest], extra: [love], extraCount: 4 }) : null;
+  /* «Карты рождения и языки любви» — короткая анкета по ссылке, первыми (владелец 01.12.2026: «поменьше, их можно
+     отправлять в первую очередь»); под ней — ответы (js/share/) */
+  const about = h('a', { class: 'help__folder surveys__link', href: '#/about' },
+    h('span', { class: 'help__folder-summary' }, svg(icons.natal, 'help__chevron'),
+      h('span', { class: 'help__folder-title' }, st('title'), h('span', { class: 'faint anketa-person__note' }, st('plateLead'))),
+      svg(icons.chevronRight, 'surveys__arrow')));
+  const aboutAnswers = h('a', { class: 'help__folder surveys__link', href: '#/about?result' },
+    h('span', { class: 'help__folder-summary' }, svg(icons.chats, 'help__chevron'),
+      h('span', { class: 'help__folder-title' }, st('answersTitle'), h('span', { class: 'faint anketa-person__note' }, st('answersLinkLead'))),
+      svg(icons.chevronRight, 'surveys__arrow')));
+  return item ? itemPlate(item, ctx, null, { photo: photo(fixed('surveys', 0)), before: [about, aboutAnswers, anketa, results, honest], extra: [love], extraCount: 5 }) : null;
 }
 
 function archivePlate() {

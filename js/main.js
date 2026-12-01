@@ -45,6 +45,7 @@ import * as usScreen from './screens/us/us.js';
 import * as chartsScreen from './screens/charts/charts.js'; // «Карты рождения» (js/charts/, 26.11.2026)
 import * as anketaScreen from './screens/anketa/anketa.js'; // «Единая анкета партнёра» (js/anketa/, 26.11.2026)
 import * as honestScreen from './honest-test/honest.js'; // «Честный тест» (js/honest-test/, 01.12.2026)
+import * as aboutScreen from './share/screen.js'; // «Карты рождения и языки любви» по ссылке (js/share/, 01.12.2026)
 import * as circles from './circles/circles.js';
 import * as shortcut from './shortcut/shortcut.js'; // своя кнопка на панели (239)
 import * as listen from './listen/listen.js'; // «Слушать»: телефон читает книги вслух (250)
@@ -103,6 +104,7 @@ router.define('intim', intimScreen);
 router.define('us', usScreen);
 router.define('anketa', anketaScreen);
 router.define('honest', honestScreen);
+router.define('about', aboutScreen);
 router.define('charts', chartsScreen);
 
 const root = document.getElementById('app');
@@ -353,11 +355,11 @@ function draw() {
   const keep = keepOpen.snapshot(shell?.view);
   shell = buildShell();
   const name = router.currentRoute() || router.routeName();
-  const screen = { today, journal: journalScreen, path, goals: goalsScreen, settings: settingsScreen, love: loveScreen, meet: meetScreen, search: searchScreen, help: helpScreen, archive: archiveScreen, redflag: redflagScreen, sos: sosScreen, intim: intimScreen, us: usScreen, anketa: anketaScreen, honest: honestScreen, charts: chartsScreen }[name] || today;
+  const screen = { today, journal: journalScreen, path, goals: goalsScreen, settings: settingsScreen, love: loveScreen, meet: meetScreen, search: searchScreen, help: helpScreen, archive: archiveScreen, redflag: redflagScreen, sos: sosScreen, intim: intimScreen, us: usScreen, anketa: anketaScreen, honest: honestScreen, about: aboutScreen, charts: chartsScreen }[name] || today;
 
   // Шапка: везде — кто вошёл (фото, имя, кабинет) и название; в настройках — «назад» вместо себя
   // «Пять языков любви» — тоже подэкран: «назад» вместо себя
-  const sub = name === 'settings' || name === 'love' || name === 'meet' || name === 'search' || name === 'help' || name === 'archive' || name === 'redflag' || name === 'sos' || name === 'intim' || name === 'us' || name === 'anketa' || name === 'honest' || name === 'charts';
+  const sub = name === 'settings' || name === 'love' || name === 'meet' || name === 'search' || name === 'help' || name === 'archive' || name === 'redflag' || name === 'sos' || name === 'intim' || name === 'us' || name === 'anketa' || name === 'honest' || name === 'about' || name === 'charts';
   // «Назад» — на всех экранах, кроме «Сегодня» (владелец 14.11.2026)
   noteRoute(name);
   shell.back.hidden = name === 'today';

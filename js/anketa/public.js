@@ -121,8 +121,8 @@ async function submit(btn, err) {
     mode = 'result';
     draw();
     scrollTo(0, 0);
-  } catch {
-    err.textContent = at('guestError');
+  } catch (e) {
+    err.textContent = e.message === 'same_gender' ? at('guestSameGender') : at('guestError');
     btn.disabled = false;
     btn.textContent = at('guestSave');
   }
@@ -145,7 +145,11 @@ function drawForm() {
     h('p', { class: 'help__intro' }, at('guestLead', { name: info.from.name })),
     h('section', { class: 'card anketa-who' },
       h('label', { class: 'field__label' }, at('guestName')), name,
-      h('p', { class: 'field__label anketa-who__label' }, at('guestGender')), seg),
+      /* Анкета — для пары мужчина–женщина (владелец 01.12.2026): пол — противоположный тому, кто прислал, без выбора.
+         Пол присылающего неизвестен — выбор, как раньше */
+      ...(info.from.gender
+        ? [h('p', { class: 'card__text anketa-who__pair' }, at('guestPairOnly', { who: state.gender === 'male' ? at('man') : at('woman') }))]
+        : [h('p', { class: 'field__label anketa-who__label' }, at('guestGender')), seg])),
     h('p', { class: 'faint' }, at('guestAdult')),
     state.gender ? formView(form, {
       get: (k) => state.answers[k],
@@ -198,8 +202,8 @@ async function start() {
     page.replaceChildren(h('p', { class: 'card__text' }, e.status === 404 ? at('guestNotFound') : at('guestError')));
     return;
   }
-  // Пол по умолчанию — противоположный тому, кто прислал (поменять можно)
-  if (!state.gender && info.from.gender) state.gender = info.from.gender === 'female' ? 'male' : 'female';
+  // Пол — противоположный тому, кто прислал: анкета для пары мужчина–женщина (владелец 01.12.2026)
+  if (info.from.gender) state.gender = info.from.gender === 'female' ? 'male' : 'female';
   if (state.id) {
     try {
       const r = await api(`/api/anketa/${token}/${state.id}`, { secret: state.secret, lang });

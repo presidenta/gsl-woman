@@ -99,7 +99,7 @@ function resultsCard(ctx) {
   else if (results.error) body.push(h('p', { class: 'faint' }, at('offline')));
   else {
     if (!results.mine) body.push(h('p', { class: 'faint' }, at('resultsMineFirst')));
-    // По разделам, как люди в «Картах рождения»: пара (связанная пара — всегда здесь), друзья, бизнес, родные, дети, другие
+    // По разделам: пара (связанная пара — всегда здесь), знакомства, другие (владелец 01.12.2026)
     const by = Object.fromEntries(data.GROUPS.map((k) => [k, []]));
     if (results.pair) {
       by.partner.push(personResult({
@@ -146,6 +146,7 @@ export function render(view, ctx) {
     h('section', { class: 'card anketa-send' },
       h('h2', { class: 'card__title' }, at('sendTitle')),
       h('p', { class: 'card__text' }, at('sendLead')),
+      h('p', { class: 'card__text anketa-send__who' }, at('sendWho', { part: form.part })), // только противоположному полу (01.12.2026)
       h('div', { class: 'card__actions' },
         h('button', { type: 'button', class: 'btn btn--gold', onclick: share }, at('sendBtn')),
         h('button', { type: 'button', class: 'btn btn--ghost', onclick: copy }, at('copyBtn')))),
