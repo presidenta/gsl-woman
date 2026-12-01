@@ -1,4 +1,5 @@
 import { getLang } from '../core/i18n.js';
+import * as side from '../side/side.js';
 
 /* Надписи карточки «Уличное упражнение недели»; сами упражнения — с сервера (поле street недели). */
 export const ST = {
@@ -22,8 +23,17 @@ export const ST = {
   },
 };
 
-/** Надпись на языке приложения. */
+// Мужская часть (с 276: упражнения Богачёва) — свои слова там, где женские сказаны ей
+export const ST_MAN = {
+  ru: { lead: 'Одно на неделю — сегодня, в четвёртый день. Это эмоционально и весело: выходи к людям, пробуй и замечай, как отвечают женщины.', doneToast: 'Записано. Ты смелый!' },
+  ua: { lead: 'Одна на тиждень — сьогодні, у четвертий день. Це емоційно й весело: виходь до людей, пробуй і помічай, як відповідають жінки.', doneToast: 'Записано. Ти сміливий!' },
+  en: { lead: 'One a week — today, on day four. It is emotional and fun: go out to people, try it and notice how women respond. English version in development — for now in Russian.', doneToast: 'Noted. You are brave!' },
+};
+
+/** Надпись на языке приложения (у мужской части — свои слова, где они есть). */
 export function st(key) {
-  const pack = ST[getLang()] || ST.ru;
-  return pack[key] ?? ST.ru[key] ?? key;
+  const lang = getLang();
+  const man = side.get() === 'man' ? (ST_MAN[lang] || ST_MAN.ru)[key] : undefined;
+  const pack = ST[lang] || ST.ru;
+  return man ?? pack[key] ?? ST.ru[key] ?? key;
 }
