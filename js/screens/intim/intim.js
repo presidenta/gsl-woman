@@ -1,4 +1,5 @@
 import { h, svg, add } from '../../core/dom.js';
+import { gate } from '../../locks/gate.js'; // замки (js/locks/, 02.12.2026)
 import { t } from '../../core/i18n.js';
 import { icons } from '../../ui/icons.js';
 import { platePanel } from '../../ui/plate.js';
@@ -19,7 +20,10 @@ function keep(node, id) {
   return node;
 }
 
-const folders = (list, prefix) => list.map((g, i) => keep(folder(g), `${prefix}.${i}`));
+// lock — папки под замками (massage, games, side): intim.<раздел>.<номер> (js/locks/)
+const folders = (list, prefix, lock = false) => list.map((g, i) => (lock
+  ? gate(`intim.${prefix}.${i + 1}`, () => keep(folder(g), `${prefix}.${i}`), g.title)
+  : keep(folder(g), `${prefix}.${i}`)));
 
 function plate(id, icon, title, body, cls = '') {
   return keep(platePanel({ icon, title, body, cls }), id);
@@ -46,14 +50,14 @@ export function render(view, ctx) {
     h('p', { class: 'help__intro' }, x.lead),
     h('p', { class: 'faint intim__adult' }, it('adult')),
     // Красный флаг — первым и раскрытым: договор и стоп-слово читают до всего остального
-    plate('safety', icons.flag, x.safety.title, [h('p', { class: 'card__text' }, x.safety.lead), ...folders(x.safety.groups, 'safety')], 'plate--red'),
+    gate('intim.safety', () => plate('safety', icons.flag, x.safety.title, [h('p', { class: 'card__text' }, x.safety.lead), ...folders(x.safety.groups, 'safety')], 'plate--red'), x.safety.title),
     // Своя плашка части (22.11.2026): «Женщине / Мужчине: верность и близость» — слова авторов дословно
-    x.side ? plate('side', icons.rings, x.side.title, [h('p', { class: 'card__text' }, x.side.lead), ...folders(x.side.folders, 'side')]) : null,
-    plate('why', icons.journal, x.sections.why, folders(x.why, 'why')),
-    plate('map', icons.heart, x.sections.map, [mapView(x.map)]),
-    plate('massage', icons.sparkle, x.sections.massage, folders(x.massage, 'massage')),
-    plate('games', icons.crown, x.sections.games, folders(x.games, 'games')),
-    plate('weekend', icons.calendar, x.sections.weekend, [h('p', { class: 'card__text' }, x.weekend.lead), ...weekendFolders(x.weekend)]),
+    x.side ? plate('side', icons.rings, x.side.title, [h('p', { class: 'card__text' }, x.side.lead), ...folders(x.side.folders, 'side', true)]) : null,
+    gate('intim.why', () => plate('why', icons.journal, x.sections.why, folders(x.why, 'why')), x.sections.why),
+    gate('intim.map', () => plate('map', icons.heart, x.sections.map, [mapView(x.map)]), x.sections.map),
+    plate('massage', icons.sparkle, x.sections.massage, folders(x.massage, 'massage', true)),
+    plate('games', icons.crown, x.sections.games, folders(x.games, 'games', true)),
+    gate('intim.weekend', () => plate('weekend', icons.calendar, x.sections.weekend, [h('p', { class: 'card__text' }, x.weekend.lead), ...weekendFolders(x.weekend)]), x.sections.weekend),
   );
 }
 

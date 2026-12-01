@@ -50,3 +50,16 @@ test('цели: восемь папок по срокам, у каждой за�
   assert.equal(horizonOf({ horizon: 'week' }), 'week');
   assert.match(src('js/screens/goals/goals.js'), /gate\(`goal\.\$\{x\}`/);
 });
+
+test('этап 4: замки в «Первом свидании», «Вопросах», «Комплиментах», «Детях», «Секретных», «Интиме»', async () => {
+  const { groupLock } = await import('../js/locks/ids.js');
+  assert.equal(groupLock('compliments', 0), 'compliments.1');
+  assert.equal(groupLock('kids', 6), 'kids.7');
+  assert.equal(groupLock('words', 0), null);
+  assert.match(src('js/screens/meet/meet.js'), /gate\(`meet\.\$\{i \+ 1\}`/);
+  assert.match(src('js/screens/help/help.js'), /gate\(`questions\.\$\{i \+ 1\}`/);
+  assert.match(src('js/kids-guide/kids-guide.js'), /gate\('kids\.book'/);
+  assert.match(src('js/secret/secret.js'), /gate\(`secret\.\$\{i \+ 1\}`/);
+  for (const id of ['intim.why', 'intim.safety', 'intim.map', 'intim.weekend']) assert.ok(src('js/screens/intim/intim.js').includes(`gate('${id}'`), id);
+  assert.match(src('js/screens/intim/intim.js'), /folders\(x\.massage, 'massage', true\)/);
+});

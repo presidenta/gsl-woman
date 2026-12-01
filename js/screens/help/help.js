@@ -1,4 +1,6 @@
 import { h, svg, add } from '../../core/dom.js';
+import { gate } from '../../locks/gate.js'; // замки (js/locks/, 02.12.2026)
+import { groupLock } from '../../locks/ids.js';
 import { t, plural } from '../../core/i18n.js';
 import { icons } from '../../ui/icons.js';
 import { toast } from '../../ui/toast.js';
@@ -199,7 +201,7 @@ function remember(node, id) {
 function questionPlates(item, verdicts, scene = null) {
   return [
     h('h2', { class: 'caps plates__heading' }, item.title),
-    ...item.groups.map((g, i) => (scene && g.scene && g.scene !== scene ? null : remember(platePanel({
+    ...item.groups.map((g, i) => (scene && g.scene && g.scene !== scene ? null : gate(`questions.${i + 1}`, () => remember(platePanel({
       cls: 'has-photo',
       icon: icons.chat,
       title: g.title,
@@ -208,7 +210,7 @@ function questionPlates(item, verdicts, scene = null) {
       chip: g.themes ? count(g.sections.length, g.themeUnit || 'topics') : count(entriesOf(g).length, g.unit),
       // Постоянное фото плашки (js/photos/catalog.js → FIXED.questions): пирамиды, «JSL», игры — по порядку
       body: [photoNode(fixed('questions', i)), ...folderBody(g, verdicts)],
-    }), `q${i}`))).filter(Boolean),
+    }), `q${i}`), g.title))).filter(Boolean),
   ];
 }
 
@@ -242,7 +244,11 @@ export function itemPlate(item, ctx, verdicts, { photo = null, before = [], extr
       h('p', { class: 'card__text help__lead' }, item.lead),
       // Главы книжечки — со своим фото (photos/catalog.js → CHAPTERS, у него и у неё — разные); у прочих — без фото
       ...before, // «Анкеты»: «Единая анкета партнёра» — первой (screens/goals/, 26.11.2026)
-      ...(rulesPart ? rulesPart.nodes : item.groups.map((g, i) => folder(g, { open: openAt(item, i), verdicts, photo: photoNode(chapter(item.key, i)) }))),
+      ...(rulesPart ? rulesPart.nodes : item.groups.map((g, i) => {
+        const make = () => folder(g, { open: openAt(item, i), verdicts, photo: photoNode(chapter(item.key, i)) });
+        const id = groupLock(item.key, i); // замок папки — js/locks/ids.js
+        return id ? gate(id, make, g.title) : make();
+      })),
       // «Правила нашего дома»: под списком — светофор границ, бланк «3 ⇄ 3», памятка (сервер gsl/help/agreements-ru.js, 26.11.2026)
       ...(rulesPart && item.folders ? item.folders.map((g) => folder(g)) : []),
       ...extra, // «Анкеты»: ссылка на «Пять языков любви» (screens/goals/)

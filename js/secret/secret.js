@@ -1,4 +1,5 @@
 import { h } from '../core/dom.js';
+import { gate } from '../locks/gate.js'; // замки (js/locks/, 02.12.2026)
 import { icons } from '../ui/icons.js';
 import { platePanel } from '../ui/plate.js';
 import { foldCard } from '../ui/fold.js';
@@ -81,13 +82,13 @@ export function secretPlate(ctx) {
   const days = daysOf(ctx);
   const n = openedOn(ctx.day, days);
   const rows = sec.chapters.map((ch, i) => {
-    if (i < n) {
+    if (i < n) return gate(`secret.${i + 1}`, () => {
       const node = h('details', { class: 'help__folder' },
         h('summary', { class: 'help__folder-summary' }, h('span', { class: 'help__folder-title' }, `${st('chapter', { n: i + 1 })} · ${ch.chakra}`)),
         h('div', { class: 'help__folder-body' }, ...chapterBody(ch)));
       node.open = i === n - 1;
       return node;
-    }
+    }, `${st('chapter', { n: i + 1 })} · ${ch.chakra}`);
     const d = daysTo(i + 1, ctx.day, days);
     return h('p', { class: 'secret__locked' }, stamp(sec.stamp), h('span', {}, `${st('chapter', { n: i + 1 })} · ${ch.chakra} — ${d == null ? st('notYet') : d <= 1 ? st('closedTomorrow') : st('closed', { d })}`));
   });

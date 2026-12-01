@@ -414,6 +414,7 @@ self.GSL_FILES = [
   './js/listen/texts.js',
   './js/locks/data.js',
   './js/locks/gate.js',
+  './js/locks/ids.js',
   './js/locks/keys.js',
   './js/locks/look/icons.js',
   './js/locks/look/look.css',

@@ -3,6 +3,7 @@ import { getLang } from '../core/i18n.js';
 import { icons } from '../ui/icons.js';
 import * as help from '../help/help.js';
 import { itemPlate } from '../screens/help/help.js';
+import { gate } from '../locks/gate.js'; // замки (js/locks/, 02.12.2026)
 import { kidsHeartItem } from '../books/kids-heart/index.js';
 import * as side from '../side/side.js';
 
@@ -33,6 +34,6 @@ const link = ({ key, href, icon }) => h('a', { class: 'help__folder surveys__lin
 export function kidsPlate(ctx) {
   const item = help.content(ctx.lang)?.items.find((i) => i.key === 'kids');
   if (!item) return null;
-  const book = itemPlate(kidsHeartItem(side.get(), ctx.lang), ctx, null);
+  const book = gate('kids.book', () => itemPlate(kidsHeartItem(side.get(), ctx.lang), ctx, null));
   return itemPlate(item, ctx, null, { before: [book, ...LINKS.map(link)], extraCount: LINKS.length + 1 });
 }

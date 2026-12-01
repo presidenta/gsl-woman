@@ -1,4 +1,5 @@
 import { h, svg, add } from '../../core/dom.js';
+import { gate } from '../../locks/gate.js'; // замки (js/locks/, 02.12.2026)
 import { t, formatDate } from '../../core/i18n.js';
 import { icons } from '../../ui/icons.js';
 import { toast } from '../../ui/toast.js';
@@ -147,7 +148,7 @@ export function render(view, ctx) {
     pastNotes(ctx, data),
     // Вопросы для свидания по трактовке автора — сразу после своих записей
     ...(data.guides || []).map(guideCard),
-    ...data.sections.map((s) => listCard(s.title, s.items)),
+    ...data.sections.map((s, i) => gate(`meet.${i + 1}`, () => listCard(s.title, s.items), s.title)),
     ...data.questions.map((q) => listCard(q.title, q.items, 'meet__card--questions', icons.chat)),
     listCard(data.signs.title, data.signs.items, 'meet__card--signs', icons.heart),
   );

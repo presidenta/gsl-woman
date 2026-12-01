@@ -43,3 +43,7 @@
 @keyframes lk-open { to { transform: translateY(-4px) rotate(-28deg); } }
 @keyframes lk-fade { 0%, 70% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.25); } }
 @media (prefers-reduced-motion: reduce) { .lk-turn__box, .lk-turn__key, .lk-turn .lk-shackle, .lk-key.is-new { animation-duration: .01s; } }
+
+/* Открытый замок у названия пункта: виден всегда — и пока замки выключены, и после «Открыть ключом» */
+.lk-open { display: inline-flex; vertical-align: middle; margin-left: 8px; color: var(--c-gold); opacity: .8; }
+.lk-open svg { width: 16px; height: 16px; }

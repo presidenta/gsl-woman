@@ -16,6 +16,7 @@ const RU = {
   noKeys: 'Ключей нет — отметь задание дня два дня подряд',
   offline: 'Нужен интернет — попробуй ещё раз, когда появится сеть.',
   allOpen: 'Все замки открыты.',
+  openMark: 'Замок открыт',
 };
 
 const UA = {
@@ -33,6 +34,7 @@ const UA = {
   noKeys: 'Ключів немає — познач завдання дня два дні поспіль',
   offline: 'Потрібен інтернет — спробуй ще раз, коли з’явиться мережа.',
   allOpen: 'Усі замки відкрито.',
+  openMark: 'Замок відкрито',
 };
 
 const EN = {
@@ -50,6 +52,7 @@ const EN = {
   noKeys: 'No keys — mark the task of the day two days in a row',
   offline: 'You need the internet — try again when there is a connection.',
   allOpen: 'All locks are open.',
+  openMark: 'Lock open',
 };
 
 export const PACKS = { ru: RU, ua: UA, en: EN };
