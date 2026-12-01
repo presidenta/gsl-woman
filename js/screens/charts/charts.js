@@ -7,6 +7,7 @@ import { hdCard, pairHdCard } from '../../charts/hd/view.js';
 import { platePanel } from '../../ui/plate.js';
 import { icons } from '../../ui/icons.js';
 import { STX } from './texts.js'; // надписи на трёх языках (218)
+import { gate } from '../../locks/gate.js';
 
 /* Каждая карта — плашкой со стрелкой (владелец 27.11.2026: «три раздела, каждый открыть по потребности»): заголовок карточки
    становится названием плашки, остальное — внутри. Раскрытые помнятся между перерисовками. */
@@ -108,13 +109,14 @@ function personView(view, ctx, S, mine, cur) {
     // своих данных нет — ни своих карт, ни карт союза: ссылка в настройки
     !mine.date ? h('p', { class: 'faint' }, h('a', { href: '#/settings' }, S.enterData), S.enterDataTail) : null,
     ...(cur.date ? [
-      fold('pyth', icons.check, pythagorasCard(cur.date, cap)),
-      fold('matrix', icons.sparkle, matrixCard(cur.date, cap)),
-      fold('hd', icons.crown, hdCard({ date: cur.date, time: cur.time, city: cur.city, caption: cap })),
+      // Каждая расшифровка — под своим замком: три личные и три «в паре» (владелец 02.12.2026; js/locks/)
+      gate('charts.pyth', () => fold('pyth', icons.check, pythagorasCard(cur.date, cap))),
+      gate('charts.matrix', () => fold('matrix', icons.sparkle, matrixCard(cur.date, cap))),
+      gate('charts.hd', () => fold('hd', icons.crown, hdCard({ date: cur.date, time: cur.time, city: cur.city, caption: cap }))),
       // Союз двоих — три карты, у каждой рисунок того, что получилось вместе (владелец 27.11.2026)
-      pair ? fold('pairPyth', icons.heart, pairPythCard(mine.date, cur.date, pairCap, [S.me, cur.name]), `${S.pairPyth} ${withWho}`) : null,
-      pair ? fold('pair', icons.heart, pairCard(mine.date, cur.date, pairCap), `${S.pairMatrix} ${withWho}`) : null,
-      pair ? fold('pairHd', icons.heart, pairHdCard(mine, cur, pairCap), `${S.pairHd} ${withWho}`) : null,
+      pair ? gate('charts.pyth-pair', () => fold('pairPyth', icons.heart, pairPythCard(mine.date, cur.date, pairCap, [S.me, cur.name]), `${S.pairPyth} ${withWho}`)) : null,
+      pair ? gate('charts.matrix-pair', () => fold('pair', icons.heart, pairCard(mine.date, cur.date, pairCap), `${S.pairMatrix} ${withWho}`)) : null,
+      pair ? gate('charts.hd-pair', () => fold('pairHd', icons.heart, pairHdCard(mine, cur, pairCap), `${S.pairHd} ${withWho}`)) : null,
     ] : []));
 }
 

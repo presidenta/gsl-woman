@@ -4,6 +4,7 @@ import { icons } from '../../ui/icons.js';
 import * as help from '../../help/help.js';
 import { folder } from '../help/help.js';
 import { photoOf } from '../../photos/photos.js';
+import { gate } from '../../locks/gate.js';
 
 /* ЭКРАН «КРАСНЫЙ ФЛАГ» (#/redflag, владелец 15.11.2026: «красный флаг вынесем отдельным разделом, не в помощь, а в
    общую сторону — рядом с „Моими целями“»). Запрет оценок: почему, что говорят психологи, слова-флаги с заменой, что
@@ -22,9 +23,13 @@ export function render(view, ctx) {
     h('p', { class: 'help__intro' }, item.lead),
     // Все папки — в одной карточке, как внутри плашки «Помощи»
     // Фото (js/photos/): «так нельзя» — в первой папке («Почему это красный флаг»), «так можно» — в последней
-    h('div', { class: 'card' }, ...item.groups.map((g, i, all) => folder(g, {
-      open: i === 0,
-      photo: i === 0 ? photoOf('redflag.no') : i === all.length - 1 ? photoOf('redflag.yes') : null,
-    }))),
+    // Первая часть открыта всегда, остальные — под замками (владелец 02.12.2026; js/locks/)
+    h('div', { class: 'card' }, ...item.groups.map((g, i, all) => {
+      const make = () => folder(g, {
+        open: i === 0,
+        photo: i === 0 ? photoOf('redflag.no') : i === all.length - 1 ? photoOf('redflag.yes') : null,
+      });
+      return i === 0 ? make() : gate(`redflag.${i + 1}`, make, g.title);
+    })),
   );
 }
