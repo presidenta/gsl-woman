@@ -46,6 +46,7 @@ export function dayScore(iso, day, entries, { talk = false, thanks = false, inti
     thanks: thanks ? 1 : 0, // «Благодарность недели» — своя запись в паре (thanks/)
     intim: intim ? 1 : 0, // «Сделали» — интим-квест выходного (intim/)
     tender: tender ? 1 : 0, // «Получилось» — ритуал нежности в выходной (tender/)
+    street: deeds.isDone(iso, 'street') ? 1 : 0, // «Получилось» — уличное упражнение недели (street/)
     kegel: pointsOf(kegelLevel(iso)),
     steps: pointsOf(stepsLevel(stepsOf(iso))),
     night: waterLog.night.isDone(iso) ? 1 : 0,

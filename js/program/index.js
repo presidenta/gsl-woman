@@ -4,6 +4,7 @@ import { langData } from './source.js';
 import { applyTask, applyImsg, current as currentProfile } from '../profile/profile.js';
 import { dueRepeats, tiersForDay } from './repeats.js';
 import * as settings from '../settings/settings.js';
+import { streetFor } from '../street/street.js';
 
 /* ПРОГРАММА: что делать в день N. Экраны и напоминания спрашивают только отсюда — сами в данные
    не лезут. Тексты — на сервере «Кванта» (source.js: приходят после входа и хранятся на телефоне);
@@ -34,6 +35,8 @@ export function weekPlan(week, lang) {
     // Задания — в словах профиля отношений (profile/, владелец 14.11.2026): у каждого из четырёх свои слова
     tasks: w.tasks.map((t) => applyTask(t, currentProfile())),
     flow: w.flow,
+    // Уличное упражнение недели (сервер gsl/street/, владелец 01.12.2026) — в словах профиля; у «в поиске» без «только в паре»
+    street: streetFor(w.street),
     // Фразы дней практики (сервер, поле flowSay; сейчас у недели 5 — имя любимого и слова ему, владелец 21.11.2026)
     flowSay: w.flowSay || [],
     // Вопросы для записи и слова автора в дни практики (сервер: flowAsk, flowQuote; у недели 5 — голос, 21.11.2026)

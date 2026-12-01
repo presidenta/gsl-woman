@@ -33,6 +33,7 @@ import { tenderCard, tenderDone } from '../../tender/tender.js';
 import { secretCard } from '../../secret/secret.js';
 import { eveningCard } from '../../evening/evening.js';
 import { stemCard } from '../../stem/stem.js';
+import { streetCard } from '../../street/street.js';
 // «В поиске» — карточка дня: шаги недели (search/) тем же списком, что на экране «В поиске»
 import * as searchSteps from '../../search/steps.js';
 import { st } from '../../search/texts.js';
@@ -599,6 +600,8 @@ export function render(view, ctx) {
       // (включается там же, по галочке), но стоит в утреннем порядке, а не внизу вместе с Кегелем и шагами
       open.health && sectionPicked('health', 'minute', ctx.settings) ? morningCard(ctx, plan) : null,
       main,
+      // Уличное упражнение недели — в дни практики, под карточкой практики (js/street/, владелец 01.12.2026)
+      streetCard(ctx, plan),
       // «Секретные материалы» — глава книги о чакрах раз в 2 дня, под делом дня (js/secret/, владелец 22.11.2026)
       secretCard(ctx),
       // Замер недели — в день итога: три оценки «что изменилось» (js/pulse/, владелец 17.11.2026)

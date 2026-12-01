@@ -513,6 +513,8 @@ self.GSL_FILES = [
   './js/sos/texts.js',
   './js/stem/stem.css',
   './js/stem/stem.js',
+  './js/street/street.js',
+  './js/street/texts.js',
   './js/sync/photos.js',
   './js/sync/sync.js',
   './js/sync/voices.js',
