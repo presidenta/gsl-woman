@@ -28,7 +28,7 @@ export function render(view, ctx) {
   const verdicts = meet.content(ctx.lang)?.verdicts || null;
   // Без вопросов («Вопросы»), «Красного флага» (свой экран), комплиментов (своя плашка в «Артефактах», с 76) и анкет
   // (свой раздел «Анкеты» в «Артефактах», с 176)
-  const items = data.items.filter((i) => !['questions', 'surveys', 'redline', 'compliments'].includes(i.key));
+  const items = data.items.filter((i) => !['questions', 'surveys', 'redline', 'compliments', 'kids'].includes(i.key));
   // Книга Чепмена — после «9 заповедей гештальта» (своя папка js/books/chapman/, с приложением, а не с сервера)
   const at = items.findIndex((i) => i.key === 'gestalt');
   // …и сразу за ней — «Пять путей к сердцу ребёнка» (js/books/kids-heart/)

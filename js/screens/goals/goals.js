@@ -26,7 +26,8 @@ import { formatDuration } from '../../goals/audio.js';
 import { draft, setDraft, resetDraft } from '../../goals/draft.js';
 import { now as syncNow } from '../../sync/sync.js';
 import { STX as chartsText } from '../charts/texts.js';
-import { sosPlate } from '../../sos/sos.js'; // «Скорая помощь для пары» (29.11.2026)
+import { sosPlate } from '../../sos/sos.js';
+import { kidsPlate } from '../../kids-guide/kids-guide.js'; // «Дети: как говорить и как быть рядом» (01.12.2026) // «Скорая помощь для пары» (29.11.2026)
 
 /* ЭКРАН «ЦЕЛИ»: вкладки «Мои · Пара · Семья» (владелец 13.11.2026: «цели у женщины, если она одна, и цели пары,
    если они вместе; и семьи»). «Мои» — сверху строка «Новая цель» и золотой «+», ниже — цели в работе, внизу —
@@ -200,6 +201,8 @@ export function render(view, ctx) {
     // анкеты — отдельный пункт… и вынести в артефакты»); раскрывается прямо здесь
     surveysPlate(ctx),
     complimentsPlate(ctx),
+    // «Дети» — всё о детях в одном месте: книга, кабинет, «Скорая помощь», карты и слова автора (js/kids-guide/, 01.12.2026)
+    kidsPlate(ctx),
     archivePlate(),
     // «Карты рождения» (#/charts, 26.11.2026): Пифагор, Матрица Ладини, Human Design — для себя, партнёра, детей
     plateLink({ href: '#/charts', icon: icons.natal, title: chartsText().title, lead: chartsText().tileLead }), // надписи на трёх языках (218)

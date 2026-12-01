@@ -395,6 +395,7 @@ self.GSL_FILES = [
   './js/kids/texts-en.js',
   './js/kids/texts-ua.js',
   './js/kids/texts.js',
+  './js/kids-guide/kids-guide.js',
   './js/kids-practice/practice.css',
   './js/kids-practice/practice.js',
   './js/kids-practice/texts.js',
