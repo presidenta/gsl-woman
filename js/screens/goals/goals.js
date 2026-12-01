@@ -283,7 +283,13 @@ function surveysPlate(ctx) {
   // «Единая анкета партнёра» — первой (владелец 26.11.2026: «в артефакты, в раздел анкеты 100%»); свой экран #/anketa
   const anketa = h('a', { class: 'help__folder surveys__link', href: '#/anketa' },
     h('span', { class: 'help__folder-summary' }, svg(icons.check, 'help__chevron'), h('span', { class: 'help__folder-title' }, at('plateTitle')), svg(icons.chevronRight, 'surveys__arrow')));
-  return item ? itemPlate(item, ctx, null, { photo: photo(fixed('surveys', 0)), before: [anketa], extra: [love], extraCount: 3 }) : null;
+  // «Наш итог» — сразу под ней: все, кто заполнил анкету по моей ссылке, по разделам (владелец 01.12.2026: «где эти
+  // анкеты сохраняются… чтобы было видно»). Это итоги, а не анкета — в число анкет плашки не входит
+  const results = h('a', { class: 'help__folder surveys__link', href: '#/anketa?result' },
+    h('span', { class: 'help__folder-summary' }, svg(icons.chats, 'help__chevron'),
+      h('span', { class: 'help__folder-title' }, at('resultsLink'), h('span', { class: 'faint anketa-person__note' }, at('resultsLinkLead'))),
+      svg(icons.chevronRight, 'surveys__arrow')));
+  return item ? itemPlate(item, ctx, null, { photo: photo(fixed('surveys', 0)), before: [anketa, results], extra: [love], extraCount: 3 }) : null;
 }
 
 function archivePlate() {

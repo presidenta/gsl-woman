@@ -73,7 +73,8 @@ test('стыковка: экран #/anketa, стиль, страница гос
   assert.match(src('index.html'), /js\/anketa\/anketa\.css/);
   assert.match(src('anketa.html'), /js\/anketa\/public\.js/);
   assert.match(src('anketa.html'), /noindex/);
-  assert.match(src('js/screens/goals/goals.js'), /before: \[anketa\]/);
+  assert.match(src('js/screens/goals/goals.js'), /before: \[anketa, results\]/); // анкета, под ней — «Наш итог» (01.12.2026)
+  assert.match(src('js/screens/goals/goals.js'), /#\/anketa\?result/);
   assert.match(src('js/screens/search/search.js'), /anketaLink/);
   assert.match(src('js/screens/meet/meet.js'), /anketaLink/);
   assert.match(src('js/screens/us/us.js'), /#\/anketa\?result/);

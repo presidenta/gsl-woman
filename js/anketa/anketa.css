@@ -75,6 +75,13 @@
 .anketa-results { display: grid; gap: var(--sp-2); }
 .anketa-tag { margin-left: var(--sp-2); vertical-align: middle; font-size: var(--fs-xs); }
 .anketa-hide { margin-top: var(--sp-3); }
+/* Разделы итога (пара, друзья, бизнес, родные, дети, другие) и перенос между ними */
+.anketa-group { display: flex; align-items: baseline; gap: var(--sp-2); margin: var(--sp-3) 0 0; color: var(--c-gold, currentColor); }
+.anketa-group__n { font-size: var(--fs-xs); opacity: .7; }
+.anketa-person__note { display: block; margin-top: 2px; font-size: var(--fs-xs); font-weight: 400; opacity: .8; }
+.anketa-move { display: flex; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-3); }
+.anketa-move__cap { flex: none; font-size: var(--fs-xs); }
+.anketa-move .select { flex: 1; min-width: 0; }
 
 /* Итог */
 .anketa-res { display: grid; gap: var(--sp-2); }

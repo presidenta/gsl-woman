@@ -106,4 +106,8 @@ export async function link() {
 // Подписи итога — на языке приложения (сервер: ?lang=, 26.11.2026)
 export const results = () => request(`/api/gsl/anketa/results?lang=${anketaLang()}`);
 export const hide = (id) => request(`/api/gsl/anketa/guests/${id}/hide`, { body: {} });
+/** Разделы «Нашего итога» — как у людей в «Картах рождения»; новые — в «Других» (сервер, миграция 039). */
+export const GROUPS = ['partner', 'friend', 'business', 'family', 'child', 'other'];
+/** Перенести человека в раздел итога. */
+export const group = (id, grp) => request(`/api/gsl/anketa/guests/${id}/group`, { body: { group: grp } });
 export const KEY_NAME = KEY;

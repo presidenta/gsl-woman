@@ -1,4 +1,5 @@
-import { h, add } from '../../core/dom.js';
+import { h, add, svg } from '../../core/dom.js';
+import { icons } from '../../ui/icons.js';
 import { t } from '../../core/i18n.js';
 import { toast } from '../../ui/toast.js';
 import * as data from '../../anketa/data.js';
@@ -52,15 +53,44 @@ function load(ctx) {
     .finally(() => { loading = false; ctx.rerender(); });
 }
 
-function personResult({ name, tag, result, wait, onHide }) {
+/* Раскрытые люди — переживают перерисовку (перенос в раздел, синхронизация) */
+const openPeople = new Set();
+
+function personResult({ id, name, tag, note, result, wait, move, onHide }) {
   const node = h('details', { class: 'help__folder anketa-person' },
     h('summary', { class: 'help__folder-summary' },
-      h('span', { class: 'help__folder-title' }, name, tag ? h('span', { class: 'chip chip--muted anketa-tag' }, tag) : null),
+      h('span', { class: 'help__folder-title' }, name, tag ? h('span', { class: 'chip chip--muted anketa-tag' }, tag) : null,
+        // «Попросил у администратора доступ к приложению» — словами, а не значком (владелец 01.12.2026)
+        note ? h('span', { class: 'anketa-person__note' }, note) : null),
       result ? h('span', { class: 'help__count' }, at('totals', { a: result.totals.together, b: result.totals.tryIt, c: result.totals.talk })) : null),
     h('div', { class: 'help__folder-body' },
+      move || null,
       result ? resultView(result, name) : h('p', { class: 'faint' }, wait),
       onHide ? h('button', { type: 'button', class: 'link-btn anketa-hide', onclick: onHide }, at('hide')) : null));
+  node.open = openPeople.has(id);
+  node.addEventListener('toggle', () => (node.open ? openPeople.add(id) : openPeople.delete(id)));
   return node;
+}
+
+/** «Раздел: [Другие ▾]» — перенести человека в пару, друзья, бизнес, родные, дети, другие. */
+function moveSelect(g, ctx) {
+  const sel = h('select', {
+    class: 'input select__control', 'aria-label': at('moveTo'),
+    onchange: async () => {
+      const grp = sel.value;
+      try {
+        await data.group(g.id, grp);
+        results = { ...results, guests: results.guests.map((x) => (x.id === g.id ? { ...x, group: grp } : x)) };
+        toast({ title: at('moved', { group: at(`grp.${grp}`) }) });
+        ctx.rerender();
+      } catch {
+        sel.value = g.group || 'other';
+        toast({ title: at('offline') });
+      }
+    },
+  }, ...data.GROUPS.map((k) => h('option', { value: k, selected: k === (g.group || 'other') }, at(`grp.${k}`))));
+  return h('label', { class: 'anketa-move' }, h('span', { class: 'caps anketa-move__cap' }, at('moveTo')),
+    h('div', { class: 'select' }, sel, svg(icons.chevronRight, 'select__chevron')));
 }
 
 function resultsCard(ctx) {
@@ -69,20 +99,27 @@ function resultsCard(ctx) {
   else if (results.error) body.push(h('p', { class: 'faint' }, at('offline')));
   else {
     if (!results.mine) body.push(h('p', { class: 'faint' }, at('resultsMineFirst')));
+    // По разделам, как люди в «Картах рождения»: пара (связанная пара — всегда здесь), друзья, бизнес, родные, дети, другие
+    const by = Object.fromEntries(data.GROUPS.map((k) => [k, []]));
     if (results.pair) {
-      body.push(personResult({
-        name: results.pair.name, tag: at('pairTag'), result: results.pair.result,
+      by.partner.push(personResult({
+        id: 'pair', name: results.pair.name, tag: at('pairTag'), result: results.pair.result,
         wait: results.pair.filled ? at('resultsMineFirst') : at('pairWait', { name: results.pair.name }),
       }));
     }
     for (const g of results.guests) {
-      body.push(personResult({
-        name: g.name, tag: g.joined ? at('joinedTag') : null, result: g.result, wait: at('resultsMineFirst'),
+      (by[g.group] || by.other).push(personResult({
+        id: g.id, name: g.name, note: g.joined ? at('joinedNote', { gender: g.gender }) : null, result: g.result, wait: at('resultsMineFirst'),
+        move: moveSelect(g, ctx),
         onHide: async () => {
           if (!confirm(at('hideAsk', { name: g.name }))) return;
           try { await data.hide(g.id); results = { ...results, guests: results.guests.filter((x) => x.id !== g.id) }; ctx.rerender(); } catch { toast({ title: at('offline') }); }
         },
       }));
+    }
+    for (const k of data.GROUPS) {
+      if (!by[k].length) continue;
+      body.push(h('h3', { class: 'caps anketa-group' }, at(`grp.${k}`), h('span', { class: 'anketa-group__n' }, String(by[k].length))), ...by[k]);
     }
     if (!results.pair && !results.guests.length) body.push(h('p', { class: 'faint' }, at('resultsNone')));
   }
