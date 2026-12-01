@@ -152,7 +152,8 @@ function itemView(item, key, opts, changed) {
         h('p', { class: 'anketa-deal__cap' }, at('dealResult')), h('p', { class: 'anketa-deal__text' }, item.result));
       paint();
       return h('div', { class: 'anketa-q anketa-deal' },
-        h('p', { class: 'anketa-q__label' }, item.label),
+        // Номер вопроса: 1…5, у тела — 6.1 и 6.2 (владелец 01.12.2026)
+        h('p', { class: 'anketa-q__label' }, item.num ? `${item.num}${item.num.includes('.') ? '' : '.'} ${item.label}` : item.label),
         h('p', { class: 'anketa-deal__cap' }, at('dealWant')), h('p', { class: 'anketa-deal__text' }, item.want), part('want'),
         follow, status);
     }

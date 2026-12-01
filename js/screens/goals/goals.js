@@ -15,6 +15,8 @@ import { photoOf, photo, fixed } from '../../photos/photos.js';
 import { plateLink, platePanel } from '../../ui/plate.js';
 import * as help from '../../help/help.js';
 import { at } from '../../anketa/texts.js';
+import { ht } from '../../honest-test/texts.js';
+import { partOf } from '../../honest-test/honest.js';
 import { itemPlate, openPlate } from '../help/help.js';
 import { intimLink } from '../intim/intim.js';
 import { secretPlate } from '../../secret/secret.js';
@@ -287,9 +289,12 @@ function surveysPlate(ctx) {
   // анкеты сохраняются… чтобы было видно»). Это итоги, а не анкета — в число анкет плашки не входит
   const results = h('a', { class: 'help__folder surveys__link', href: '#/anketa?result' },
     h('span', { class: 'help__folder-summary' }, svg(icons.chats, 'help__chevron'),
-      h('span', { class: 'help__folder-title' }, at('resultsLink'), h('span', { class: 'faint anketa-person__note' }, at('resultsLinkLead'))),
+      h('span', { class: 'help__folder-title' }, at('resultsTitle'), h('span', { class: 'faint anketa-person__note' }, at('resultsLinkLead'))),
       svg(icons.chevronRight, 'surveys__arrow')));
-  return item ? itemPlate(item, ctx, null, { photo: photo(fixed('surveys', 0)), before: [anketa, results], extra: [love], extraCount: 3 }) : null;
+  // «Честный тест» — сразу после ответов (владелец 01.12.2026); название у части своё (js/honest-test/)
+  const honest = h('a', { class: 'help__folder surveys__link', href: '#/honest' },
+    h('span', { class: 'help__folder-summary' }, svg(icons.heart, 'help__chevron'), h('span', { class: 'help__folder-title' }, ht('title', partOf(ctx))), svg(icons.chevronRight, 'surveys__arrow')));
+  return item ? itemPlate(item, ctx, null, { photo: photo(fixed('surveys', 0)), before: [anketa, results, honest], extra: [love], extraCount: 4 }) : null;
 }
 
 function archivePlate() {

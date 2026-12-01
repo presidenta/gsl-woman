@@ -1,0 +1,7 @@
+/* «Честный тест» (README.md): вопросы — вид анкеты (js/anketa/anketa.css), здесь только итог внизу */
+.honest-sum { display: grid; gap: var(--sp-2); margin-top: var(--sp-3); }
+.honest-sum__counts { font-weight: 700; margin: 0; }
+.honest-sum__item { border-left: 2px solid currentColor; padding-left: var(--sp-3); }
+.honest-sum__item p { margin: 2px 0 0; }
+.honest-sum__item[data-status='skew'] { border-color: var(--c-flag-red, #ff6658); }
+.honest-sum__item[data-status='attention'] { border-color: var(--c-gold); }
