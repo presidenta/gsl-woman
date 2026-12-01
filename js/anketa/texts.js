@@ -12,7 +12,8 @@ const RU = {
   core: 'Главное', extra: 'По желанию',
   of: '{n} из {m}',
   give: 'Готов(а) давать', want: 'Хочу получать',
-  dealWant: 'Хочу', dealGive: 'Моя цена — что я даю взамен. Готов(а)?', dealResult: 'Что я получаю в итоге',
+  dealWant: 'Хочу', dealGive: { woman: 'Моя цена — что я даю взамен. Готова?', man: 'Моя цена — что я даю взамен. Готов?' }, // без «(а)» (владелец 01.12.2026)
+  dealResult: 'Что я получаю в итоге',
   need: 'По потребности',
   loveAuto: 'Из анкеты «Пять языков любви»:',
   loveOpen: 'Пройти анкету «Пять языков любви»',
@@ -93,7 +94,8 @@ const UA = {
   core: 'Головне', extra: 'За бажанням',
   of: '{n} з {m}',
   give: 'Готовий(а) давати', want: 'Хочу отримувати',
-  dealWant: 'Хочу', dealGive: 'Моя ціна — що я даю натомість. Готовий(а)?', dealResult: 'Що я отримую в підсумку',
+  dealWant: 'Хочу', dealGive: { woman: 'Моя ціна — що я даю натомість. Готова?', man: 'Моя ціна — що я даю натомість. Готовий?' },
+  dealResult: 'Що я отримую в підсумку',
   need: 'За потреби',
   loveAuto: 'З анкети «П’ять мов любові»:',
   loveOpen: 'Пройти анкету «П’ять мов любові»',
@@ -248,9 +250,11 @@ export function anketaLang() {
   return l === 'uk' || l === 'ua' ? 'ua' : l === 'en' ? 'en' : 'ru';
 }
 
-/** Надпись анкеты; vars — подстановки {name}. Нет на языке — русская. */
+/** Надпись анкеты; vars — подстановки {name}; vars.gender — слова { female, male, other }, vars.part — { woman, man }.
+    Нет на языке — русская. */
 export function at(key, vars = {}) {
   let v = PACKS[anketaLang()][key] ?? RU[key];
   if (v && typeof v === 'object' && 'other' in v) v = v[vars.gender] || v.other; // слова по полу: { female, male, other }
+  if (v && typeof v === 'object' && 'woman' in v) v = v[vars.part] || v.woman; // слова своей части анкеты: { woman, man }
   return typeof v === 'string' ? v.replace(/\{(\w+)\}/g, (_, k) => (k in vars ? vars[k] : `{${k}}`)) : v;
 }

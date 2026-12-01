@@ -148,7 +148,7 @@ function itemView(item, key, opts, changed) {
       const save = () => { set(Object.keys(cur).length ? { ...cur } : undefined); paint(); };
       const part = (k) => toggles(TRI, cur[k], (x) => { if (x) cur[k] = x; else delete cur[k]; save(); }, 'anketa-seg--tri');
       follow.append(
-        h('p', { class: 'anketa-deal__cap' }, at('dealGive')), h('p', { class: 'anketa-deal__text' }, item.give), part('give'),
+        h('p', { class: 'anketa-deal__cap' }, at('dealGive', { part: opts.part })), h('p', { class: 'anketa-deal__text' }, item.give), part('give'),
         h('p', { class: 'anketa-deal__cap' }, at('dealResult')), h('p', { class: 'anketa-deal__text' }, item.result));
       paint();
       return h('div', { class: 'anketa-q anketa-deal' },
@@ -214,6 +214,7 @@ function progress(block, opts) {
 }
 
 export function formView(form, opts) {
+  opts = { part: form.part, ...opts }; // часть анкеты (woman / man) — для «Готова?» / «Готов?»
   const open = opts.open || new Set();
   const blockView = (block) => {
     const count = h('span', { class: 'help__count anketa-count' });
