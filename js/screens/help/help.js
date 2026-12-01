@@ -36,7 +36,7 @@ const listOf = (g, nodes) => h(g.list === 'ul' || g.list === 'plain' ? 'ul' : 'o
 const after = (g) => (g.after ? h('p', { class: 'help__section-lead help__after' }, g.after) : null);
 // Авторы — каждый своей плашкой (author-glover…, с 80) — значок книги
 const RED_FLAG = new Set(['redline', 'notfit']);
-const iconOf = (key) => icons[ITEM_ICON[key] || (key.startsWith('author-') ? 'journal' : '')] || icons.sparkle;
+const iconOf = (key) => icons[ITEM_ICON[key] || (key.startsWith('author-') || key.startsWith('book-') ? 'journal' : '')] || icons.sparkle;
 
 function readBox(text) {
   return h('p', { class: 'help__read' }, h('span', { class: 'caps help__read-label' }, t('help.read')), ' ', text);
