@@ -13,6 +13,7 @@ const clean = (d) => ({
   id: d.id,
   text: typeof d.text === 'string' ? d.text : '',
   photos: Array.isArray(d.photos) ? d.photos.filter((x) => typeof x === 'string' && x.length <= 40) : [],
+  horizon: typeof d.horizon === 'string' ? d.horizon : null, // срок цели (goals/horizons.js)
 });
 
 /** Черновик { id, text, photos }; нет — заводится пустой. */

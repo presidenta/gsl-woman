@@ -1,4 +1,5 @@
 import { read, write } from '../core/store.js';
+import { HORIZONS } from './horizons.js';
 
 /* МОИ ЦЕЛИ — то, чего женщина хочет добиться за программу и в жизни. Пишет сама, сколько хочет;
    сбылось — отмечает, и цель уходит в «Сбылось» с датой. Лежат на телефоне и в копии на сервере (sync/).
@@ -22,14 +23,16 @@ export function all() {
   return Array.isArray(list) ? list.filter(isGoal) : [];
 }
 
-/** Новая цель; пустой текст — null. id и photos — из черновика (goals/draft.js): голос и фото уже лежат под этим номером. */
-export function add(text, now = new Date(), { id, photos } = {}) {
+/** Новая цель; пустой текст — null. id и photos — из черновика (goals/draft.js): голос и фото уже лежат под этим номером.
+    horizon — срок, папка цели (goals/horizons.js, сборка 284). */
+export function add(text, now = new Date(), { id, photos, horizon } = {}) {
   const clean = String(text || '').trim().slice(0, MAX_TEXT);
   const list = all();
   if (!clean || list.length >= MAX_GOALS) return null;
   const goodId = typeof id === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(id) && !list.some((g) => g.id === id);
   const goal = { id: goodId ? id : newId(), text: clean, done: false, createdAt: now.toISOString(), doneAt: null };
   if (photos?.length) goal.photos = cleanPhotos(photos);
+  if (HORIZONS.includes(horizon)) goal.horizon = horizon;
   write(KEY, [goal, ...list]);
   return goal;
 }

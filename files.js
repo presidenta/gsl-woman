@@ -348,6 +348,7 @@ self.GSL_FILES = [
   './js/goals/goal-media.js',
   './js/goals/goals-media.css',
   './js/goals/goals.js',
+  './js/goals/horizons.js',
   './js/habits/figures.js',
   './js/habits/habits.css',
   './js/habits/kegel-card.js',

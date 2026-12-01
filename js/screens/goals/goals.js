@@ -8,7 +8,7 @@ import { toast } from '../../ui/toast.js';
 import { segmented } from '../../ui/controls.js';
 import { circleGoals } from '../../circles/goals-view.js';
 // Письмо себе в будущее — через год, 5, 10 лет (letters/, 14.11.2026)
-import { lettersBody } from '../../letters/letters-view.js';
+import { slotsBody } from '../../letters/letters-view.js';
 import { ownBox } from '../../letters/letters.js';
 import { lt } from '../../letters/texts.js';
 import { photoOf, photo, fixed } from '../../photos/photos.js';
@@ -27,6 +27,9 @@ import { usedPhotoIds } from '../../media/used.js';
 import { goalAudioField, deleteGoalAudio, getGoalAudioMeta } from '../../goals/goal-media.js';
 import { formatDuration } from '../../goals/audio.js';
 import { draft, setDraft, resetDraft } from '../../goals/draft.js';
+import { HORIZONS, horizonOf, hzt } from '../../goals/horizons.js';
+import { gate } from '../../locks/gate.js';
+import * as locks from '../../locks/data.js';
 import { now as syncNow } from '../../sync/sync.js';
 import { STX as chartsText } from '../charts/texts.js';
 import { sosPlate } from '../../sos/sos.js';
@@ -124,7 +127,10 @@ function editGoal(g) {
 /* Строка новой цели (как строка двери «Кванта»): «✓ Готово» — поле и дискета — «Записать · Файл · Фото». */
 function goalComposer() {
   const d = draft();
-  if (composer && composer.id === d.id && composer.lang === getLang()) return composer;
+  // Сроки — только открытые папки (js/locks/); открылась новая — композер строится заново
+  const free = HORIZONS.filter((x) => locks.isOpen(`goal.${x}`));
+  const sig = free.join();
+  if (composer && composer.id === d.id && composer.lang === getLang() && composer.sig === sig) return composer;
   composer?.media.close();
 
   const badge = h('span', { class: 'goal-ready', hidden: true }, t('goals.ready'));
@@ -146,8 +152,20 @@ function goalComposer() {
   input.addEventListener('input', () => { setDraft({ text: input.value }); paint(); });
 
   const media = goalAudioField(d.id, { photos: d.photos, onPhotos: (ids) => setDraft({ photos: ids }) });
+  let horizon = free.includes(d.horizon) ? d.horizon : free[0] || null;
+  const chips = h('div', { class: 'kid-chips goal-new__horizons', role: 'radiogroup', 'aria-label': hzt('pick') }, ...free.map((x) => h('button', {
+    type: 'button', class: `kid-chip${x === horizon ? ' is-on' : ''}`, role: 'radio', 'aria-checked': String(x === horizon),
+    onclick: (e) => {
+      horizon = x;
+      setDraft({ horizon: x });
+      for (const b of chips.children) { b.classList.remove('is-on'); b.setAttribute('aria-checked', 'false'); }
+      e.currentTarget.classList.add('is-on');
+      e.currentTarget.setAttribute('aria-checked', 'true');
+    },
+  }, hzt(x))));
   const form = h('form', { class: 'goal-new' },
     h('div', { class: 'goal-new__top' }, h('span', { class: 'caps goal-new__label' }, t('goals.addHint')), badge),
+    free.length ? chips : h('p', { class: 'faint' }, hzt('locked')),
     h('div', { class: 'goal-new__head' }, input, save),
     media.node,
     h('p', { class: 'goal-new__hint faint' }, t('goals.composeHint')),
@@ -155,9 +173,9 @@ function goalComposer() {
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const cur = draft();
-    if (!input.value.trim()) { input.focus(); return; }
+    if (!input.value.trim() || !horizon) { input.focus(); return; }
     await media.close(); // идёт запись — сохранить её в цель
-    const goal = goals.add(input.value, new Date(), { id: cur.id, photos: cur.photos });
+    const goal = goals.add(input.value, new Date(), { id: cur.id, photos: cur.photos, horizon });
     if (!goal) { input.focus(); return; }
     boxOpen = true;
     resetDraft();
@@ -166,7 +184,7 @@ function goalComposer() {
     syncNow(); // голос и фото — в копию сразу
   });
   paint();
-  composer = { id: d.id, lang: getLang(), node: form, input, media };
+  composer = { id: d.id, lang: getLang(), sig, node: form, input, media };
   return composer;
 }
 
@@ -218,11 +236,24 @@ export function render(view, ctx) {
   );
 }
 
+/* Папка срока: цели этого срока. Пустая — подпись папки и «пока пусто» не нужны: только заголовок. */
+const openHorizons = new Set();
+function horizonFolder(x, list) {
+  const node = h('details', { class: 'help__folder goals__horizon' },
+    h('summary', { class: 'help__folder-summary' }, h('span', { class: 'help__folder-title' }, hzt(x)),
+      list.length ? h('span', { class: 'help__count' }, String(list.length)) : null),
+    h('div', { class: 'help__folder-body' }, list.length ? h('ul', { class: 'goals__list' }, ...list.map(goalRow)) : null));
+  node.open = openHorizons.has(x) || list.length > 0;
+  node.addEventListener('toggle', () => (node.open ? openHorizons.add(x) : openHorizons.delete(x)));
+  return node;
+}
+
 /* Одна плашка «Мои цели»: «+» слева — раскрыть и сразу писать; стрелка справа — раскрыть и свернуть. */
 function goalsBox({ list, open, done, form, input }) {
   const body = h('div', { class: 'plate__body goals-box__body' },
     form,
-    open.length ? h('ul', { class: 'goals__list' }, ...open.map(goalRow)) : null,
+    // Папки по срокам, у каждой свой замок (сборка 284, js/goals/horizons.js, js/locks/)
+    ...HORIZONS.map((x) => gate(`goal.${x}`, () => horizonFolder(x, open.filter((g) => horizonOf(g) === x)), hzt(x))),
     done.length ? h('h2', { class: 'caps goals__heading' }, t('goals.doneTitle'), h('span', { class: 'goals__count' }, String(done.length))) : null,
     done.length ? h('ul', { class: 'goals__list' }, ...done.map(goalRow)) : null,
   );
@@ -320,7 +351,7 @@ function lettersPlate(ctx) {
     // Фото «пишет в блокноте» слева, вступление обтекает (js/photos/: letters.<часть>)
     cls: 'has-photo',
     body: ((nodes) => [h('div', { class: 'has-photo' }, photoOf('letters'), nodes[0]), ...nodes.slice(1)])(
-      lettersBody(ownBox, { rerender: () => { lettersOpen = true; ctx.rerender(); } })),
+      slotsBody(ownBox, { rerender: () => { lettersOpen = true; ctx.rerender(); } })), // пять писем со своими замками (284)
   });
   node.addEventListener('toggle', () => { lettersOpen = node.open; });
   node.dataset.plate = 'letters'; // «Моя кнопка» → «Письмо себе в будущее»

@@ -1,7 +1,8 @@
 import { h } from '../core/dom.js';
 import { toast } from '../ui/toast.js';
 import { lt } from './texts.js';
-import { MAX_SEALED, YEAR_CHOICES, MAX_YEARS, MAX_TEXT, isSealed, daysLeft, canWrite, compose } from './letters.js';
+import { MAX_SEALED, YEAR_CHOICES, MAX_YEARS, MAX_TEXT, SLOTS, isSealed, daysLeft, canWrite, compose, composeSlot } from './letters.js';
+import { gate } from '../locks/gate.js';
 import { ask } from '../ui/ask.js';
 
 /* ПИСЬМО СЕБЕ В БУДУЩЕЕ — карточка (взрослый: «Цели» → «Мои»; ребёнок: «Мечты» → «Письма»).
@@ -94,6 +95,52 @@ export function lettersBody(box, { rerender, kid = false, prompts = [] } = {}) {
       ? (open ? composer(box, { rerender, kid, prompts: prompts.length ? prompts : lt('prompts').split('|') })
         : h('button', { type: 'button', class: 'btn btn--gold btn--block', onclick: () => { open = true; rerender?.(); } }, lt('write')))
       : h('p', { class: 'faint' }, lt('full', { n: MAX_SEALED })),
+  ];
+}
+
+/* ПЯТЬ ПИСЕМ НА СВОИ СРОКИ — взрослый (сборка 284): папка на каждый срок, у каждой свой замок (js/locks/). В папке —
+   конверт этого срока (запечатан / пришёл / прочитан) и новое письмо, когда на этот срок ничего не запечатано. */
+const openSlots = new Set();
+
+function slotComposer(box, slot, rerender) {
+  const text = h('textarea', { class: 'textarea letter__input', rows: '6', maxlength: String(MAX_TEXT), placeholder: lt('ph'), 'aria-label': lt('write') });
+  const starts = h('div', { class: 'kid-chips' }, ...lt('prompts').split('|').map((p) => h('button', {
+    type: 'button', class: 'kid-chip',
+    onclick: () => { text.value = (text.value ? `${text.value.trimEnd()}
+` : '') + p.replace(/…$/, ' '); text.focus(); },
+  }, p)));
+  const form = h('form', { class: 'letter__form' },
+    h('p', { class: 'field__label' }, lt('start')), starts, text,
+    h('button', { type: 'submit', class: 'btn btn--gold btn--block' }, lt('seal')));
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const letter = composeSlot(box.list(), { text: text.value, slot });
+    if (!letter) { text.focus(); return; }
+    box.save(letter);
+    toast({ title: lt('sealedToast', { date: fmt(letter.openAt) }) });
+    rerender?.();
+  });
+  return form;
+}
+
+function slotFolder(box, slot, rerender) {
+  const mine = box.list().filter((l) => l.slot === slot).sort((a, b) => b.writtenAt.localeCompare(a.writtenAt));
+  const sealed = mine.some((l) => isSealed(l));
+  const node = h('details', { class: 'help__folder letters__slot' },
+    h('summary', { class: 'help__folder-summary' }, h('span', { class: 'help__folder-title' }, lt(`slots.${slot}`))),
+    h('div', { class: 'help__folder-body' },
+      mine.length ? h('ul', { class: 'letters__list' }, ...mine.map((l) => envelope(box, l, { rerender }))) : null,
+      sealed ? null : slotComposer(box, slot, rerender)));
+  node.open = openSlots.has(slot);
+  node.addEventListener('toggle', () => (node.open ? openSlots.add(slot) : openSlots.delete(slot)));
+  return node;
+}
+
+/** Письма взрослого: пояснение и пять папок со своими замками. */
+export function slotsBody(box, { rerender } = {}) {
+  return [
+    h('p', { class: 'card__text faint' }, lt('slotsLead')),
+    ...SLOTS.map((slot) => gate(`letter.${slot}`, () => slotFolder(box, slot, rerender), lt(`slots.${slot}`))),
   ];
 }
 

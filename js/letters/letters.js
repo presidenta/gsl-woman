@@ -51,6 +51,31 @@ export function compose(list, { text, years, together = false }, now = new Date(
   };
 }
 
+/* ПЯТЬ ПИСЕМ НА СВОИ СРОКИ (владелец 02.12.2026, сборка 284): у взрослого — письмо через 6 месяцев, год, 3, 5 и
+   10 лет; у каждого свой замок (js/locks/, letter.<срок>); «человек никогда не напишет сразу четыре — так будет писать
+   по очереди». Одно запечатанное на срок; прочитал — можно написать следующее на тот же срок. У ребёнка — как было
+   (compose, годы на выбор). */
+export const SLOTS = ['6m', '1y', '3y', '5y', '10y'];
+const SPAN = { '6m': [0, 6], '1y': [1, 0], '3y': [3, 0], '5y': [5, 0], '10y': [10, 0] };
+
+/** День, когда откроется письмо срока: тот же день месяца через срок (нет такого числа — последний день месяца). */
+export function openAtForSlot(slot, now = new Date()) {
+  const [y, m] = SPAN[slot] || SPAN['1y'];
+  const d = new Date(now.getFullYear() + y, now.getMonth() + m, now.getDate());
+  if (d.getDate() !== now.getDate()) d.setDate(0);
+  return isoDay(d);
+}
+
+/** Письмо срока (или null: пусто, срок неизвестен, на этот срок уже запечатано). */
+export function composeSlot(list, { text, slot }, now = new Date()) {
+  const clean = String(text || '').trim().slice(0, MAX_TEXT);
+  if (!clean || !SLOTS.includes(slot) || list.some((l) => l.slot === slot && isSealed(l, now))) return null;
+  return {
+    id: 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    text: clean, writtenAt: now.toISOString(), openAt: openAtForSlot(slot, now), slot, years: SPAN[slot][0], together: false, readAt: null,
+  };
+}
+
 const KEY = 'letters';
 const isLetter = (l) => l && typeof l.id === 'string' && typeof l.text === 'string' && typeof l.openAt === 'string';
 
