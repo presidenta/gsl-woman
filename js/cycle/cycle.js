@@ -663,6 +663,11 @@ function accessNote(open) {
 }
 
 /** Один календарь, два входа: кружок в шапке и поле «Дата старта». С pick — выбор даты: нажатие на число отдаёт её. */
+/* Верх листа календаря (владелец 02.12.2026: «открывается сначала раздел новости, а календарь — в свёрнутом виде»).
+   Кто-то снаружи даёт содержимое (main.js: новости, js/news/); выбор даты (pick) — без него, как было. */
+let top = null;
+export const setTop = (fn) => { top = fn; };
+
 export function openCalendar(opts = {}) {
   share();
   editing = null;
@@ -682,6 +687,17 @@ export function openCalendar(opts = {}) {
     if (v < from || v > to) { view = 'month'; shownYear = Number(v.slice(0, 4)); shownMonth = Number(v.slice(5, 7)) - 1; }
   }
   const box = content();
+  const head = !mine && top ? top() : null;
+  if (head) {
+    // Новости сверху раскрыты, календарь ниже — свёрнут; раскрыли — сегодняшний день на виду
+    const fold = h('details', { class: 'help__folder cycle-fold' },
+      h('summary', { class: 'help__folder-summary' }, h('span', { class: 'help__folder-title' }, t('cycle.title'))),
+      h('div', { class: 'help__folder-body' }, box));
+    fold.addEventListener('toggle', () => { if (fold.open) setTimeout(() => box.querySelector('.is-today')?.scrollIntoView({ block: 'center' }), 60); });
+    openSheet({ title: head.title, content: h('div', {}, head.node, fold), onClose: () => { if (pick === mine) pick = null; } });
+    pick = mine;
+    return;
+  }
   openSheet({ title: t(mine ? 'cycle.pickTitle' : 'cycle.title'), content: box, onClose: () => { if (pick === mine) pick = null; } });
   pick = mine;
   // Выбранный день, а если его нет — сегодняшний, оказывается на виду

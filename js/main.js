@@ -175,7 +175,7 @@ function buildShell() {
     )),
   );
   const app = h('div', { class: 'app' },
-    h('header', { class: 'app-header' }, back, who, h('span', { class: 'spacer' }), brand, cycle.headerButton(), keysButton(settings.get().profile), news.headerButton(), us, gear),
+    h('header', { class: 'app-header' }, back, who, h('span', { class: 'spacer' }), brand, news.decorate(cycle.headerButton()), keysButton(settings.get().profile), us, gear),
     view,
     nav,
   );
@@ -457,6 +457,7 @@ takeKvantLink();
 addEventListener('hashchange', takeKvantLink);
 
 locks.onEvent(news.fromLocks(account.current()?.gender)); // ключ заработан, замок открыт — в новости
+cycle.setTop(news.block); // календарь открывается новостями (js/news/)
 locks.start(); // ключи и замки: состояние с сервера, день квеста — по отметке задания (js/locks/)
 
 router.start((name, screen) => {

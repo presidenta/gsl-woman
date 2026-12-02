@@ -24,8 +24,10 @@ test('новости: новое в приложении есть сразу; к
   assert.match(mine[1].text, /заработала ключ/);
 });
 
-test('стыковка: колокольчик в шапке, события замков, ключи в «Квесте»', () => {
-  assert.match(src('js/main.js'), /news\.headerButton\(\)/);
+test('стыковка: колокольчик на кружке календаря, новости — верх календаря, события замков, ключи в «Квесте»', () => {
+  assert.match(src('js/main.js'), /news\.decorate\(cycle\.headerButton\(\)\)/);
+  assert.match(src('js/main.js'), /cycle\.setTop\(news\.block\)/);
+  assert.match(src('js/cycle/cycle.js'), /cycle-fold/);
   assert.match(src('js/main.js'), /locks\.onEvent\(news\.fromLocks/);
   assert.match(src('index.html'), /js\/news\/news\.css/);
   assert.match(src('js/screens/path/path.js'), /keyStrip\(/);

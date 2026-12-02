@@ -17,13 +17,24 @@ const emit = (e) => events.forEach((fn) => { try { fn(e); } catch { /* подп�
 
 export const get = () => state;
 export const on = () => Boolean(state?.on);
-export const keys = () => (on() ? state.keys || 0 : 0);
-export const streak = () => (on() ? state.streak || 0 : 0);
+// Ключи и дни — всегда (владелец 02.12.2026: «весь механизм должен быть виден сразу»): пока замки выключены — пробный
+// режим, ключи копятся и открывают; включение всё обнулит
+export const keys = () => state?.keys || 0;
+export const streak = () => state?.streak || 0;
+/** Механизм известен (вошёл, сервер ответил) — показываем ключи. */
+export const known = () => Boolean(state?.catalog?.length);
 export const sections = () => state?.sections || {};
 export const catalog = () => state?.catalog || [];
 export const titleOf = (id) => catalog().find((l) => l.id === id)?.title || '';
 
-/** Открыт ли замок: замки выключены — всё открыто; открытый на время — до своего срока. */
+/** Открыт ли замок ключом (или администратором, абонементом) — по записи, независимо от переключателя. */
+export function unlocked(id) {
+  if (!(id in (state?.open || {}))) return false;
+  const until = state.open[id];
+  return !until || Date.parse(until) > Date.now();
+}
+
+/** Можно ли читать: замки выключены — всё; включены — открытое. */
 export function isOpen(id) {
   if (!on()) return true;
   if (!(id in (state.open || {}))) return false;
@@ -51,7 +62,7 @@ export async function open(id) {
 /** Задание дня отмечено сегодня — сказать серверу (один раз в день): 2 дня подряд → ключ. */
 export async function reportToday() {
   const day = isoDate();
-  if (!on() || read(DAY_KEY, null) === day) return;
+  if (!known() || read(DAY_KEY, null) === day) return;
   try {
     const before = keys();
     set(await request('/api/gsl/locks/day', { body: { date: day } }));

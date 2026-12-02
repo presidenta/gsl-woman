@@ -29,7 +29,7 @@ export function recommended(profile, text = weekText()) {
   const score = (l) => [...stems(l.about || l.title)].filter((w) => want.has(w)).length;
   const rank = (l) => (order.includes(l.section) ? order.indexOf(l.section) : order.length);
   return data.catalog()
-    .filter((l) => !data.isOpen(l.id))
+    .filter((l) => !data.unlocked(l.id))
     .map((l, i) => ({ l, s: score(l), r: rank(l), i }))
     .sort((a, b) => b.s - a.s || a.r - b.r || a.i - b.i)
     .slice(0, 3)

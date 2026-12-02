@@ -1,6 +1,13 @@
 /* Новости (README.md): колокольчик в шапке с точкой и лента */
-.news-btn { position: relative; }
-.news-btn__dot { position: absolute; top: 6px; right: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--c-gold); box-shadow: 0 0 6px var(--c-gold); }
+/* Колокольчик на кружке календаря в шапке: есть непрочитанное — золотой и покачивается, нет — тихий */
+.cycle-btn { position: relative; }
+.news-bell { position: absolute; top: -5px; right: -5px; display: grid; place-items: center; width: 18px; height: 18px; color: var(--c-ink-3, rgba(255,255,255,.45)); }
+.news-bell svg { width: 16px; height: 16px; }
+.news-bell.is-unread { color: var(--c-gold); filter: drop-shadow(0 0 4px var(--c-gold)); transform-origin: 50% 10%; animation: news-ring 4s ease-in-out infinite; }
+@keyframes news-ring { 0%, 70%, 100% { transform: rotate(0); } 74% { transform: rotate(18deg); } 78% { transform: rotate(-16deg); } 82% { transform: rotate(12deg); } 86% { transform: rotate(-8deg); } 90% { transform: rotate(0); } }
+@media (prefers-reduced-motion: reduce) { .news-bell.is-unread { animation: none; } }
+/* Календарь под новостями — свёрнутой папкой */
+.cycle-fold { margin-top: var(--sp-4); }
 .news__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); }
 .news__item { padding-bottom: var(--sp-3); border-bottom: 1px solid color-mix(in srgb, var(--c-gold) 20%, transparent); }
 .news__at { margin: 0; font-size: var(--fs-xs); }

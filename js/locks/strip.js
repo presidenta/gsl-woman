@@ -6,10 +6,11 @@ import { lt } from './texts.js';
 
 /* КЛЮЧИ В КАЛЕНДАРЕ КВЕСТА (владелец 02.12.2026: «за 2 дня пройденных — ключик висит; вверху календаря — у вас есть
    возможность открыть 1, 2, 3 замка; открыл — ключик сгорает и растворяется»). Полоска сверху экрана «Квест»: ключи
-   значками, два кружка — дни подряд к следующему ключу. Нажал ключ — лист «Твои ключи». Замки выключены — полоски нет.
+   значками, два кружка — дни подряд к следующему ключу. Нажал ключ — лист «Твои ключи». Видна сразу, и пока замки
+   выключены (пробный режим, владелец 02.12.2026).
    Стыковка — одна строка в screens/path/path.js. */
 export function keyStrip(profile) {
-  if (!data.on()) return null;
+  if (!data.known()) return null;
   const n = data.keys();
   const days = data.streak();
   return h('section', { class: 'card lk-strip' },
@@ -22,5 +23,6 @@ export function keyStrip(profile) {
         type: 'button', class: 'lk-strip__key', 'aria-label': lt('openWith'), onclick: () => openKeys(profile),
       }, svg(KEY_ICON))))
       : h('p', { class: 'faint lk-strip__none' }, lt('keysNone')),
-    h('p', { class: 'faint lk-strip__hint' }, lt('streak', { n: days })));
+    h('p', { class: 'faint lk-strip__hint' }, lt('streak', { n: days })),
+    data.on() ? null : h('p', { class: 'faint lk-strip__hint' }, lt('trial')));
 }

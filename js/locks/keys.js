@@ -8,8 +8,8 @@ import { playTurn } from './look/turn.js';
 import { lt } from './texts.js';
 
 /* КЛЮЧИ УЧАСТНИКА (README.md): кнопка в шапке — золотой ключ и число; нажал — лист «Твои ключи»: подсказка, что открыть,
-   и все замки по разделам. Нажал замок — ключ поворачивается в замке (look/turn.js), замок открыт. Пока замки выключены
-   администратором — кнопки нет. */
+   и все замки по разделам. Нажал замок — ключ поворачивается в замке (look/turn.js), замок открыт. Видно сразу, и пока
+   замки выключены, — пробный режим (владелец 02.12.2026). */
 
 /** Открыть замок ключом — с анимацией; потом приложение перерисуется само (data.set). */
 export async function openWithKey(id) {
@@ -34,7 +34,7 @@ function pickItem(l, rec = false) {
 
 /** Лист «Твои ключи». profile — профиль отношений (для подсказки). */
 export function openKeys(profile) {
-  const closed = data.catalog().filter((l) => !data.isOpen(l.id));
+  const closed = data.catalog().filter((l) => !data.unlocked(l.id));
   const rec = recommended(profile);
   const groups = Object.entries(data.sections())
     .map(([key, title]) => [title, closed.filter((l) => l.section === key)])
@@ -44,6 +44,7 @@ export function openKeys(profile) {
     content: h('div', { class: 'lk-pick' },
       h('p', { class: 'card__text' }, data.keys() ? lt('keysLead') : lt('keysNone')),
       h('p', { class: 'faint' }, lt('streak', { n: data.streak() })),
+      data.on() ? null : h('p', { class: 'faint lk-trial' }, lt('trial')),
       ...(rec.length && data.keys() ? [
         h('h3', { class: 'caps lk-pick__group' }, lt('recommend')),
         h('p', { class: 'faint' }, lt('recommendNote')),
@@ -56,10 +57,10 @@ export function openKeys(profile) {
   });
 }
 
-/** Кнопка в шапке; замки выключены — null. Новый ключ — кнопка коротко светится. */
+/** Кнопка в шапке (видна сразу — и в пробном режиме); не вошёл — null. Новый ключ — кнопка коротко светится. */
 let seen = null;
 export function headerButton(profile) {
-  if (!data.on()) return null;
+  if (!data.known()) return null;
   const n = data.keys();
   const btn = h('button', {
     type: 'button', class: `icon-btn lk-key${seen !== null && n > seen ? ' is-new' : ''}`, 'aria-label': lt('keysTitle', { n }),
