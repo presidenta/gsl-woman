@@ -442,6 +442,7 @@ self.GSL_FILES = [
   './js/media/viewer.js',
   './js/meet/meet.js',
   './js/native/native.js',
+  './js/news/bell.js',
   './js/news/items.js',
   './js/news/news.css',
   './js/news/news.js',

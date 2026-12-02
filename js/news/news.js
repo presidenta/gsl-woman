@@ -1,7 +1,7 @@
 import { h, svg } from '../core/dom.js';
 import { read, write, writeQuiet } from '../core/store.js';
 import { toast } from '../ui/toast.js';
-import { icons } from '../ui/icons.js';
+import { BELL_ICON } from './bell.js';
 import { anketaLang } from '../anketa/texts.js';
 import { APP_NEWS } from './items.js';
 import { nt } from './texts.js';
@@ -72,7 +72,7 @@ export function block() {
 export function decorate(button) {
   if (!button) return button;
   const n = unread();
-  button.append(svg(icons.bell, `news-bell${n ? ' is-unread' : ''}`));
+  button.append(svg(BELL_ICON, `news-bell${n ? ' is-unread' : ''}`));
   if (n) button.setAttribute('aria-label', `${button.getAttribute('aria-label') || ''} · ${nt('open')}`);
   return button;
 }

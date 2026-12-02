@@ -1,11 +1,21 @@
 /* Новости (README.md): колокольчик в шапке с точкой и лента */
-/* Колокольчик на кружке календаря в шапке: есть непрочитанное — золотой и покачивается, нет — тихий */
-.cycle-btn { position: relative; }
-.news-bell { position: absolute; top: -5px; right: -5px; display: grid; place-items: center; width: 18px; height: 18px; color: var(--c-ink-3, rgba(255,255,255,.45)); }
-.news-bell svg { width: 16px; height: 16px; }
-.news-bell.is-unread { color: var(--c-gold); filter: drop-shadow(0 0 4px var(--c-gold)); transform-origin: 50% 10%; animation: news-ring 4s ease-in-out infinite; }
-@keyframes news-ring { 0%, 70%, 100% { transform: rotate(0); } 74% { transform: rotate(18deg); } 78% { transform: rotate(-16deg); } 82% { transform: rotate(12deg); } 86% { transform: rotate(-8deg); } 90% { transform: rotate(0); } }
-@media (prefers-reduced-motion: reduce) { .news-bell.is-unread { animation: none; } }
+/* Колокольчик на кружке календаря в шапке (владелец 02.12.2026: «вообще не видно — полностью залитый, золотой в мужском,
+   розовый в женском, и чтобы прям шевелился»): залит цветом части (--c-rose: у неё розовый, у него золотой), крупный,
+   с тёмной каймой; качается всегда, а есть непрочитанное — звонит сильнее и светится. Рисунок — bell.js */
+.cycle-btn { position: relative; overflow: visible; }
+.news-bell {
+  position: absolute; top: -11px; right: -10px; width: 24px; height: 24px; color: var(--c-rose); pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .7)); transform-origin: 50% 12%; animation: news-sway 3.2s ease-in-out infinite;
+}
+.news-bell svg { width: 24px; height: 24px; display: block; }
+.news-bell.is-unread { filter: drop-shadow(0 0 6px var(--c-rose)) drop-shadow(0 1px 2px rgba(0, 0, 0, .7)); animation: news-ring 2.2s ease-in-out infinite; }
+@keyframes news-sway { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+@keyframes news-ring {
+  0%, 55%, 100% { transform: rotate(0); }
+  60% { transform: rotate(24deg); } 66% { transform: rotate(-22deg); } 72% { transform: rotate(16deg); }
+  78% { transform: rotate(-12deg); } 84% { transform: rotate(6deg); } 90% { transform: rotate(-3deg); }
+}
+@media (prefers-reduced-motion: reduce) { .news-bell, .news-bell.is-unread { animation: none; } }
 /* Календарь под новостями — свёрнутой папкой */
 .cycle-fold { margin-top: var(--sp-4); }
 .news__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); }

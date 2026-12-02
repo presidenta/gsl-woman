@@ -17,7 +17,7 @@ const RU = {
   offline: 'Нужен интернет — попробуй ещё раз, когда появится сеть.',
   allOpen: 'Все замки открыты.',
   openMark: 'Замок открыт',
-  trial: 'Сейчас всё открыто — это пробный режим: ключи уже копятся и открывают замки. Когда начнётся настоящий квест, ключи и замки начнутся с нуля.',
+  trial: 'Сейчас всё открыто — это тестовый режим: ключи уже копятся и открывают замки. Когда начнётся настоящий квест, ключи и замки начнутся с нуля.',
 };
 
 const UA = {
@@ -36,7 +36,7 @@ const UA = {
   offline: 'Потрібен інтернет — спробуй ще раз, коли з’явиться мережа.',
   allOpen: 'Усі замки відкрито.',
   openMark: 'Замок відкрито',
-  trial: 'Зараз усе відкрито — це пробний режим: ключі вже накопичуються й відкривають замки. Коли почнеться справжній квест, ключі й замки почнуться з нуля.',
+  trial: 'Зараз усе відкрито — це тестовий режим: ключі вже накопичуються й відкривають замки. Коли почнеться справжній квест, ключі й замки почнуться з нуля.',
 };
 
 const EN = {
@@ -55,7 +55,7 @@ const EN = {
   offline: 'You need the internet — try again when there is a connection.',
   allOpen: 'All locks are open.',
   openMark: 'Lock open',
-  trial: 'Everything is open now — this is a trial mode: keys already add up and open locks. When the real quest begins, keys and locks start from zero.',
+  trial: 'Everything is open now — this is test mode: keys already add up and open locks. When the real quest begins, keys and locks start from zero.',
 };
 
 export const PACKS = { ru: RU, ua: UA, en: EN };
