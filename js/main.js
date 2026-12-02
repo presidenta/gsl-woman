@@ -9,6 +9,7 @@ import * as pace from './pace/pace.js';
 import * as cycle from './cycle/cycle.js';
 import * as locks from './locks/data.js'; // ключи и замки (js/locks/, 02.12.2026)
 import { headerButton as keysButton } from './locks/keys.js';
+import * as news from './news/news.js'; // новости: что открылось, новое в приложении (js/news/, 02.12.2026)
 // Каталоги детского кабинета на языке приложения (kids/l10n.js, 17.11.2026)
 import './kids/l10n.js';
 import * as push from './push/push.js';
@@ -174,7 +175,7 @@ function buildShell() {
     )),
   );
   const app = h('div', { class: 'app' },
-    h('header', { class: 'app-header' }, back, who, h('span', { class: 'spacer' }), brand, cycle.headerButton(), keysButton(settings.get().profile), us, gear),
+    h('header', { class: 'app-header' }, back, who, h('span', { class: 'spacer' }), brand, cycle.headerButton(), keysButton(settings.get().profile), news.headerButton(), us, gear),
     view,
     nav,
   );
@@ -455,6 +456,7 @@ takeKvantLink();
 // Вкладка уже открыта, а «Квант» прислал новую ссылку — та же обработка (до маршрутов: они читают адрес после)
 addEventListener('hashchange', takeKvantLink);
 
+locks.onEvent(news.fromLocks(account.current()?.gender)); // ключ заработан, замок открыт — в новости
 locks.start(); // ключи и замки: состояние с сервера, день квеста — по отметке задания (js/locks/)
 
 router.start((name, screen) => {

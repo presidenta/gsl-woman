@@ -47,3 +47,17 @@
 /* Открытый замок у названия пункта: виден всегда — и пока замки выключены, и после «Открыть ключом» */
 .lk-open { display: inline-flex; vertical-align: middle; margin-left: 8px; color: var(--c-gold); opacity: .8; }
 .lk-open svg { width: 16px; height: 16px; }
+
+/* Ключи в календаре квеста (strip.js): ключи значками, два кружка — дни подряд к следующему ключу */
+.lk-strip { margin-bottom: var(--sp-3); }
+.lk-strip__head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+.lk-strip__title { margin: 0; }
+.lk-strip__days { display: inline-flex; gap: 6px; }
+.lk-strip__dot { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--c-gold); }
+.lk-strip__dot.is-on { background: var(--c-gold); }
+.lk-strip__keys { display: flex; flex-wrap: wrap; gap: 10px; margin-top: var(--sp-3); }
+.lk-strip__key { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--c-gold); background: transparent; color: var(--c-gold); animation: lk-swing 3s ease-in-out infinite; }
+.lk-strip__key svg { width: 28px; height: 28px; }
+.lk-strip__none, .lk-strip__hint { margin: var(--sp-2) 0 0; }
+@keyframes lk-swing { 0%, 80%, 100% { transform: rotate(0); } 88% { transform: rotate(-14deg); } 94% { transform: rotate(10deg); } }
+@media (prefers-reduced-motion: reduce) { .lk-strip__key { animation: none; } }

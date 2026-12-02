@@ -10,6 +10,10 @@ const KEY = 'locks';
 const DAY_KEY = 'locks-day'; // последний день квеста, о котором уже сказали серверу
 
 let state = read(KEY, null);
+const events = new Set();
+/** Подписка на события ключей: fn({ kind: 'key' | 'opened', id?, title? }). Новости (js/news/) пишут их в ленту. */
+export const onEvent = (fn) => { events.add(fn); return () => events.delete(fn); };
+const emit = (e) => events.forEach((fn) => { try { fn(e); } catch { /* подписчик — не наша забота */ } });
 
 export const get = () => state;
 export const on = () => Boolean(state?.on);
@@ -41,6 +45,7 @@ export async function refresh() {
 /** Открыть замок ключом. Ошибка — бросает (нет ключей, нет сети). */
 export async function open(id) {
   set(await request('/api/gsl/locks/open', { body: { lock: id } }));
+  emit({ kind: 'opened', id, title: titleOf(id) });
 }
 
 /** Задание дня отмечено сегодня — сказать серверу (один раз в день): 2 дня подряд → ключ. */
@@ -48,8 +53,10 @@ export async function reportToday() {
   const day = isoDate();
   if (!on() || read(DAY_KEY, null) === day) return;
   try {
+    const before = keys();
     set(await request('/api/gsl/locks/day', { body: { date: day } }));
     writeQuiet(DAY_KEY, day);
+    if (keys() > before) emit({ kind: 'key' });
   } catch { /* без сети — скажем при следующей отметке */ }
 }
 

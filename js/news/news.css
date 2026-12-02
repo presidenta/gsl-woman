@@ -1,0 +1,15 @@
+/* Новости (README.md): колокольчик в шапке с точкой и лента */
+.news-btn { position: relative; }
+.news-btn__dot { position: absolute; top: 6px; right: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--c-gold); box-shadow: 0 0 6px var(--c-gold); }
+.news__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); }
+.news__item { padding-bottom: var(--sp-3); border-bottom: 1px solid color-mix(in srgb, var(--c-gold) 20%, transparent); }
+.news__at { margin: 0; font-size: var(--fs-xs); }
+.news__text { margin: 2px 0 0; }
+
+/* Шапка на узком телефоне: с колокольчиком (и ключом, когда замки включены) значков стало больше — на экранах
+   уже 400 точек они чуть меньше и ближе, чтобы шестерёнка не уезжала за край (проверено на 360, 02.12.2026) */
+@media (max-width: 400px) {
+  .app-header { gap: 4px; }
+  .app-header .icon-btn { width: 36px; height: 36px; }
+  .app-header .icon-btn svg { width: 19px; height: 19px; }
+}

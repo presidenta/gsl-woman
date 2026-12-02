@@ -1,4 +1,5 @@
 import { h, add } from '../../core/dom.js';
+import { keyStrip } from '../../locks/strip.js'; // ключи в календаре квеста (js/locks/, 02.12.2026)
 import { t } from '../../core/i18n.js';
 import { weekOf, monthOf } from '../../core/dates.js';
 import { outline, shapeOfWeek } from '../../program/index.js';
@@ -36,6 +37,7 @@ export function render(view, ctx) {
     // «Квест «Я⁺ • Любовь»» и «Игра длиною в жизнь» (владелец 18.11.2026)
     h('h1', { class: 'screen-title quest-title' }, t('path.title'), questMark({ quoted: true })),
     h('p', { class: 'screen-lead' }, t('path.lead')),
+    keyStrip(ctx.settings.profile),
     // Замер недели: три линии «что изменилось» (js/pulse/)
     pulseChart(),
   );

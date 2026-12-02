@@ -1,0 +1,34 @@
+/* Надписи новостей (README.md) на трёх языках. Язык — из <html lang>, как у анкет и замков. */
+import { anketaLang } from '../anketa/texts.js';
+
+const RU = {
+  title: 'Новости',
+  empty: 'Пока новостей нет. Здесь будет всё, что тебе открылось, и новое в приложении.',
+  key: 'Ты заработала ключ! Открой им любой замок — нажми на ключ.',
+  keyMan: 'Ты заработал ключ! Открой им любой замок — нажми на ключ.',
+  opened: 'Тебе открыто: {title}',
+  open: 'Новости — есть новое',
+};
+const UA = {
+  title: 'Новини',
+  empty: 'Поки новин немає. Тут буде все, що тобі відкрилося, і нове в застосунку.',
+  key: 'Ти заробила ключ! Відкрий ним будь-який замок — натисни на ключ.',
+  keyMan: 'Ти заробив ключ! Відкрий ним будь-який замок — натисни на ключ.',
+  opened: 'Тобі відкрито: {title}',
+  open: 'Новини — є нове',
+};
+const EN = {
+  title: 'News',
+  empty: 'No news yet. Everything that opens for you and what is new in the app will be here.',
+  key: 'You have earned a key! Open any lock with it — tap the key.',
+  keyMan: 'You have earned a key! Open any lock with it — tap the key.',
+  opened: 'Opened for you: {title}',
+  open: 'News — something new',
+};
+
+export const PACKS = { ru: RU, ua: UA, en: EN };
+
+export function nt(key, vars = {}) {
+  const v = PACKS[anketaLang()][key] ?? RU[key];
+  return String(v).replace(/\{(\w+)\}/g, (_, k) => (k in vars ? vars[k] : `{${k}}`));
+}
