@@ -140,7 +140,7 @@ export function chakraCheck(g) {
     total.replaceChildren(
       h('p', { class: 'caps flags-total__title' }, ct('total')),
       blocks.length
-        ? h('div', {}, ...blocks, should, h('p', { class: 'card__text' }, ct('fix')), h('a', { class: 'chakra-total__open', href: '#/library' }, ct('open')), h('p', { class: 'faint' }, ct('note')))
+        ? h('div', {}, ...blocks, should, h('p', { class: 'card__text' }, ct('fix')), h('a', { class: 'chakra-total__open', href: '#/archive?open=energy' }, ct('open')), h('p', { class: 'faint' }, ct('note')))
         : h('p', { class: 'faint' }, ct('empty')));
   }
   paint();

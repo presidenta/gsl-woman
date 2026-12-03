@@ -22,13 +22,15 @@ export function gate(id, make, title = '') {
     keys ? h('button', { type: 'button', class: 'btn btn--gold btn--small', onclick: () => openWithKey(id) }, lt('openWith')) : null);
 }
 
-/** Открытый замок — у названия пункта (первое название внутри: плашка, папка, карточка); названия нет — в начало. */
+/** Открытый замок — в правом верхнем углу шапки пункта, над стрелкой. */
 function markOpen(node) {
   if (!node || typeof node.querySelector !== 'function') return node;
-  const title = node.querySelector('.plate__title, .help__folder-title, .card__title');
+  // Замок — в правом верхнем углу шапки пункта, над стрелкой «дальше» (владелец 03.12.2026: «в тексте нелогично;
+  // возле галочки, которая открывает путь дальше»). Шапка — summary плашки/папки; нет — сам пункт
+  const host = node.querySelector('summary, .plate__head') || node;
   const mark = svg(OPEN_ICON, 'lk-open');
   mark.setAttribute('title', lt('openMark'));
-  if (title) title.append(mark);
-  else node.prepend(mark);
+  host.classList.add('lk-has-lock');
+  host.append(mark);
   return node;
 }

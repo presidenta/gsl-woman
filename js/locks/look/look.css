@@ -2,6 +2,9 @@
    lk-key — кнопка «ключи» в шапке; lk-locked — закрытый пункт в разделе; lk-pick — выбор замка; lk-turn — анимация
    «ключ в замке». */
 
+/* Цвета замков — здесь одном месте: открыт — зелёный, закрыт — красный (красный — общий красный приложения) */
+:root { --lk-green: #5fd38a; --lk-red: #ff6658; }
+
 /* Ключи в шапке: золотой ключ и число */
 .lk-key { position: relative; color: var(--c-gold); }
 .lk-key svg { width: 22px; height: 22px; }
@@ -15,9 +18,9 @@
 /* Закрытый пункт: замок и название, кнопка «Открыть ключом» */
 .lk-locked {
   display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); margin: var(--sp-2) 0;
-  border: 1px dashed color-mix(in srgb, var(--c-gold) 45%, transparent); border-radius: 18px; opacity: .92;
+  border: 1px dashed color-mix(in srgb, var(--lk-red) 55%, transparent); border-radius: 18px; opacity: .92;
 }
-.lk-locked__icon { flex: none; color: var(--c-gold); }
+.lk-locked__icon { flex: none; color: var(--lk-red); filter: drop-shadow(0 0 5px var(--lk-red)); }
 .lk-locked__icon svg { width: 26px; height: 26px; }
 .lk-locked__text { flex: 1; min-width: 0; }
 .lk-locked__title { margin: 0; font-weight: 700; }
@@ -29,7 +32,7 @@
   display: flex; align-items: center; gap: var(--sp-3); width: 100%; padding: var(--sp-3); margin: 6px 0; text-align: left;
   border: 1px solid color-mix(in srgb, var(--c-gold) 30%, transparent); border-radius: 14px; background: transparent; color: inherit;
 }
-.lk-pick__item svg { width: 20px; height: 20px; color: var(--c-gold); flex: none; }
+.lk-pick__item svg { width: 20px; height: 20px; color: var(--lk-red); filter: drop-shadow(0 0 3px var(--lk-red)); flex: none; }
 .lk-pick__item.is-rec { border-color: var(--c-gold); }
 
 /* «Ключ в замке»: ключ въезжает и поворачивается, дужка замка поднимается, всё растворяется */
@@ -44,9 +47,11 @@
 @keyframes lk-fade { 0%, 70% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.25); } }
 @media (prefers-reduced-motion: reduce) { .lk-turn__box, .lk-turn__key, .lk-turn .lk-shackle, .lk-key.is-new { animation-duration: .01s; } }
 
-/* Открытый замок у названия пункта: виден всегда — и пока замки выключены, и после «Открыть ключом» */
-.lk-open { display: inline-flex; vertical-align: middle; margin-left: 8px; color: var(--c-gold); opacity: .8; }
-.lk-open svg { width: 16px; height: 16px; }
+/* Открытый замок — в правом верхнем углу шапки пункта, над стрелкой «дальше» (gate.js) */
+.lk-has-lock { position: relative; }
+/* Цвет (владелец 04.12.2026): открыт — зелёный, закрыт — красный; оба светятся, чтобы было понятно с первого взгляда */
+.lk-open { position: absolute; top: 8px; right: 12px; display: inline-flex; color: var(--lk-green); filter: drop-shadow(0 0 4px var(--lk-green)); pointer-events: none; }
+.lk-open svg { width: 17px; height: 17px; }
 
 /* Ключи в календаре квеста (strip.js): ключи значками, два кружка — дни подряд к следующему ключу */
 .lk-strip { margin-bottom: var(--sp-3); }
