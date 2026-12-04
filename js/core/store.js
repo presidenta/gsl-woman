@@ -47,10 +47,25 @@ export function read(key, fallback = null) {
   }
 }
 
-/** Записать значение и сообщить подписчикам, какой ключ изменился. */
+/* Откуда запись: со своих рук (нажатие, ввод) или с сервера (сверка, чат, дети). Подписчик получает это вторым
+   аргументом — экран может подождать с перерисовкой, пока человек печатает или листает (main.js, владелец 04.12.2026:
+   «сайт дёргается… переписывался только когда есть какие-то перемены»). */
+let serverDepth = 0;
+
+/** Записи внутри fn пришли с сервера: подписчики узнают { server: true }. */
+export function fromServer(fn) {
+  serverDepth++;
+  try {
+    return fn();
+  } finally {
+    serverDepth--;
+  }
+}
+
+/** Записать значение и сообщить подписчикам, какой ключ изменился. То же самое значение — ни записи, ни сообщения:
+    пустая перерисовка дёргает экран и тратит батарею. */
 export function write(key, value) {
-  writeQuiet(key, value);
-  emit(key);
+  if (writeQuiet(key, value)) emit(key, { server: serverDepth > 0 });
 }
 
 /** Записать, не будя подписчиков: служебное значение, которое экран не меняет (метка времени «видели часы»). Такая
@@ -59,6 +74,12 @@ export function write(key, value) {
 export function writeQuiet(key, value) {
   const full = STORAGE_PREFIX + key;
   const raw = JSON.stringify(value);
+  // Сверяем с тем, что лежит на диске (его могла поменять другая вкладка); диска нет — с памятью
+  let was;
+  if (backend) {
+    try { was = backend.getItem(full) ?? undefined; } catch { was = undefined; }
+  } else if (memory.has(full)) was = memory.get(full);
+  if (was === raw) return false; // то же самое — диск не трогаем
   memory.set(full, raw);
   if (backend) {
     try {
@@ -67,6 +88,7 @@ export function writeQuiet(key, value) {
       // Переполнено или запрещено: значение остаётся в памяти, страница работает дальше
     }
   }
+  return true;
 }
 
 /** Удалить один ключ. */
@@ -101,16 +123,16 @@ export function clearAll() {
   emit('*');
 }
 
-/** Подписка на изменения: fn(key). Возвращает отписку. */
+/** Подписка на изменения: fn(key, { server }) — server: запись пришла с сервера. Возвращает отписку. */
 export function subscribe(fn) {
   listeners.add(fn);
   return () => listeners.delete(fn);
 }
 
-function emit(key) {
+function emit(key, meta = {}) {
   listeners.forEach((fn) => {
     try {
-      fn(key);
+      fn(key, meta);
     } catch (err) {
       console.error(err);
     }

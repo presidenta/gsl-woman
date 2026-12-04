@@ -317,6 +317,9 @@ function drawGate() {
 }
 
 function draw() {
+  // Рисуем сейчас — отложенная перерисовка с сервера уже не нужна
+  clearTimeout(quietTimer);
+  quietTimer = null;
   const ctx = context();
   // Часть по полу из сессии: цвет и тексты — до всего остального. Сменилась — своя программа и свои данные
   if (side.follow(ctx.account) && ctx.account && !side.needsChoice(ctx.account)) {
@@ -362,6 +365,8 @@ function draw() {
   // Каркас пересобирается целиком, чтобы смена языка сразу дошла до шапки и панели. Перерисовка того же экрана не
   // сворачивает открытые главы и не сбрасывает прокрутку (js/keep-open/: «Слушать» больше не выбивает из книги)
   const keep = keepOpen.snapshot(shell?.view);
+  // Перед заменой экрана — модули с собственной прокруткой (лента чата) запоминают, где человек (circles/chat-view.js)
+  dispatchEvent(new Event('gsl:before-draw'));
   shell = buildShell();
   const name = router.currentRoute() || router.routeName();
   const screen = { today, journal: journalScreen, path, goals: goalsScreen, settings: settingsScreen, love: loveScreen, meet: meetScreen, search: searchScreen, help: helpScreen, archive: archiveScreen, redflag: redflagScreen, sos: sosScreen, intim: intimScreen, us: usScreen, anketa: anketaScreen, honest: honestScreen, about: aboutScreen, charts: chartsScreen }[name] || today;
@@ -426,13 +431,44 @@ addEventListener('sheet-closed', () => {
   draw();
 });
 
-subscribe((key) => {
+subscribe((key, meta) => {
   // Отметки отправленных напоминаний и служебное состояние синхронизации экран не меняют
   // Раскрыта ли карточка (ui/fold.js) — вид, его карточка меняет сама, плавно; перерисовка оборвала бы движение
   // Черновик новой цели (goals/draft.js) пишется на каждую букву — строку ввода перерисовка оборвала бы
   if (key === 'reminders-sent' || key === 'sync' || key === 'photo-sync' || key === 'fold' || key === 'goal-draft') return;
-  scheduleDraw();
+  // Пришло с сервера (сообщение, правка с другого телефона) — подождать, пока человек не занят (ниже)
+  if (meta?.server) scheduleQuietDraw();
+  else scheduleDraw();
 });
+
+/* ПЕРЕРИСОВКА ИЗ-ЗА СЕРВЕРА — БЕЗ ПОМЕХ (владелец 04.12.2026: «сайт дёргается, не работает скролл… язык сбивался…
+   кнопки с большим опозданием»). Свои нажатия рисуются сразу. А новое с сервера ждёт, пока человек: печатает в поле
+   (кроме поля чата — там новое сообщение видно сразу), выбирает в списке, держит палец или кнопку мыши, листает
+   (секунду после последней прокрутки) или выделяет текст. Отпустил — экран обновится один раз. */
+let pointerDown = false;
+let lastScrollAt = 0;
+let quietTimer = null;
+addEventListener('pointerdown', () => { pointerDown = true; }, true);
+for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => { pointerDown = false; }, true);
+for (const ev of ['scroll', 'wheel', 'touchmove']) addEventListener(ev, () => { lastScrollAt = Date.now(); }, { capture: true, passive: true });
+
+function userBusy() {
+  const a = document.activeElement;
+  if (a && a !== document.body && a.matches('input, textarea, select, [contenteditable="true"]') && !a.closest('[data-live]')) return true;
+  if (pointerDown || Date.now() - lastScrollAt < 1000) return true;
+  const sel = globalThis.getSelection?.();
+  return !!(sel && !sel.isCollapsed && String(sel).trim());
+}
+
+function scheduleQuietDraw() {
+  if (quietTimer) return;
+  const attempt = () => {
+    if (userBusy()) { quietTimer = setTimeout(attempt, 400); return; }
+    quietTimer = null;
+    scheduleDraw();
+  };
+  attempt();
+}
 
 // Полночь: новый день программы, даже если приложение не закрывали
 function checkDayChange() {
@@ -508,6 +544,12 @@ setTimeout(() => { if (router.currentRoute() === 'today') backup.maybeAsk().catc
 
 // «Пара» и «Семья» (circles/): обмен при открытии, возврате и раз в 30 секунд на экране; новое сообщение — плашка
 circles.start();
+// Пуш о новом сообщении пришёл, а приложение открыто — сверка сразу (sw.js: gsl-push), без ожидания круга опроса
+navigator.serviceWorker?.addEventListener('message', (e) => {
+  if (e.data?.type !== 'gsl-push') return;
+  circles.wake();
+  sync.now();
+});
 watchHabits();
 circles.onMessage(({ circle, msg }) => {
   if (router.currentRoute() === 'us') return;

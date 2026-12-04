@@ -45,9 +45,22 @@ const sideClass = (c, id) => {
   return m?.role === 'child' ? 'is-child' : m?.side === 'man' ? 'is-man' : 'is-woman';
 };
 
+// Своё отправил — ленту вниз, к нему (даже если перед этим листал вверх)
+let stickNext = false;
+// Где человек в ленте каждого чата: { [circleId]: { top, atBottom } } — пишется при прокрутке и прямо перед заменой
+// экрана (main.js: gsl:before-draw), потому что к отрисовке новой ленты старой на экране уже нет
+const feedPos = {};
+const rememberFeed = (feed) => {
+  feedPos[feed.dataset.circle] = { top: feed.scrollTop, atBottom: feed.scrollHeight - feed.scrollTop - feed.clientHeight < 60 };
+};
+globalThis.addEventListener?.('gsl:before-draw', () => {
+  for (const feed of document.querySelectorAll('.chat__feed[data-circle]')) rememberFeed(feed);
+});
+
 function send(api, text, signal = null) {
   const clean = String(text || '').trim().slice(0, MAX);
   if (!clean && !signal) return false;
+  stickNext = true;
   api.put('msg', api.newId('m'), { text: clean, signal, at: new Date().toISOString() });
   return true;
 }
@@ -62,6 +75,7 @@ async function sendMedia(api, kind, blob, meta) {
     return false;
   }
   const data = kind === 'audio' ? { audio: { id, ms: meta.ms } } : { photo: { id, w: meta.w, h: meta.h } };
+  stickNext = true;
   api.put('msg', api.newId('m'), { text: '', signal: null, at: new Date().toISOString(), ...data });
   return true;
 }
@@ -233,7 +247,13 @@ export function chatView(circle, api = familyApi(circle)) {
   // Прочитано — после отрисовки: запись в хранилище посреди отрисовки перерисовала бы экран ещё раз
   queueMicrotask(() => api.markSeen?.());
 
-  const feed = h('ol', { class: 'chat__feed' });
+  // Где был человек в ленте до перерисовки (владелец 04.12.2026: «чат дёргался»): внизу — останется внизу и увидит
+  // новое; листал вверх, читал старое — останется на том же месте
+  const was = feedPos[circle.id];
+  const wasAtBottom = !was || was.atBottom;
+  const wasTop = was ? was.top : 0;
+  const feed = h('ol', { class: 'chat__feed', 'data-circle': circle.id });
+  feed.addEventListener('scroll', () => rememberFeed(feed), { passive: true });
   let day = null;
   for (const m of list.slice(-200)) {
     const d = (m.data?.at || m.updatedAt).slice(0, 10);
@@ -322,7 +342,7 @@ export function chatView(circle, api = familyApi(circle)) {
     onclick: (e) => { composing = !composing; composer.hidden = !composing; e.currentTarget.setAttribute('aria-expanded', String(composing)); },
   }, api.role === 'child' ? kt('task.proposeQuick') : kt('task.quick')) : null;
 
-  const node = h('section', { class: 'card chat' },
+  const node = h('section', { class: 'card chat', 'data-live': '' },
     h('div', { class: 'chat__signals', role: 'group' },
       ...SIGNALS.map((s) => h('button', { type: 'button', class: `chat__quick is-${s}`, onclick: () => send(api, input.value, s) && (drafts[circle.id] = '') },
         svg(SIGNAL_ICON[s], 'chat__quick-icon'), t(`us.chat.signals.${s}`))),
@@ -340,9 +360,11 @@ export function chatView(circle, api = familyApi(circle)) {
       }, t(`us.chat.starters.${k}`), '…'))),
     composeNode,
   );
-  // Последнее — внизу на виду; поле в фокусе — вернуть фокус после перерисовки
+  // Последнее — внизу на виду (если человек и так был внизу или только что отправил своё); поле в фокусе — вернуть фокус
+  const stick = wasAtBottom || stickNext;
+  stickNext = false;
   requestAnimationFrame(() => {
-    feed.scrollTop = feed.scrollHeight;
+    feed.scrollTop = stick ? feed.scrollHeight : wasTop;
     if (focused === circle.id && input.isConnected) {
       input.focus();
       input.setSelectionRange(input.value.length, input.value.length);

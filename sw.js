@@ -153,6 +153,8 @@ self.addEventListener('push', (event) => {
   // Напоминание по расписанию (kind: 'remind', js/reminders/server.js, 25.11.2026) — как будильник: со звуком и вибрацией
   // и на экране до нажатия. Звук задаёт телефон (на iPhone — звук уведомлений, если он включён для GSL в настройках).
   const remind = data.kind === 'remind';
+  // Открытое приложение сверяется сразу, не дожидаясь своего круга опроса (js/circles/: wake) — сообщение видно мгновенно
+  self.clients.matchAll({ type: 'window' }).then((ws) => ws.forEach((w) => w.postMessage({ type: 'gsl-push', kind: data.kind || 'msg' }))).catch(() => {});
   event.waitUntil(self.registration.showNotification(data.title || 'GSL', {
     body: data.body || '',
     tag: data.key || 'gsl-msg',

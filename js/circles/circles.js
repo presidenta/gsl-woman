@@ -1,4 +1,4 @@
-import { read, write, subscribe } from '../core/store.js';
+import { read, write, subscribe, fromServer } from '../core/store.js';
 import { isoDate, addDays } from '../core/dates.js';
 import { current, request } from '../account/session.js';
 import * as side from '../side/side.js';
@@ -23,6 +23,9 @@ const DATA = 'circle-data';
 const SEEN = 'circle-seen';
 const BASE = '/api/gsl/circles';
 const POLL_MS = 30_000;
+// Открыт «Мы» (чат пары или семьи) и окно на виду — как в мессенджере, раз в 5 секунд; в остальное время — раз в 30;
+// свёрнуто — ни разу (батарея). Новое сообщение будит и раньше: пуш (sw.js → main.js → wake()).
+const FAST_MS = 5_000;
 const PUSH_DELAY_MS = 500;
 
 let requestFn = request;
@@ -201,9 +204,13 @@ async function pull(circleId) {
       if (r.kind === 'msg' && !r.deletedAt && !had && c && r.author !== c.me) fresh.push({ circle: c, msg: r });
     }
     s.cursor = res.cursor ?? s.cursor;
-    saveSlot(circleId, s);
+    fromServer(() => saveSlot(circleId, s));
     if (!res.more) break;
   }
+  // Этот чат сейчас на экране — новое сразу «прочитано», в том же такте: экран перерисуется один раз, а не два
+  // (сообщение, потом отметка). Батарея и спокойный экран (владелец 04.12.2026)
+  if (fresh.length && globalThis.document?.visibilityState !== 'hidden'
+    && globalThis.document?.querySelector?.(`.chat__feed[data-circle="${circleId}"]`)) fromServer(() => markSeen(circleId));
   return fresh;
 }
 
@@ -214,7 +221,7 @@ export async function refresh() {
   running = (async () => {
     const list = await requestFn(BASE);
     if (!Array.isArray(list)) return;
-    setList(list);
+    fromServer(() => setList(list));
     const fresh = [];
     for (const c of list) {
       const s = slot(c.id);
@@ -251,15 +258,28 @@ export const addChild = (id, name) => act(`${BASE}/${id}/children`, { name });
 export const renameChild = (id, child, name) => act(`${BASE}/${id}/children/${child}`, { name });
 export const invite = (id) => requestFn(`${BASE}/${id}/invite`, { body: {} });
 
-/** Включить обмен: при старте, при возврате в приложение, раз в 30 секунд на экране и при появлении сети. */
+let pollTimer = null;
+const chatOpen = () => /^#\/us(\?|$)/.test(globalThis.location?.hash || '');
+const visible = () => globalThis.document?.visibilityState !== 'hidden';
+
+/** Сверить сейчас и назначить следующую сверку: чат на экране — через 5 секунд, иначе через 30; свёрнуто — не назначать. */
+export function wake() {
+  clearTimeout(pollTimer);
+  pollTimer = null;
+  if (!visible()) return;
+  refresh().catch(() => {});
+  pollTimer = setTimeout(wake, chatOpen() ? FAST_MS : POLL_MS);
+}
+
+/** Включить обмен: при старте, при возврате в приложение, при переходе в «Мы», при появлении сети и по пушу. */
 export function start() {
   if (started) return;
   started = true;
-  const tick = () => { if (globalThis.document?.visibilityState !== 'hidden') refresh().catch(() => {}); };
-  tick();
-  setInterval(tick, POLL_MS);
-  globalThis.document?.addEventListener('visibilitychange', tick);
-  globalThis.addEventListener?.('online', tick);
+  wake();
+  globalThis.document?.addEventListener('visibilitychange', wake);
+  globalThis.addEventListener?.('online', wake);
+  // Зашли в «Мы» — сразу свежее и частый шаг; ушли — шаг станет редким на следующем круге
+  globalThis.addEventListener?.('hashchange', () => { if (chatOpen()) wake(); });
 }
 
 /** Подписка на правки хранилища — для привязки счётчиков целей к привычкам (goals-model.js). */

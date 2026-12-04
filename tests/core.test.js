@@ -99,3 +99,22 @@ test('записи: добавить, поправить, удалить', () =>
   journal.remove(e.id);
   assert.equal(journal.all().length, 0);
 });
+
+test('хранилище: то же значение — ни записи на диск, ни перерисовки; с сервера — пометка server (владелец 04.12.2026: «дёргается»)', () => {
+  const fake = fakeStorage();
+  let sets = 0;
+  const setItem = fake.setItem;
+  fake.setItem = (k, v) => { sets++; setItem(k, v); };
+  store._useBackend(fake);
+  const seen = [];
+  const off = store.subscribe((key, meta) => seen.push([key, !!meta?.server]));
+  store.write('k', { a: 1 });
+  store.write('k', { a: 1 }); // то же — тишина
+  store.fromServer(() => store.write('k', { a: 2 }));
+  store.fromServer(() => store.write('k', { a: 2 })); // то же с сервера — тоже тишина
+  store.write('k', { a: 3 });
+  off();
+  assert.deepEqual(seen, [['k', false], ['k', true], ['k', false]]);
+  assert.equal(sets, 3);
+  assert.deepEqual(store.read('k'), { a: 3 });
+});

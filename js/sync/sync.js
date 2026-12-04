@@ -1,4 +1,4 @@
-import { read, write, subscribe } from '../core/store.js';
+import { read, write, subscribe, fromServer } from '../core/store.js';
 import { current, request as apiRequest, isClosed } from '../account/session.js';
 import * as access from '../access/access.js';
 import * as side from '../side/side.js';
@@ -132,7 +132,7 @@ function fromRecords(c, records, prev) {
 function writeLocal(c, value) {
   applying = true;
   try {
-    write(c.key, value);
+    fromServer(() => write(c.key, value));
   } finally {
     applying = false;
   }
