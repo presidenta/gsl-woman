@@ -35,6 +35,7 @@ import * as journalScreen from './screens/journal/journal.js';
 import * as path from './screens/path/path.js';
 import * as settingsScreen from './screens/settings/settings.js';
 import * as onboarding from './screens/onboarding/onboarding.js';
+import { takeJoinLink, pendingJoin } from './join-link/join-link.js';
 import * as login from './screens/login/login.js';
 import * as genderScreen from './screens/gender/gender.js';
 import * as side from './side/side.js';
@@ -353,7 +354,8 @@ function draw() {
     shell = null;
     const view = h('main', { class: 'app' });
     mount(root, view);
-    onboarding.render(view, { onDone: () => { router.go('today'); draw(); } });
+    // Пришёл по ссылке-приглашению (js/join-link/) — после первой настройки сразу в «Совместные квесты», там вход по коду
+    onboarding.render(view, { onDone: () => { router.go(pendingJoin() ? 'us' : 'today'); draw(); } });
     return;
   }
 
@@ -459,6 +461,9 @@ function checkAccess() {
 takeKvantLink();
 // Вкладка уже открыта, а «Квант» прислал новую ссылку — та же обработка (до маршрутов: они читают адрес после)
 addEventListener('hashchange', takeKvantLink);
+// Ссылка-приглашение в пару или семью (#join=КОД, js/join-link/) — запомнить код и открыть «Совместные квесты»
+takeJoinLink();
+addEventListener('hashchange', takeJoinLink);
 
 // Ключ заработан, замок открыт — в новости; у ключа — та же подсказка «рекомендуем открыть» и кнопка «Открыть ключом»
 locks.onEvent(news.fromLocks(account.current()?.gender, () => recommended(settings.get().profile).map((l) => l.title)));

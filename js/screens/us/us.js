@@ -21,6 +21,8 @@ import { photoOf } from '../../photos/photos.js';
 import { questMark } from '../../quest/quest.js';
 // «Общие анкеты» пары — вкладка «Анкеты» и подсказка на «Семье» (js/together/, владелец 04.12.2026)
 import { togetherView, tabLabel as togetherTab, familyHint } from '../../together/view.js';
+// Ссылка-приглашение: «Отправить ссылку» и вход по ней (js/join-link/, владелец 04.12.2026)
+import { linkOf, pendingJoin, clearJoin } from '../../join-link/join-link.js';
 
 /* ЭКРАН «МЫ» (#/us) — «Пара» и «Семья» (владелец 13.11.2026; ТЗ — docs/TZ-para-semya.md). Вверху переключатель
    «Пара · Семья». Нет контура — что это и «Создать» / «У меня есть код». Создан, но второго ещё нет — код для
@@ -32,6 +34,7 @@ let pairTab = 'chat';
 let familyTab = 'chat';
 let code = {}; // { [circleId]: { code, expiresAt } } — показанный код приглашения
 let joining = false;
+let linkBusy = false; // идёт вход по ссылке
 
 function errorText(err) {
   if (err instanceof ApiError) {
@@ -43,6 +46,26 @@ function errorText(err) {
 }
 
 const fail = (err) => toast({ title: errorText(err) });
+
+/* Пришли по ссылке-приглашению (#join=КОД, js/join-link/): войти по коду сразу, без поля. Вышло — открыть ту вкладку,
+   куда вошли (пара или семья); не вышло — сказать почему. Код в любом случае забыть: второй раз он не подойдёт. */
+function joinByLink(ctx) {
+  const linkCode = pendingJoin();
+  if (!linkCode || linkBusy) return;
+  linkBusy = true;
+  const before = new Set([circles.pair()?.id, circles.family()?.id]);
+  toast({ title: t('us.join.byLink') });
+  circles.join(linkCode)
+    .then(() => {
+      const p = circles.pair();
+      const f = circles.family();
+      kind = p && !before.has(p.id) ? 'pair' : f && !before.has(f.id) ? 'family' : kind;
+      joining = false;
+      toast({ title: t('us.join.done') });
+    })
+    .catch(fail)
+    .finally(() => { clearJoin(); linkBusy = false; ctx.rerender(); });
+}
 
 function memberList(circle) {
   return h('ul', { class: 'us-members' }, ...circle.members.filter((m) => m.role !== 'child').map((m) => h('li', {
@@ -109,6 +132,16 @@ function codeCard(ctx, circle) {
     if (!c) return;
     try { await navigator.clipboard.writeText(c.code); toast({ title: t('us.code.copied') }); } catch { /* копирование недоступно — код виден на экране */ }
   };
+  // Ссылка (владелец 04.12.2026): второй человек нажимает её — и сразу в паре (js/join-link/). Отправить — чем удобно
+  // (мессенджер), иначе — в буфер вместе с текстом
+  const send = async () => {
+    if (!c) return;
+    const text = t('us.code.shareText', { url: linkOf(c.code), code: c.code });
+    if (navigator.share) {
+      try { await navigator.share({ title: t('us.title'), text }); return; } catch (e) { if (e?.name === 'AbortError') return; }
+    }
+    try { await navigator.clipboard.writeText(text); toast({ title: t('us.code.linkCopied') }); } catch { toast({ title: linkOf(c.code) }); }
+  };
   const show = h('button', { type: 'button', class: 'us-code gold-text', 'aria-label': t('us.code.copy'), onclick: copy }, c ? c.code : '······');
   const fresh = async () => {
     try {
@@ -125,9 +158,14 @@ function codeCard(ctx, circle) {
     show,
     h('p', { class: 'card__text faint' }, t('us.code.text')),
     h('div', { class: 'card__actions us-empty__actions' },
-      h('button', { type: 'button', class: 'btn btn--gold btn--block', onclick: copy }, t('us.code.copy')),
+      h('button', { type: 'button', class: 'btn btn--gold btn--block', onclick: send }, t('us.code.send')),
+      h('button', { type: 'button', class: 'btn btn--ghost btn--block', onclick: copy }, t('us.code.copy')),
       h('button', { type: 'button', class: 'btn btn--ghost btn--block', onclick: fresh }, t('us.code.fresh')),
+      // Код прислали тебе, а ты уже нажал «Создать» (владелец 04.12.2026: «окна, куда вставить код, нету») — поле здесь же;
+      // сервер отдаст твою пустую пару место той, куда зовут
+      h('button', { type: 'button', class: 'btn btn--ghost btn--block', onclick: () => { joining = !joining; ctx.rerender(); } }, t('us.code.haveCode')),
     ),
+    joining ? joinForm(null, ctx) : null,
     circle.kind === 'pair' ? h('p', { class: 'faint us-waiting' }, t('us.code.waiting')) : null,
   );
 }
@@ -188,6 +226,7 @@ function familyView(view, ctx, circle) {
 }
 
 export function render(view, ctx) {
+  joinByLink(ctx);
   add(view,
     // «Совместные квесты «Я⁺ • Любовь»» (владелец 18.11.2026: «чтобы понимали — совместные квесты чего»)
     // Пара — «Совместные квесты», семья — «Командные квесты» (владелец 19.11.2026: заголовок по выбранной вкладке)

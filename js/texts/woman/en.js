@@ -563,17 +563,22 @@ export default {
     code: {
       pair: 'An invitation to the quest',
       family: 'A code for the second parent',
-      text: 'The code works for 24 hours, once: the other person opens “Shared quests” → “I have a code”.',
+      text: 'Tap “Send link” — the other person opens it and joins right away. Or they enter the code: “Shared quests” → “I have a code”. The link and the code work for 24 hours, once.',
       copy: 'Copy',
       copied: 'Code copied',
       fresh: 'New code',
       waiting: 'Waiting for the other person',
+      send: 'Send link',
+      linkCopied: 'Link copied — send it',
+      shareText: 'Join me in the quest “I⁺ • Love”: tap the link and we are together. {url} If the link plays up — here is the code: {code}',
+      haveCode: 'I have a code',
     },
     join: {
       title: 'Enter the code',
       ph: 'For example, K7M2QX',
       btn: 'Join',
       done: 'Done — you are together',
+      byLink: 'Joining by the link…',
     },
     errors: {
       invite_invalid: 'The code has expired or was already used — ask for a new one.',
