@@ -99,6 +99,29 @@
   -webkit-user-select: all;
 }
 
+.us-link {
+  width: 100%;
+  margin: 0 0 var(--sp-2);
+  resize: none;
+  text-align: center;
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  word-break: break-all;
+  user-select: all;
+  -webkit-user-select: all;
+}
+
+.us-link__label {
+  margin-top: var(--sp-2);
+}
+
+/* Временное поле для копирования, когда буфер недоступен — вне экрана */
+.us-copy-tmp {
+  position: fixed;
+  left: -9999px;
+  top: 0;
+}
+
 .us-code__input {
   text-transform: uppercase;
   letter-spacing: 0.2em;

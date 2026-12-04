@@ -126,22 +126,30 @@ function emptyState(view, ctx, which) {
 function codeCard(ctx, circle) {
   const c = code[circle.id];
   const label = circle.kind === 'pair' ? t('us.code.pair') : t('us.code.family');
-  // Копирование кода (владелец 18.11.2026: «код делится на две части — сделай, чтобы копировался нажатием»): цельный код,
-  // нажал на него или на «Скопировать» — он в буфере целиком, без пробела
-  const copy = async () => {
-    if (!c) return;
-    try { await navigator.clipboard.writeText(c.code); toast({ title: t('us.code.copied') }); } catch { /* копирование недоступно — код виден на экране */ }
-  };
-  // Ссылка (владелец 04.12.2026): второй человек нажимает её — и сразу в паре (js/join-link/). Отправить — чем удобно
-  // (мессенджер), иначе — в буфер вместе с текстом
-  const send = async () => {
-    if (!c) return;
-    const text = t('us.code.shareText', { url: linkOf(c.code), code: c.code });
-    if (navigator.share) {
-      try { await navigator.share({ title: t('us.title'), text }); return; } catch (e) { if (e?.name === 'AbortError') return; }
+  // Копирование (владелец 18.11.2026: код — нажатием, целиком; 04.12.2026: «чтобы была физическая ссылка, которую можно
+  // скопировать… и чтобы она выделялась… окошко „Поделиться“ не подходит»). Ссылка видна в поле — выделить пальцем или
+  // кнопкой; код — кнопкой или нажатием. Буфер недоступен (старый WebView) — копируем выделенным полем.
+  const link = c ? linkOf(c.code) : '';
+  const field = h('textarea', {
+    class: 'input us-link', readonly: '', rows: '2', 'aria-label': t('us.code.linkLabel'),
+    onfocus: (e) => e.target.select(), onclick: (e) => e.target.select(),
+  });
+  field.value = link;
+  const copyText = async (text, title) => {
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const tmp = h('textarea', { class: 'us-copy-tmp', readonly: '' });
+      tmp.value = text;
+      document.body.append(tmp);
+      tmp.select();
+      try { document.execCommand('copy'); } finally { tmp.remove(); }
     }
-    try { await navigator.clipboard.writeText(text); toast({ title: t('us.code.linkCopied') }); } catch { toast({ title: linkOf(c.code) }); }
+    toast({ title });
   };
+  const copy = () => copyText(c?.code, t('us.code.copied'));
+  const copyLink = () => copyText(link, t('us.code.linkCopied'));
   const show = h('button', { type: 'button', class: 'us-code gold-text', 'aria-label': t('us.code.copy'), onclick: copy }, c ? c.code : '······');
   const fresh = async () => {
     try {
@@ -157,8 +165,11 @@ function codeCard(ctx, circle) {
     h('p', { class: 'caps' }, label, circle.kind === 'pair' ? [' ', questMark({ quoted: true })] : null),
     show,
     h('p', { class: 'card__text faint' }, t('us.code.text')),
+    // Сама ссылка — на виду (её же вставляют в Telegram, Viber, куда угодно)
+    h('p', { class: 'field__label us-link__label' }, t('us.code.linkLabel')),
+    field,
     h('div', { class: 'card__actions us-empty__actions' },
-      h('button', { type: 'button', class: 'btn btn--gold btn--block', onclick: send }, t('us.code.send')),
+      h('button', { type: 'button', class: 'btn btn--gold btn--block', onclick: copyLink }, t('us.code.send')),
       h('button', { type: 'button', class: 'btn btn--ghost btn--block', onclick: copy }, t('us.code.copy')),
       h('button', { type: 'button', class: 'btn btn--ghost btn--block', onclick: fresh }, t('us.code.fresh')),
       // Код прислали тебе, а ты уже нажал «Создать» (владелец 04.12.2026: «окна, куда вставить код, нету») — поле здесь же;
