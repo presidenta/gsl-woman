@@ -127,7 +127,8 @@ function chartsBlock(name) {
 export function togetherView(ctx) {
   if (!data.pairNow()) return null;
   const name = data.partnerName();
-  return h('div', { class: 'together' },
+  // data-listen — кусок для чтения на экране «Мы» (там чат): у него свои кнопки «Слушать» (js/listen/)
+  return h('div', { class: 'together', 'data-listen': '' },
     h('p', { class: 'help__intro together__intro' }, gt('intro')),
     anketaBlock(ctx),
     loveBlock(name),

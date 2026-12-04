@@ -61,6 +61,8 @@ export function birthOf(p) {
   return { date: p.date, time: p.time || '00:00', tz: tz || deviceTz(), noTime: !p.time, noCity: !tz };
 }
 const utcOf = (b) => zonedToUtc(b.date, b.time, b.tz);
+/** Карта дорисована после загрузки — сказать экрану: кнопки «Слушать» встанут и у неё (js/listen/, событие gsl:content). */
+const contentReady = () => globalThis.document?.dispatchEvent(new CustomEvent('gsl:content'));
 /** Пометки «приблизительно» под картой; name — чья (у пары). */
 function approx(b, name = '') {
   const P = HP().ui;
@@ -99,6 +101,7 @@ export function hdCard({ date, time, city, caption = null }) {
           h('div', {}, h('p', { class: 'caps' }, U.personality), acts(r.personality)),
           h('div', {}, h('p', { class: 'caps' }, U.design), acts(r.design)))),
       decoding(r, T));
+    contentReady();
   }).catch(() => body.replaceChildren(h('p', { class: 'faint' }, U.loadError)));
   return h('section', { class: 'card hd' }, ...head, body);
 }
@@ -159,6 +162,7 @@ export function pairHdCard(a, b, caption, names = null) {
         return ids.length ? h('div', {}, h('p', {}, h('b', {}, `${T.pairKinds[k][0]}: `), ids.join(' · ')), h('p', { class: 'faint' }, T.pairKinds[k][1])) : null;
       }).filter(Boolean), // replaceChildren(null) печатает «null» — пустые виды убираем
       pairDecoding(T, P, ra, rb, c, who));
+    contentReady();
   }).catch(() => body.replaceChildren(h('p', { class: 'faint' }, U.loadError)));
   return h('section', { class: 'card hd' }, ...head, body);
 }

@@ -2,7 +2,7 @@ import { h, svg } from '../core/dom.js';
 import { getLang } from '../core/i18n.js';
 import { icons } from '../ui/icons.js';
 import { read, writeQuiet } from '../core/store.js';
-import { voice, langTag, oldApp, isNative, hasVoice, openVoiceSettings } from './engine.js';
+import { voice, langTag, oldApp, isNative, hasVoice, speakTag, openVoiceSettings } from './engine.js';
 import { LT } from './texts.js';
 import { isReading } from '../shortcut/bookmarks.js';
 
@@ -76,6 +76,7 @@ const detailsOf = (v) => [...v.querySelectorAll('details')];
 function scopeEl() {
   const v = view();
   if (!v || !now) return null;
+  if (now.region >= 0) return v.querySelectorAll('[data-listen]')[now.region] || null; // отмеченный кусок экрана
   return now.scopeIndex < 0 ? v : detailsOf(v)[now.scopeIndex] || null;
 }
 /** Блоки книги — заново, если экран перерисован и прежние выпали со страницы. */
@@ -118,6 +119,8 @@ function say(from) {
       if (now.items[i].block !== was || !document.querySelector('.listen-now')) mark(now.items[i].block);
     },
     onEnd: () => stop(),
+    // Своего голоса нет — читает запасной (украинский → русский): сказать об этом, чтение идёт
+    onFallback: () => { if (now) { now.note = T.fallback; paint(); } },
     onError: (code) => {
       if (!now) return;
       now.paused = true;
@@ -174,6 +177,7 @@ globalThis.document?.addEventListener('visibilitychange', () => { if (now && !no
 /** Панель внизу: что читаем + кнопки. message — что-то пошло не так (и в приложении — «Открыть настройки»). */
 function paint(message = '', settingsLink = false) {
   const T = LT();
+  if (!message && now.note) message = now.note; // постоянная подсказка (запасной голос) — пока идёт чтение
   const btn = (cls, icon, label, onclick) => h('button', { type: 'button', class: `listen-bar__btn ${cls}`, 'aria-label': label, title: label, onclick }, svg(icon));
   now.bar.replaceChildren(...[ // пустые части (нет сообщения) — не рисовать
     h('div', { class: 'listen-bar__head' },
@@ -206,13 +210,16 @@ function start(scope, title) {
   const v = view();
   now = {
     screen: screenOf(), scopeIndex: scope === v ? -1 : detailsOf(v).indexOf(scope),
+    region: scope.matches?.('[data-listen]') ? [...v.querySelectorAll('[data-listen]')].indexOf(scope) : -1,
     title: markAt > 0 ? `${title} · ${T.fromMark}` : title,
     blocks: list, items, at: from, paused: false, rate,
     bar: h('div', { class: 'listen-bar', role: 'region', 'aria-label': T.bar }),
   };
   document.body.append(now.bar);
   if (!voice().ok) { now.paused = true; paint(oldApp() ? T.oldApp : T.noSpeech); return; }
-  if (!hasVoice(langTag(getLang()))) { say(from); paint(T.noVoice); return; } // попробуем всё равно — и подскажем
+  const tag = langTag(getLang());
+  // Голоса языка нет и запасного тоже — пробуем всё равно и подсказываем; есть запасной — say() скажет об этом сам
+  if (!isNative() && !hasVoice(tag) && !speakTag(tag).fallback) { say(from); paint(T.noVoice); return; }
   say(from);
 }
 
@@ -224,17 +231,38 @@ const button = (scope, title, cls = '') => {
 };
 const enough = (scope) => (scope.textContent || '').replace(/\s+/g, ' ').length >= MIN_TEXT; // быстро: экран рисуется часто
 
-/** Каждая отрисовка экрана: в разделах для чтения — кнопки «Слушать»; ушли с экрана — чтение остановить. */
-export function decorate(name, v) {
-  // Разделы для чтения — те же, где закладки: все, кроме дел дня, дневника, настроек и т. п. (shortcut/bookmarks.js →
-  // isReading). Новый раздел получает «Слушать» сам (владелец 29.11.2026).
-  if (now && (now.screen !== screenOf() || !isReading(name))) stop();
-  if (!isReading(name) || !v) return;
-  for (const d of detailsOf(v)) {
+/** Кнопки у каждой книги и главы внутри места чтения (весь экран или отмеченный кусок). */
+function decorateScope(scope) {
+  for (const d of detailsOf(scope)) {
     const head = d.querySelector(':scope > summary');
     if (!head || d.querySelector(':scope > .listen-btn') || !enough(d)) continue;
     head.after(button(d, titleOf(d), d.matches('.plate') ? '' : 'listen-btn--chapter'));
   }
+}
+
+/* Места для чтения на экранах «не для чтения» (владелец 04.12.2026: «слушать не работает в новых разделах»): у «Мы» — чат
+   и дела, но вкладка «Анкеты» пары — текст. Такой кусок помечается атрибутом data-listen — у него свои кнопки, а одна
+   «Слушать» в начале куска читает его целиком, если книг-раскрывашек в нём нет. */
+const REGION = '[data-listen]';
+
+let lastName = '';
+/** Каждая отрисовка экрана: в разделах для чтения — кнопки «Слушать»; ушли с экрана — чтение остановить. */
+export function decorate(name, v) {
+  lastName = name;
+  const regions = v ? [...v.querySelectorAll(REGION)] : [];
+  // Разделы для чтения — те же, где закладки: все, кроме дел дня, дневника, настроек и т. п. (shortcut/bookmarks.js →
+  // isReading). Новый раздел получает «Слушать» сам (владелец 29.11.2026).
+  if (now && (now.screen !== screenOf() || (!isReading(name) && !regions.length))) stop();
+  if (!v) return;
+  if (!isReading(name)) {
+    for (const r of regions) {
+      decorateScope(r);
+      if (!r.querySelector(':scope > .listen-btn') && enough(r)) r.prepend(button(r, blockText(r.querySelector('h1, h2, h3') || r) || LT().bar, 'listen-btn--screen'));
+    }
+    if (now && regions.length) mark(now.items[now.at]?.block ?? 0);
+    return;
+  }
+  decorateScope(v);
   // Раздел без книг, но с текстом — одна кнопка в начале (после «Продолжить с закладки»)
   if (!v.querySelector('details > .listen-btn') && !v.querySelector(':scope > .listen-btn') && enough(v)) {
     const title = blockText(v.querySelector('.screen-title') || v.querySelector('h1, h2') || v) || LT().bar;
@@ -244,3 +272,8 @@ export function decorate(name, v) {
   }
   if (now) mark(now.items[now.at]?.block ?? 0); // экран перерисован — подсветка снова на звучащем абзаце
 }
+
+/* Текст, который приходит позже отрисовки (Human Design считается после загрузки астрономии): модуль, дописавший текст,
+   шлёт событие «gsl:content» — кнопки расставляются заново на том же экране. Без него у такой карты кнопки не было. */
+export const CONTENT_EVENT = 'gsl:content';
+globalThis.document?.addEventListener(CONTENT_EVENT, () => { if (lastName) decorate(lastName, view()); });

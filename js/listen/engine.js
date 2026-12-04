@@ -16,6 +16,11 @@ const nativePlugin = () => {
 export const oldApp = () => !!(globalThis.Capacitor?.isNativePlatform?.() && !nativePlugin());
 export const isNative = () => !!nativePlugin();
 
+/* ЗАПАСНОЙ ГОЛОС (04.12.2026, владелец: «чтобы везде воспроизводилось — и телефон, и компьютер»): украинского голоса нет
+   по умолчанию ни в Windows, ни во многих телефонах — браузер тогда молчит или читает английским, а Android отказывает.
+   Нет своего голоса — читаем русским (его украинский текст понятен) и пишем об этом; украинский можно скачать. */
+export const FALLBACK = { 'uk-UA': 'ru-RU' };
+
 /** Голос браузера для языка: свой, если он есть в телефоне; нет — браузер возьмёт какой может (по lang). */
 function voiceFor(tag) {
   const voices = globalThis.speechSynthesis?.getVoices?.() || [];
@@ -30,15 +35,26 @@ export function hasVoice(tag) {
   return !voices.length || !!voiceFor(tag);
 }
 
-function browserEngine() {
+/** Каким языком читать в браузере: свой, а нет его голоса — запасной (если он есть). { tag, fallback }. */
+export function speakTag(tag) {
+  const alt = FALLBACK[tag];
+  if (hasVoice(tag) || !alt || !voiceFor(alt)) return { tag, fallback: false };
+  return { tag: alt, fallback: true };
+}
+
+export function browserEngine() {
   const synth = globalThis.speechSynthesis;
   let token = 0;
   let current = null; // держим ссылку: Safari иначе теряет фразу и не сообщает её конец
   return {
     ok: !!synth,
-    play(items, from, { lang, rate, onIndex, onEnd, onError }) {
+    play(items, from, { lang: want, rate, onIndex, onEnd, onError, onFallback }) {
       const my = ++token;
-      synth.cancel();
+      // Останавливаем только то, что звучит: Chrome на Android теряет фразу, сказанную сразу после cancel() в пустоте
+      const busy = synth.speaking || synth.pending;
+      if (busy) synth.cancel();
+      const { tag: lang, fallback } = speakTag(want);
+      if (fallback) onFallback?.();
       const voice = voiceFor(lang);
       const next = (i) => {
         if (my !== token) return;
@@ -56,7 +72,8 @@ function browserEngine() {
         onIndex(i);
         synth.speak(u); // первая фраза — прямо в нажатии кнопки: iPhone иначе молчит
       };
-      next(from);
+      // Звучало — новая фраза чуть позже (Chrome на Android иначе её глотает); было тихо — сразу, в самом нажатии
+      if (busy) setTimeout(() => next(from), 80); else next(from);
     },
     stop() {
       token++;
@@ -66,13 +83,13 @@ function browserEngine() {
   };
 }
 
-function nativeEngine(p) {
+export function nativeEngine(p) {
   let token = 0;
   let subs = [];
   const drop = () => { subs.forEach((s) => s.remove?.()); subs = []; };
   return {
     ok: true,
-    async play(items, from, { lang, rate, onIndex, onEnd, onError }) {
+    async play(items, from, { lang, rate, onIndex, onEnd, onError, onFallback }) {
       const my = ++token;
       drop();
       const mine = (fn) => (d) => { if (my === token) fn(d || {}); };
@@ -83,10 +100,24 @@ function nativeEngine(p) {
       ]);
       if (my !== token) { drop(); return; }
       onIndex(from); // подсветить сразу, не дожидаясь, пока голос проснётся
+      const noVoice = (e) => /no-voice/.test(String(e?.message || e?.code || ''));
       try {
         await p.speak({ items, start: from, lang, rate });
       } catch (e) {
-        if (my === token) onError(/no-voice/.test(String(e?.message || e?.code || '')) ? 'no-voice' : 'error');
+        if (my !== token) return;
+        // Голоса языка в телефоне нет — читаем запасным (украинский → русский), а не молчим
+        const alt = FALLBACK[lang];
+        if (noVoice(e) && alt) {
+          try {
+            await p.speak({ items, start: from, lang: alt, rate });
+            if (my === token) onFallback?.();
+            return;
+          } catch (e2) {
+            if (my === token) onError(noVoice(e2) ? 'no-voice' : 'error');
+            return;
+          }
+        }
+        onError(noVoice(e) ? 'no-voice' : 'error');
       }
     },
     stop() {

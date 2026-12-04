@@ -34,7 +34,13 @@ test('тексты: одинаковые ключи на трёх языках, 
 
 test('«Слушать» — во всех разделах для чтения (те же, где закладки), новый раздел получает её сам', () => {
   const src = readFileSync(new URL('../js/listen/listen.js', import.meta.url), 'utf8');
-  assert.match(src, /if \(!isReading\(name\) \|\| !v\) return;/);
+  assert.match(src, /if \(!isReading\(name\)\) \{/, 'не для чтения — только отмеченные куски');
+  assert.match(src, /\[data-listen\]/, 'кусок для чтения на экране «не для чтения» (вкладка «Анкеты» в «Мы», 04.12.2026)');
+  assert.match(src, /gsl:content/, 'дописанный позже текст (Human Design) получает кнопки');
+  const tg = readFileSync(new URL('../js/together/view.js', import.meta.url), 'utf8');
+  assert.match(tg, /'data-listen'/, 'вкладка «Анкеты» пары — кусок для чтения');
+  const hd = readFileSync(new URL('../js/charts/hd/view.js', import.meta.url), 'utf8');
+  assert.equal((hd.match(/contentReady\(\);/g) || []).length, 2, 'обе карты Human Design сообщают, что дорисованы');
   assert.ok(!/const SCREENS/.test(src), 'своего списка разделов у «Слушать» нет');
   // «Скорая помощь для пары» (251) и любой будущий раздел — для чтения; дела дня и настройки — нет
   for (const r of ['sos', 'archive', 'help', 'goals', 'meet', 'redflag', 'новый-раздел']) assert.ok(isReading(r), r);
@@ -48,4 +54,61 @@ test('Android: в плагине есть speak и stopSpeaking, в манифе
   assert.match(java, /"ttsProgress"/);
   const manifest = readFileSync(new URL('../android-app/plugin/android/src/main/AndroidManifest.xml', import.meta.url), 'utf8');
   assert.match(manifest, /android\.intent\.action\.TTS_SERVICE/);
+});
+
+// 04.12.2026 (владелец: «„Слушать“ не работает — сделай, чтобы везде воспроизводилось, и телефон, и компьютер»)
+import { speakTag, browserEngine, nativeEngine } from '../js/listen/engine.js';
+
+/** Голос браузера-заглушка: голоса, что звучит, кто что сказал. */
+function fakeSynth(langs) {
+  const log = [];
+  const synth = {
+    speaking: false, pending: false,
+    getVoices: () => langs.map((lang) => ({ lang, localService: true })),
+    cancel: () => { log.push('cancel'); synth.speaking = false; },
+    speak: (u) => { log.push(`speak ${u.lang} ${u.text}`); synth.speaking = true; },
+  };
+  globalThis.speechSynthesis = synth;
+  globalThis.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
+  return { synth, log };
+}
+
+test('украинского голоса нет — читаем русским и говорим об этом; есть — своим', () => {
+  fakeSynth(['ru-RU', 'en-US']);
+  assert.deepEqual(speakTag('uk-UA'), { tag: 'ru-RU', fallback: true });
+  assert.deepEqual(speakTag('ru-RU'), { tag: 'ru-RU', fallback: false });
+  fakeSynth(['uk-UA', 'ru-RU']);
+  assert.deepEqual(speakTag('uk-UA'), { tag: 'uk-UA', fallback: false });
+  const { log } = fakeSynth(['ru-RU']);
+  let told = false;
+  browserEngine().play(['Привіт'], 0, { lang: 'uk-UA', rate: 1, onIndex() {}, onEnd() {}, onError() {}, onFallback: () => { told = true; } });
+  assert.ok(told, 'подсказка о запасном голосе');
+  assert.deepEqual(log, ['speak ru-RU Привіт']);
+});
+
+test('голос браузера: было тихо — первая фраза сразу, без cancel (iPhone, Chrome на Android); звучало — cancel и фраза чуть позже', async () => {
+  const { synth, log } = fakeSynth(['ru-RU']);
+  const e = browserEngine();
+  const opts = { lang: 'ru-RU', rate: 1, onIndex() {}, onEnd() {}, onError() {} };
+  e.play(['Один'], 0, opts);
+  assert.deepEqual(log, ['speak ru-RU Один'], 'сразу, в самом нажатии');
+  synth.speaking = true;
+  e.play(['Два'], 0, opts);
+  assert.deepEqual(log.slice(1), ['cancel'], 'новая фраза — не в тот же миг');
+  await new Promise((r) => setTimeout(r, 120));
+  assert.deepEqual(log.slice(1), ['cancel', 'speak ru-RU Два']);
+});
+
+test('приложение для Android: голоса языка нет — повтор запасным языком, а не тишина', async () => {
+  const calls = [];
+  const plugin = {
+    addListener: async () => ({ remove() {} }),
+    speak: async ({ lang }) => { calls.push(lang); if (lang === 'uk-UA') throw new Error('no-voice'); },
+    stopSpeaking: async () => {},
+  };
+  let told = false;
+  let failed = null;
+  await nativeEngine(plugin).play(['Привіт'], 0, { lang: 'uk-UA', rate: 1, onIndex() {}, onEnd() {}, onError: (c) => { failed = c; }, onFallback: () => { told = true; } });
+  assert.deepEqual(calls, ['uk-UA', 'ru-RU']);
+  assert.ok(told && !failed);
 });
