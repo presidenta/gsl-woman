@@ -11,7 +11,7 @@ export default {
     sharedTagline: 'Квест для мужчин и женщин, а также их родителей',
   },
 
-  nav: { today: 'Сегодня', goals: 'Артефакты', journal: 'Достижения', path: 'Квест' },
+  nav: { today: 'Сегодня', goals: 'Артефакты', journal: 'Итоги', path: 'Квест' },
   fold: { open: 'Развернуть', close: 'Свернуть' },
   score: {
     totalTitle: 'Итого за день',

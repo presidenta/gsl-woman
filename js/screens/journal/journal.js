@@ -53,7 +53,7 @@ function entryCard(ctx, e) {
 const PERIODS = ['week', 'month', 'two', 'three', 'all'];
 let period = 'week';
 
-// Открыли «Достижения» — на сроке «Неделя» показана текущая неделя
+// Открыли «Итоги» (до 303 — «Достижения») — на сроке «Неделя» показана текущая неделя
 export function onEnter() {
   weekEnter();
 }

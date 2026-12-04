@@ -9,7 +9,7 @@ export default {
     sharedTagline: 'Квест для чоловіків і жінок, а також їхніх батьків',
   },
 
-  nav: { today: 'Сьогодні', goals: 'Артефакти', journal: 'Досягнення', path: 'Квест' },
+  nav: { today: 'Сьогодні', goals: 'Артефакти', journal: 'Підсумки', path: 'Квест' },
   fold: { open: 'Розгорнути', close: 'Згорнути' },
   score: {
     totalTitle: 'Разом за день',

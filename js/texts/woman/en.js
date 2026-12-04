@@ -8,7 +8,7 @@ export default {
     sharedTagline: 'A quest for men and women — and their parents',
   },
 
-  nav: { today: 'Today', goals: 'Artifacts', journal: 'Achievements', path: 'Quest' },
+  nav: { today: 'Today', goals: 'Artifacts', journal: 'Results', path: 'Quest' },
   fold: { open: 'Open', close: 'Close' },
   score: {
     totalTitle: 'Total for the day',
