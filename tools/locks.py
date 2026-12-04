@@ -17,6 +17,7 @@
 import json
 import math
 import os
+import shutil
 
 import numpy as np
 from PIL import Image, ImageFilter
@@ -27,18 +28,21 @@ SRC = os.path.join(ROOT, 'tools', 'locks', 'source.png')
 OUT = os.path.join(ROOT, 'assets', 'locks')
 CATALOG = os.path.join(ROOT, 'js', 'locks', 'look', 'catalog.js')
 
-# Замки по дням недели (0 — воскресенье … 6 — суббота, как Date.getDay()). Все — со скважиной: ключ входит в неё.
-# kind: closed — закрытый на листе; open — открытый на листе (щит); body+r1c2 — корпус без дужки + дужка r1c2.
+# fancy — модные замки для анимации «ключ в замке», идут по кругу: каждое открытие — следующий (владелец 04.12.2026:
+# «чтобы каждый раз замок был другой; у мужчин — и золотые; для женщин — красивые»). Все — со скважиной.
+# Закрытые на листе, открытые на листе (щиты, OPEN_ON_SHEET), корпуса без дужки (NO_SHACKLE + дужка r1c2).
 PARTS = {
     'woman': {
         'standard': 'r2c1',  # розовое ажурное сердце со скважиной (в цвет розовой части) — на всех плашках и в строках
         'pendant': 'r3c1',   # ключ у кружка в шапке — золотой, светлый: виден на тёмном
-        'week': ['r3c1', 'r1c3', 'r2c1', 'r3c2', 'r6c2', 'r3c3', 'r2c3'],
+        # крылья, ажурные сердца, золотое сердце с камнем — чередуются золото и розовое золото
+        'fancy': ['r3c1', 'r2c1', 'r3c2', 'r2c3', 'r6c2', 'r3c3'],
     },
     'man': {
         'standard': 'r6c3',  # бронзовый щит: открытый вид нарисован самим Gemini — самый чистый
         'pendant': 'r3c4',   # золотой ключ: бронзовый на тёмной шапке не виден
-        'week': ['r4c2', 'r6c3', 'r5c2', 'r6c1', 'r5c4', 'r6c4', 'r3c4'],
+        # золото, бронза, медь, сталь и серебро — чередуются
+        'fancy': ['r3c4', 'r4c2', 'r6c4', 'r1c3', 'r5c2', 'r6c1', 'r6c3', 'r5c4'],
     },
 }
 OPEN_ON_SHEET = {'r1c4', 'r3c4', 'r4c4', 'r6c3', 'r6c4'}
@@ -221,7 +225,37 @@ def upright_key(k):
     return arr, axis
 
 
+def shorten_shaft(arr, keep=0.4):
+    """Ключ у кружка — со стержнем короче (владелец 04.12.2026: «чуть-чуть укоротить, длину стержня уменьшить»):
+    узкие строки между кольцом и бородкой — стержень; из его середины убирается (1 − keep) длины."""
+    m = arr[..., 3] > 128
+    w = m.sum(axis=1)
+    h = len(w)
+    mid = w[int(h * 0.35):int(h * 0.65)]
+    narrow = float(np.median(mid[mid > 0])) if (mid > 0).any() else 0
+    rows = [y for y in range(int(h * 0.2), int(h * 0.85)) if 0 < w[y] <= 1.5 * narrow + 1]
+    if len(rows) < 10:
+        return arr
+    a, b = rows[0], rows[-1]
+    cut = int((b - a) * (1 - keep))
+    c0 = a + ((b - a) - cut) // 2
+    return np.concatenate([arr[:c0], arr[c0 + cut:]])
+
+
+def despeckle(arr, min_px=60):
+    """Соринки — долой: отдельные крошки картинки (неоновая нить вокруг замка их высвечивает точками)."""
+    arr = arr.copy()
+    lab, n = ndi.label(arr[..., 3] > 20)
+    if n > 1:
+        sizes = ndi.sum(np.ones_like(lab), lab, range(1, n + 1))
+        for i, sz in enumerate(sizes, 1):
+            if sz < min_px:
+                arr[lab == i, 3] = 0
+    return arr
+
+
 def save(arr, path, q=88):
+    arr = despeckle(arr)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     Image.fromarray(arr, 'RGBA').save(path, 'WEBP', quality=q, method=6)
 
@@ -291,11 +325,14 @@ def build_lock(name, rgb, comp, cells):
 
 def main():
     rgb, comp, cells = load()
+    # старые картинки — долой: в папке только то, что сейчас в наборах (заменённое не копится)
+    for part in PARTS:
+        shutil.rmtree(os.path.join(OUT, part), ignore_errors=True)
     catalog = {}
     for part, spec in PARTS.items():
-        catalog[part] = {'week': [], 'standard': spec['standard']}
+        catalog[part] = {'fancy': [], 'standard': spec['standard']}
         done = {}
-        for name in dict.fromkeys(spec['week'] + [spec['standard']]):
+        for name in dict.fromkeys(spec['fancy'] + [spec['standard']]):
             sh, bd, dy, kh, key, axis = build_lock(name, rgb, comp, cells)
             base = os.path.join(OUT, part, name)
             save(sh, base + '-shackle.webp'); save(bd, base + '-body.webp'); save(key, base + '-key.webp')
@@ -308,10 +345,10 @@ def main():
                     im = im.crop(im.getbbox())
                     im.thumbnail((96, 96), Image.LANCZOS)
                     im.save(os.path.join(OUT, part, f'icon-{state}.webp'), 'WEBP', quality=90, method=6)
-        pk, _ = upright_key(rgba(rgb, comp, cells[spec['pendant']][1]))
+        pk = shorten_shaft(upright_key(rgba(rgb, comp, cells[spec['pendant']][1]))[0])
         k = Image.fromarray(pk, 'RGBA'); k.thumbnail((80, 80), Image.LANCZOS)
         k.save(os.path.join(OUT, part, 'key.webp'), 'WEBP', quality=90, method=6)
-        catalog[part]['week'] = [done[n] for n in spec['week']]
+        catalog[part]['fancy'] = [done[n] for n in spec['fancy']]
         catalog[part]['standardLock'] = done[spec['standard']]
     js = ('/* ЗАМКИ GEMINI — ПЛАН СЛОЁВ. Пишется командой `python -I tools/locks.py` — руками не править.\n'
           '   Картинки: assets/locks/<часть>/<имя>-shackle|body|key.webp; размеры — в точках холста; dy — на сколько\n'
@@ -319,7 +356,7 @@ def main():
           f'export const LOCKS = {json.dumps(catalog, ensure_ascii=False, indent=1)};\n')
     open(CATALOG, 'w', encoding='utf-8', newline='\n').write(js)
     for part in PARTS:
-        for l in catalog[part]['week']:
+        for l in catalog[part]['fancy']:
             print(part, l['name'], l['w'], l['h'], 'dy', l['dy'], 'скважина', l['keyhole'] and {k: round(v) for k, v in l['keyhole'].items()})
 
 

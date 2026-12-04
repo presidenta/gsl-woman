@@ -3,7 +3,13 @@
    «ключ в замке». */
 
 /* Цвета замков — здесь одном месте: открыт — зелёный, закрыт — красный (красный — общий красный приложения) */
-:root { --lk-green: #5fd38a; --lk-red: #ff6658; }
+:root {
+  --lk-green: #5fd38a; --lk-red: #ff6658;
+  /* Неоновая нить вокруг замка (владелец 04.12.2026: «размытия убрать — чёткие границы; тонкая светодиодная полоска:
+     красная — закрыт, зелёная — открыт»): четыре тени без размытия по 1 точке — ровная тонкая линия по контуру картинки */
+  --lk-line-red: drop-shadow(1px 0 0 var(--lk-red)) drop-shadow(-1px 0 0 var(--lk-red)) drop-shadow(0 1px 0 var(--lk-red)) drop-shadow(0 -1px 0 var(--lk-red));
+  --lk-line-green: drop-shadow(1px 0 0 var(--lk-green)) drop-shadow(-1px 0 0 var(--lk-green)) drop-shadow(0 1px 0 var(--lk-green)) drop-shadow(0 -1px 0 var(--lk-green));
+}
 
 /* Ключи в шапке (keys.js; владелец 04.12.2026: «цифру не видно — чёрная, размытая; наоборот: в большом кружке —
    количество, ключик — сверху, подвешен как колокольчик»). Ключей нет — в кружке просто золотой ключ. Есть — в кружке
@@ -12,7 +18,7 @@
 .lk-key > span:not(.lk-key__n):not(.lk-key__pendant) svg { width: 22px; height: 22px; }
 .lk-key__n { font-size: 18px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; color: var(--c-gold); letter-spacing: 0; }
 .lk-key__pendant {
-  position: absolute; z-index: 1; top: -9px; right: -9px; height: 36px; width: auto; pointer-events: none;
+  position: absolute; z-index: 1; top: -12px; right: -13px; height: 32px; width: auto; pointer-events: none;
   transform-origin: 50% 4%; animation: lk-hang 3.4s ease-in-out infinite;
   filter: drop-shadow(0 0 4px color-mix(in srgb, var(--c-gold) 70%, transparent)) drop-shadow(0 1px 2px rgba(0, 0, 0, .9)) brightness(1.15);
 }
@@ -29,7 +35,7 @@
   border: 1px solid color-mix(in srgb, var(--lk-red) 38%, transparent); border-radius: var(--r-md);
   background: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--lk-red) 9%, transparent), transparent 60%);
 }
-.lk-locked__icon { display: inline-grid; place-items: center; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--lk-red) 85%, transparent)); }
+.lk-locked__icon { display: inline-grid; place-items: center; filter: var(--lk-line-red); }
 .lk-locked__icon img { display: block; height: 40px; width: auto; }
 .lk-locked__title { margin: 0; font-weight: 700; line-height: 1.3; }
 .lk-locked__foot { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); }
@@ -50,7 +56,7 @@
   display: flex; align-items: center; gap: var(--sp-3); width: 100%; padding: var(--sp-3); margin: 6px 0; text-align: left;
   border: 1px solid color-mix(in srgb, var(--c-gold) 30%, transparent); border-radius: 14px; background: transparent; color: inherit;
 }
-.lk-pick__item .lk-img { height: 30px; width: auto; flex: none; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--lk-red) 85%, transparent)); }
+.lk-pick__item .lk-img { height: 30px; width: auto; flex: none; filter: var(--lk-line-red); }
 .lk-pick__item.is-rec { border-color: var(--c-gold); }
 /* «Рекомендуем открыть» (keys.js): золотая рамка с отсветом, заголовок ярким золотом с ключом */
 .lk-rec {
@@ -72,7 +78,7 @@
 .lk-turn { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; pointer-events: none; background: rgba(10, 4, 8, .84); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .lk-scene {
   position: relative; width: var(--w); height: var(--h); margin-top: calc(var(--kh) * .5);
-  filter: drop-shadow(0 0 14px color-mix(in srgb, var(--lk-red) 75%, transparent));
+  filter: drop-shadow(2px 0 0 var(--lk-red)) drop-shadow(-2px 0 0 var(--lk-red)) drop-shadow(0 2px 0 var(--lk-red)) drop-shadow(0 -2px 0 var(--lk-red));
   animation: lk-fade 2.8s ease forwards, lk-green .4s ease 1.25s forwards;
 }
 .lk-scene img { position: absolute; display: block; user-select: none; -webkit-user-drag: none; }
@@ -88,7 +94,7 @@
 @keyframes lk-down { from { opacity: 0; transform: translateY(calc(-1 * var(--rise))); } 20% { opacity: 1; } to { opacity: 1; transform: translateY(0); } }
 @keyframes lk-twist { from { opacity: 1; transform: translateY(0) scaleX(1); } to { opacity: 1; transform: translateY(0) scaleX(.35); } }
 @keyframes lk-open { to { transform: translateY(calc(-1 * var(--lift))); } }
-@keyframes lk-green { to { filter: drop-shadow(0 0 16px color-mix(in srgb, var(--lk-green) 80%, transparent)); } }
+@keyframes lk-green { to { filter: drop-shadow(2px 0 0 var(--lk-green)) drop-shadow(-2px 0 0 var(--lk-green)) drop-shadow(0 2px 0 var(--lk-green)) drop-shadow(0 -2px 0 var(--lk-green)); } }
 @keyframes lk-fade { 0%, 82% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.12); } }
 @media (prefers-reduced-motion: reduce) {
   .lk-scene, .lk-scene__shackle, .lk-scene__key, .lk-key.is-new { animation-duration: .01s; animation-delay: 0s; }
@@ -97,7 +103,7 @@
 /* Открытый замок — в строке шапки, по середине её высоты (gate.js, владелец 04.12.2026: «в один рядочек», не поверх
    надписей): у плашки — перед стрелкой, у папки — последним, после числа. Цвет: открыт — зелёный, закрыт — красный;
    оба светятся. */
-.lk-open { flex: none; display: inline-grid; place-items: center; pointer-events: none; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--lk-green) 85%, transparent)); }
+.lk-open { flex: none; display: inline-grid; place-items: center; pointer-events: none; filter: var(--lk-line-green); }
 .lk-open img { display: block; height: 30px; width: auto; }
 .plate__head:has(> .lk-open) { grid-template-columns: 44px minmax(0, 1fr) auto auto; }
 summary > .lk-open { margin-left: 2px; }
