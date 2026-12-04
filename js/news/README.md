@@ -21,3 +21,6 @@
 Стыковка: `main.js` — `locks.onEvent(news.fromLocks(…))`, `news.decorate(cycle.headerButton())`, `cycle.setTop(news.block)`;
 `js/cycle/cycle.js` — `setTop` (верх листа календаря); `index.html` — стиль.
 Проверки — `tests/news.test.js`.
+
+
+**Колокольчик (04.12.2026):** спокойно — золотой контур (`BELL_QUIET_ICON`), есть непрочитанная новость или сообщение в чате (`setChat`) — красный залитый (`BELL_ICON`), звенит. Новость «заработан ключ» несёт подсказку «Рекомендуем открыть…» (`fromLocks(gender, recommend)`) и кнопку «Открыть ключом» (`act: 'keys'`, `setAction`).

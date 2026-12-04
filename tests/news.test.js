@@ -24,6 +24,20 @@ test('новости: новое в приложении есть сразу; к
   assert.match(mine[1].text, /заработала ключ/);
 });
 
+test('новости: ключ — с подсказкой «рекомендуем открыть» и кнопкой «Открыть ключом»; чат считается в колокольчик', () => {
+  news.fromLocks('female', () => ['Деньги и роли в паре', 'Цель на месяц'])({ kind: 'key' });
+  const item = news.all().find((n) => n.id.startsWith('n'));
+  assert.match(item.text, /Рекомендуем открыть: «Деньги и роли в паре», «Цель на месяц»/);
+  assert.equal(item.act, 'keys');
+  const before = news.unread();
+  news.setChat(() => 2);
+  assert.match(src('js/news/news.js'), /unread\(\) \+ chatCount\(\)/, 'колокольчик красный и от чата');
+  news.setChat(() => 0);
+  assert.equal(news.unread(), before);
+  assert.match(src('js/main.js'), /news\.setChat\(\(\) => circles\.unread\(\)\.length\)/);
+  assert.match(src('js/main.js'), /news\.setAction\('keys'/);
+});
+
 test('стыковка: колокольчик на кружке календаря, новости — верх календаря, события замков, ключи в «Квесте»', () => {
   assert.match(src('js/main.js'), /news\.decorate\(cycle\.headerButton\(\)\)/);
   assert.match(src('js/main.js'), /cycle\.setTop\(news\.block\)/);

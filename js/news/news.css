@@ -1,21 +1,28 @@
 /* Новости (README.md): колокольчик в шапке с точкой и лента */
-/* Колокольчик на кружке календаря в шапке (владелец 02.12.2026: «вообще не видно — полностью залитый, золотой в мужском,
-   розовый в женском, и чтобы прям шевелился»): залит цветом части (--c-rose: у неё розовый, у него золотой), крупный,
-   с тёмной каймой; качается всегда, а есть непрочитанное — звонит сильнее и светится. Рисунок — bell.js */
+/* Колокольчик на кружке календаря в шапке (bell.js, news.js decorate). Владелец 04.12.2026: спокойно — золотой контур,
+   внутри тёмная пустота, поменьше, чуть покачивается; есть новость или сообщение в чате — красный, залитый, крупнее,
+   звенит и светится. */
 .cycle-btn { position: relative; overflow: visible; }
 .news-bell {
-  position: absolute; top: -11px; right: -10px; width: 24px; height: 24px; color: var(--c-rose); pointer-events: none;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .7)); transform-origin: 50% 12%; animation: news-sway 3.2s ease-in-out infinite;
+  position: absolute; top: -9px; right: -8px; width: 19px; height: 19px; color: var(--c-gold); pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .7)); transform-origin: 50% 12%; animation: news-sway 4s ease-in-out infinite;
 }
-.news-bell svg { width: 24px; height: 24px; display: block; }
-.news-bell.is-unread { filter: drop-shadow(0 0 6px var(--c-rose)) drop-shadow(0 1px 2px rgba(0, 0, 0, .7)); animation: news-ring 2.2s ease-in-out infinite; }
-@keyframes news-sway { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+.news-bell svg { width: 100%; height: 100%; display: block; }
+.news-bell.is-unread {
+  top: -12px; right: -10px; width: 25px; height: 25px; color: #ff4f43;
+  filter: drop-shadow(0 0 6px rgba(255, 79, 67, .85)) drop-shadow(0 1px 2px rgba(0, 0, 0, .7)); animation: news-ring 1.8s ease-in-out infinite;
+}
+@keyframes news-sway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
 @keyframes news-ring {
-  0%, 55%, 100% { transform: rotate(0); }
-  60% { transform: rotate(24deg); } 66% { transform: rotate(-22deg); } 72% { transform: rotate(16deg); }
-  78% { transform: rotate(-12deg); } 84% { transform: rotate(6deg); } 90% { transform: rotate(-3deg); }
+  0%, 50%, 100% { transform: rotate(0); }
+  55% { transform: rotate(26deg); } 61% { transform: rotate(-24deg); } 67% { transform: rotate(18deg); }
+  73% { transform: rotate(-13deg); } 79% { transform: rotate(7deg); } 85% { transform: rotate(-3deg); }
 }
 @media (prefers-reduced-motion: reduce) { .news-bell, .news-bell.is-unread { animation: none; } }
+/* Непрочитанное в чате — первой строкой ленты; кнопка у новости («Открыть ключом») */
+.news__chat { display: block; margin-bottom: var(--sp-3); padding: var(--sp-2) var(--sp-3); border: 1px solid #ff6658; border-radius: var(--r-md); color: #ff8a7f; font-weight: 700; text-decoration: none; }
+.news__act { margin-top: var(--sp-2); border: 1px solid var(--c-gold); color: var(--c-gold); background: transparent; }
+
 /* Календарь под новостями — свёрнутой папкой */
 .cycle-fold { margin-top: var(--sp-4); }
 .news__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); }

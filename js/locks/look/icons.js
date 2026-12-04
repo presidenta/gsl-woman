@@ -21,3 +21,19 @@ export const LOCK_ICON = `<svg viewBox="0 0 24 24">
 /** Открытый замок — значок у пункта, который уже открыт (или пока замки выключены): дужка поднята. */
 export const OPEN_ICON = `<svg viewBox="0 0 24 24">
   <path class="lk-gold" d="M7.3 11.2V6.1a4.7 4.7 0 0 1 9.3-.9" fill="none" stroke-width="2.6" stroke-linecap="round"/>${BODY}</svg>`;
+
+/* СЦЕНА «КЛЮЧ В ЗАМКЕ» (turn.js, вид — look.css .lk-turn; владелец 04.12.2026: «ключ в скважину не вставляется; ключ
+   другого цвета — замок золотой и ключ золотой, сливаются»). Тот же замок-сердце, крупно, и ТЁМНЫЙ ключ со светлой
+   каймой. Ключ стоит бородкой вниз ровно над скважиной (центр — 12, 15.9), опускается, и часть ниже центра скважины
+   срезана (clipPath) — ключ уходит в скважину; потом поворачивается вокруг своей оси (сжимается в ребро), дужка
+   поднимается, сердце из красного становится зелёным. Ключ — в тех же единицах, что замок. */
+const KEY_SHAPE = `<path class="lk-key-shape" fill-rule="evenodd"
+    d="M12 -0.4a3.4 3.4 0 1 1 0 6.8a3.4 3.4 0 1 1 0-6.8Zm0 2.1a1.3 1.3 0 1 0 0 2.6a1.3 1.3 0 1 0 0-2.6Z
+       M11.1 6.2h1.8v13.6h-1.8Z M12.9 16.5h1.9v1.2h-1.9Z M12.9 18.5h1.4v1.1h-1.4Z"/>`;
+export const TURN_SCENE = `<svg viewBox="-4 -16 32 40" overflow="visible">
+  <defs><clipPath id="lk-turn-clip" clipPathUnits="userSpaceOnUse"><rect x="-30" y="-40" width="84" height="55.9"/></clipPath></defs>
+  <g class="lk-turn__lockg">
+    <path class="lk-shackle lk-gold" d="M7.3 11.2V6.3a4.7 4.7 0 0 1 9.4 0v4.9" fill="none" stroke-width="2.6" stroke-linecap="round"/>${BODY}
+  </g>
+  <g clip-path="url(#lk-turn-clip)"><g class="lk-turn__keyg"><g class="lk-turn__keyturn">${KEY_SHAPE}</g></g></g>
+</svg>`;

@@ -8,7 +8,8 @@ import * as router from './core/router.js';
 import * as pace from './pace/pace.js';
 import * as cycle from './cycle/cycle.js';
 import * as locks from './locks/data.js'; // ключи и замки (js/locks/, 02.12.2026)
-import { headerButton as keysButton } from './locks/keys.js';
+import { headerButton as keysButton, openKeys } from './locks/keys.js';
+import { recommended } from './locks/recommend.js';
 import * as news from './news/news.js'; // новости: что открылось, новое в приложении (js/news/, 02.12.2026)
 // Каталоги детского кабинета на языке приложения (kids/l10n.js, 17.11.2026)
 import './kids/l10n.js';
@@ -456,7 +457,10 @@ takeKvantLink();
 // Вкладка уже открыта, а «Квант» прислал новую ссылку — та же обработка (до маршрутов: они читают адрес после)
 addEventListener('hashchange', takeKvantLink);
 
-locks.onEvent(news.fromLocks(account.current()?.gender)); // ключ заработан, замок открыт — в новости
+// Ключ заработан, замок открыт — в новости; у ключа — та же подсказка «рекомендуем открыть» и кнопка «Открыть ключом»
+locks.onEvent(news.fromLocks(account.current()?.gender, () => recommended(settings.get().profile).map((l) => l.title)));
+news.setAction('keys', () => openKeys(settings.get().profile));
+news.setChat(() => circles.unread().length); // сообщения в чате — колокольчик тоже красный
 cycle.setTop(news.block); // календарь открывается новостями (js/news/)
 locks.start(); // ключи и замки: состояние с сервера, день квеста — по отметке задания (js/locks/)
 

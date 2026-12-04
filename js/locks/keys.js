@@ -45,11 +45,11 @@ export function openKeys(profile) {
       h('p', { class: 'card__text' }, data.keys() ? lt('keysLead') : lt('keysNone')),
       h('p', { class: 'faint' }, lt('streak', { n: data.streak() })),
       data.on() ? null : h('p', { class: 'faint lk-trial' }, lt('trial')),
-      ...(rec.length && data.keys() ? [
-        h('h3', { class: 'caps lk-pick__group' }, lt('recommend')),
-        h('p', { class: 'faint' }, lt('recommendNote')),
-        ...rec.map((l) => pickItem(l, true)),
-      ] : []),
+      // «Рекомендуем открыть» — в золотой рамке, заголовок ярким золотом (владелец 04.12.2026: «должно ярко выделяться»)
+      rec.length && data.keys() ? h('section', { class: 'lk-rec' },
+        h('h3', { class: 'lk-rec__title' }, svg(KEY_ICON), lt('recommend')),
+        h('p', { class: 'faint lk-rec__note' }, lt('recommendNote')),
+        ...rec.map((l) => pickItem(l, true))) : null,
       ...(data.keys() ? [h('h3', { class: 'caps lk-pick__group' }, lt('all')), ...groups.flatMap(([title, list]) => [
         h('p', { class: 'caps lk-pick__group' }, title), ...list.map((l) => pickItem(l)),
       ])] : []),
@@ -57,7 +57,8 @@ export function openKeys(profile) {
   });
 }
 
-/** Кнопка в шапке (видна сразу — и в тестовом режиме); не вошёл — null. Новый ключ — кнопка коротко светится. */
+/** Кнопка в шапке (видна сразу — и в тестовом режиме); не вошёл — null. Новый ключ — кнопка коротко светится.
+    Владелец 04.12.2026: ключей нет — в кружке ключ; есть — в кружке число, ключик подвешен сверху, как колокольчик. */
 let seen = null;
 export function headerButton(profile) {
   if (!data.known()) return null;
@@ -65,7 +66,7 @@ export function headerButton(profile) {
   const btn = h('button', {
     type: 'button', class: `icon-btn lk-key${seen !== null && n > seen ? ' is-new' : ''}`, 'aria-label': lt('keysTitle', { n }),
     onclick: () => openKeys(profile),
-  }, svg(KEY_ICON), n ? h('span', { class: 'lk-key__n' }, String(n)) : null);
+  }, ...(n ? [h('span', { class: 'lk-key__n' }, String(n)), svg(KEY_ICON, 'lk-key__pendant')] : [svg(KEY_ICON)]));
   seen = n;
   return btn;
 }

@@ -2,6 +2,9 @@
 import { anketaLang } from '../anketa/texts.js';
 
 const RU = {
+  recommend: 'Рекомендуем открыть: {list}.',
+  chat: 'Новые сообщения в чате: {n} — открыть',
+  'act.keys': 'Открыть ключом',
   title: 'Новости',
   empty: 'Пока новостей нет. Здесь будет всё, что тебе открылось, и новое в приложении.',
   key: 'Ты заработала ключ! Открой им любой замок — нажми на ключ.',
@@ -10,6 +13,9 @@ const RU = {
   open: 'Новости — есть новое',
 };
 const UA = {
+  recommend: 'Радимо відкрити: {list}.',
+  chat: 'Нові повідомлення в чаті: {n} — відкрити',
+  'act.keys': 'Відкрити ключем',
   title: 'Новини',
   empty: 'Поки новин немає. Тут буде все, що тобі відкрилося, і нове в застосунку.',
   key: 'Ти заробила ключ! Відкрий ним будь-який замок — натисни на ключ.',
@@ -18,6 +24,9 @@ const UA = {
   open: 'Новини — є нове',
 };
 const EN = {
+  recommend: 'We recommend opening: {list}.',
+  chat: 'New messages in the chat: {n} — open',
+  'act.keys': 'Open with a key',
   title: 'News',
   empty: 'No news yet. Everything that opens for you and what is new in the app will be here.',
   key: 'You have earned a key! Open any lock with it — tap the key.',
