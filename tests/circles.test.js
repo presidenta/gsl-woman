@@ -72,6 +72,31 @@ test('обмен: правка уходит на сервер, чужое соо
   assert.equal(circles.unread().length, 0, 'прочитано');
 });
 
+test('много новых сообщений разом — одна плашка: «Срочно», если есть, иначе самое свежее', async () => {
+  const srv = fakeServer(SHE);
+  circles._useRequest(srv.handler);
+  const push = (id, data, minutesAgo) => {
+    const at = new Date(Date.now() - minutesAgo * 60_000).toISOString();
+    srv.state.version += 1;
+    srv.state.items.push({ kind: 'msg', id, author: HE, data: { ...data, at }, updatedAt: at, deletedAt: null, version: srv.state.version });
+  };
+  push('m1', { text: 'Доброе утро' }, 30);
+  push('m2', { signal: 'urgent' }, 20);
+  push('m3', { text: 'Позвони, как проснёшься' }, 10);
+  const heard = [];
+  const off = circles.onMessage((x) => heard.push(x.msg.id));
+  await circles.refresh();
+  assert.deepEqual(heard, ['m2'], 'одна плашка, и это «Срочно»');
+  assert.equal(circles.unread().length, 3, 'непрочитанными остаются все три');
+
+  push('m4', { text: 'Я на месте' }, 2);
+  push('m5', { text: 'Жду у входа' }, 1);
+  heard.length = 0;
+  await circles.refresh();
+  off();
+  assert.deepEqual(heard, ['m5'], 'без «Срочно» — самое свежее');
+});
+
 test('вышли из пары — общее с телефона уходит', async () => {
   const srv = fakeServer(SHE);
   circles._useRequest(srv.handler);

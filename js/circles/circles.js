@@ -220,11 +220,19 @@ export async function refresh() {
       const s = slot(c.id);
       if (c.version > s.cursor || Object.keys(s.pending).length) fresh.push(...await pull(c.id));
     }
+    /* Плашка — одна на контур за сверку, а не на каждое сообщение: утром после ночной переписки или на новом
+       телефоне (там прочитанного ещё нет) их приходят десятки, и стопка плашек закрывала экран (проверка 04.12.2026).
+       Показываем «Срочно», если оно есть, иначе самое свежее; сколько всего новых — видно на карточке «Сегодня». */
     const seen = (read(SEEN, {}) || {});
+    const atOf = (f) => f.msg.data?.at || f.msg.updatedAt;
+    const urgent = (f) => f.msg.data?.signal === 'urgent';
+    const top = new Map();
     for (const f of fresh) {
-      const at = f.msg.data?.at || f.msg.updatedAt;
-      if (at > (seen[f.circle.id] || '')) for (const fn of listeners) fn(f);
+      if (atOf(f) <= (seen[f.circle.id] || '')) continue;
+      const was = top.get(f.circle.id);
+      if (!was || urgent(f) > urgent(was) || (urgent(f) === urgent(was) && atOf(f) > atOf(was))) top.set(f.circle.id, f);
     }
+    for (const f of top.values()) for (const fn of listeners) fn(f);
   })().finally(() => { running = null; });
   return running;
 }
