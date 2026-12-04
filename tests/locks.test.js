@@ -66,11 +66,23 @@ test('этап 4: замки в «Первом свидании», «Вопро�
 
 test('этап 5: «Тайный архив» — книга по 2 главы, короткий пункт целиком', async () => {
   const { groupLock, itemLock } = await import('../js/locks/ids.js');
-  assert.equal(groupLock('book-k6', 0, 7, true), 'archive.book-k6.1');
-  assert.equal(groupLock('book-k6', 3, 7, true), 'archive.book-k6.2');
-  assert.equal(groupLock('chapman', 18, 19, true), 'archive.chapman.10');
-  assert.equal(groupLock('book-k6', 0, 7, false), null, 'вне архива книги не делятся');
-  assert.equal(itemLock('rules', 1), 'archive.rules');
-  assert.equal(itemLock('book-k6', 7), null);
+  const book = (n) => [{ title: 'Как читать эту книгу' }, ...Array.from({ length: n }, (_, i) => ({ title: `Глава ${i + 1}` }))];
+  const plain = (n) => Array.from({ length: n }, (_, i) => ({ title: `Папка ${i + 1}` }));
+  // «Как читать» — без замка; главы — по две (владелец 04.12.2026)
+  assert.equal(groupLock('book-k6', 0, book(6), true), null, '«Как читать» без замка');
+  assert.equal(groupLock('book-k6', 1, book(6), true), 'archive.book-k6.1');
+  assert.equal(groupLock('book-k6', 2, book(6), true), 'archive.book-k6.1');
+  assert.equal(groupLock('book-k6', 3, book(6), true), 'archive.book-k6.2');
+  assert.equal(groupLock('chapman', 18, book(18), true), 'archive.chapman.9');
+  assert.equal(groupLock('ua', 1, [{ title: 'Як читати цю книжку' }, { title: 'Розділ 1' }], true), 'archive.ua.1');
+  // «Дура с двумя высшими»: вступление и две главы — замок на главах, снаружи нет
+  assert.equal(groupLock('book-k4', 1, book(2), true), 'archive.book-k4.1');
+  assert.equal(groupLock('book-k4', 2, book(2), true), 'archive.book-k4.1');
+  assert.equal(itemLock('book-k4', book(2)), null);
+  assert.equal(groupLock('gestalt', 0, plain(11), true), 'archive.gestalt.1', 'книга без «Как читать» — с первой папки');
+  assert.equal(groupLock('book-k6', 1, book(6), false), null, 'вне архива книги не делятся');
+  assert.equal(itemLock('rules', plain(1)), 'archive.rules');
+  assert.equal(itemLock('kpk', plain(2)), 'archive.kpk');
+  assert.equal(itemLock('book-k6', book(6)), null);
   assert.match(src('js/screens/archive/archive.js'), /archive: true/);
 });

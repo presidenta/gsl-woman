@@ -246,7 +246,7 @@ export function itemPlate(item, ctx, verdicts, { photo = null, before = [], extr
       ...before, // «Анкеты»: «Единая анкета партнёра» — первой (screens/goals/, 26.11.2026)
       ...(rulesPart ? rulesPart.nodes : item.groups.map((g, i) => {
         const make = () => folder(g, { open: openAt(item, i), verdicts, photo: photoNode(chapter(item.key, i)) });
-        const id = groupLock(item.key, i, item.groups.length, archive); // замок папки — js/locks/ids.js (archive — книги по 2 главы)
+        const id = groupLock(item.key, i, item.groups, archive); // замок папки — js/locks/ids.js (archive — книги по 2 главы)
         return id ? gate(id, make, g.title) : make();
       })),
       // «Правила нашего дома»: под списком — светофор границ, бланк «3 ⇄ 3», памятка (сервер gsl/help/agreements-ru.js, 26.11.2026)

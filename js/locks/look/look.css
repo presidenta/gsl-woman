@@ -4,6 +4,10 @@
 
 /* Цвета замков — здесь одном месте: открыт — зелёный, закрыт — красный (красный — общий красный приложения) */
 :root { --lk-green: #5fd38a; --lk-red: #ff6658; }
+/* Замок-сердце (icons.js): дужка и ободок — золото, блик, замочная скважина — тёмная, как фон */
+.lk-gold { stroke: var(--c-gold); }
+.lk-shine { stroke: #fff; stroke-opacity: .55; }
+.lk-hole { fill: #1a0f14; }
 
 /* Ключи в шапке: золотой ключ и число */
 .lk-key { position: relative; color: var(--c-gold); }
@@ -15,16 +19,28 @@
 .lk-key.is-new { animation: lk-glow 1.6s ease-in-out 3; }
 @keyframes lk-glow { 50% { filter: drop-shadow(0 0 8px var(--c-gold)); transform: rotate(-12deg); } }
 
-/* Закрытый пункт: замок и название, кнопка «Открыть ключом» */
+/* Закрытый пункт (gate.js, владелец 04.12.2026: «лакшери»): красный замок-сердце и название одной строкой, под
+   названием — ключи и небольшая золотая кнопка; рамка — тонкая красная, лёгкий красный отсвет из угла */
 .lk-locked {
-  display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); margin: var(--sp-2) 0;
-  border: 1px dashed color-mix(in srgb, var(--lk-red) 55%, transparent); border-radius: 18px; opacity: .92;
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--sp-3); row-gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4); margin: var(--sp-3) 0 0;
+  border: 1px solid color-mix(in srgb, var(--lk-red) 38%, transparent); border-radius: var(--r-md);
+  background: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--lk-red) 9%, transparent), transparent 60%);
 }
-.lk-locked__icon { flex: none; color: var(--lk-red); filter: drop-shadow(0 0 5px var(--lk-red)); }
-.lk-locked__icon svg { width: 26px; height: 26px; }
-.lk-locked__text { flex: 1; min-width: 0; }
-.lk-locked__title { margin: 0; font-weight: 700; }
-.lk-locked__hint { margin: 2px 0 0; font-size: var(--fs-xs); opacity: .75; }
+.lk-locked__icon { display: inline-grid; color: var(--lk-red); filter: drop-shadow(0 0 4px color-mix(in srgb, var(--lk-red) 75%, transparent)); }
+.lk-locked__icon svg { width: 28px; height: 28px; }
+.lk-locked__title { margin: 0; font-weight: 700; line-height: 1.3; }
+.lk-locked__foot { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+.lk-locked__hint { font-size: var(--fs-xs); color: var(--c-text-dim); }
+.lk-locked__btn {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 14px;
+  border: 1px solid color-mix(in srgb, var(--c-gold) 70%, transparent); background: color-mix(in srgb, var(--c-gold) 8%, transparent);
+  color: var(--c-gold); font-weight: 700;
+}
+.lk-locked__btn svg { width: 17px; height: 17px; }
+.lk-locked__btn:active { background: color-mix(in srgb, var(--c-gold) 18%, transparent); }
+/* В списке папок (книга, «Красный флаг», комплименты) — той же ширины, что соседние папки (help.css → .help__folder) */
+:is(.card, .plate__body) > .lk-locked { margin: var(--sp-3) calc(-1 * var(--sp-2)) 0; padding-inline: var(--sp-3); }
 
 /* Выбор замка */
 .lk-pick__group { margin: var(--sp-4) 0 var(--sp-2); }
@@ -32,7 +48,7 @@
   display: flex; align-items: center; gap: var(--sp-3); width: 100%; padding: var(--sp-3); margin: 6px 0; text-align: left;
   border: 1px solid color-mix(in srgb, var(--c-gold) 30%, transparent); border-radius: 14px; background: transparent; color: inherit;
 }
-.lk-pick__item svg { width: 20px; height: 20px; color: var(--lk-red); filter: drop-shadow(0 0 3px var(--lk-red)); flex: none; }
+.lk-pick__item svg { width: 24px; height: 24px; color: var(--lk-red); filter: drop-shadow(0 0 3px var(--lk-red)); flex: none; }
 .lk-pick__item.is-rec { border-color: var(--c-gold); }
 
 /* «Ключ в замке»: ключ въезжает и поворачивается, дужка замка поднимается, всё растворяется */
@@ -41,17 +57,22 @@
 .lk-turn__lock svg { width: 140px; height: 140px; }
 .lk-turn__key { position: absolute; left: 50%; top: 58%; width: 70px; margin-left: -35px; animation: lk-key 1.1s ease forwards; }
 .lk-turn__key svg { width: 70px; height: 70px; }
-.lk-turn .lk-shackle { transform-origin: 16px 10.5px; animation: lk-open .5s ease .9s forwards; }
+.lk-turn .lk-shackle { transform-origin: 15.8px 8.4px; animation: lk-open .5s ease .9s forwards; }
 @keyframes lk-key { 0% { transform: translateX(-90px) rotate(0); opacity: 0; } 50% { transform: translateX(0) rotate(0); opacity: 1; } 100% { transform: translateX(0) rotate(90deg); } }
 @keyframes lk-open { to { transform: translateY(-4px) rotate(-28deg); } }
 @keyframes lk-fade { 0%, 70% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.25); } }
 @media (prefers-reduced-motion: reduce) { .lk-turn__box, .lk-turn__key, .lk-turn .lk-shackle, .lk-key.is-new { animation-duration: .01s; } }
 
-/* Открытый замок — в правом верхнем углу шапки пункта, над стрелкой «дальше» (gate.js) */
+/* Открытый замок — в строке шапки, по середине её высоты (gate.js, владелец 04.12.2026: «в один рядочек», не поверх
+   надписей): у плашки — перед стрелкой, у папки — последним, после числа. Цвет: открыт — зелёный, закрыт — красный;
+   оба светятся. */
+.lk-open { flex: none; display: inline-grid; place-items: center; color: var(--lk-green); filter: drop-shadow(0 0 3px color-mix(in srgb, var(--lk-green) 70%, transparent)); pointer-events: none; }
+.lk-open svg { width: 22px; height: 22px; }
+.plate__head:has(> .lk-open) { grid-template-columns: 44px minmax(0, 1fr) auto auto; }
+summary > .lk-open { margin-left: 2px; }
+/* Шапки нет — в правом верхнем углу пункта */
 .lk-has-lock { position: relative; }
-/* Цвет (владелец 04.12.2026): открыт — зелёный, закрыт — красный; оба светятся, чтобы было понятно с первого взгляда */
-.lk-open { position: absolute; top: 8px; right: 12px; display: inline-flex; color: var(--lk-green); filter: drop-shadow(0 0 4px var(--lk-green)); pointer-events: none; }
-.lk-open svg { width: 17px; height: 17px; }
+.lk-open--corner { position: absolute; top: 10px; right: 12px; }
 
 /* Ключи в календаре квеста (strip.js): ключи значками, два кружка — дни подряд к следующему ключу */
 .lk-strip { margin-bottom: var(--sp-3); }

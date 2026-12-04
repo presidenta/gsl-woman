@@ -1,17 +1,27 @@
 /* КАКОЙ ЗАМОК У КАКОГО ПУНКТА (README.md). Номера — те же, что строит сервер (planner gsl/locks/catalog.js):
    поменять, что под каким замком, — здесь и там, разделы трогать не нужно. */
 
-/** Книга — пункт «Тайного архива» с главами от 4 и больше: замок на каждые 2 главы; короче — замок на пункт целиком. */
+/** Пункт «Тайного архива» с главами от 4 и больше — книга: замок на каждые 2 главы; короче — замок на пункт целиком. */
 export const BOOK_FROM = 4;
 
+/** «Как читать эту книгу» — вступление, не глава: без замка (владелец 04.12.2026: «на эту главу мы замок не ставим»).
+    Признак — название первой папки на любом языке. */
+const INTRO = /^(как читать|як читати|how to read)/i;
+const introOf = (groups) => (INTRO.test(String(groups?.[0]?.title || '')) ? 1 : 0);
+
+/** Книга — есть «Как читать» (Раков «Дура с двумя высшими…»: вступление и две главы — тоже книга, владелец 04.12.2026:
+    «снаружи замка не должно быть, потому что внутри 2 главы») или глав от BOOK_FROM. */
+export const isBook = (groups) => introOf(groups) === 1 || (groups?.length || 0) >= BOOK_FROM;
+
 /** Папка пункта «Помощи» (itemPlate): комплименты и «Дети» — замок на папку; книга «Тайного архива» (archive) — замок на
-    каждые 2 главы; остальное — без замка. n — сколько папок у пункта. */
-export function groupLock(itemKey, i, n = 0, archive = false) {
+    каждые 2 главы, «Как читать» — без замка; остальное — без замка. groups — все папки пункта. */
+export function groupLock(itemKey, i, groups = [], archive = false) {
   if (itemKey === 'compliments') return `compliments.${i + 1}`;
   if (itemKey === 'kids') return `kids.${i + 1}`;
-  if (archive && n >= BOOK_FROM) return `archive.${itemKey}.${Math.floor(i / 2) + 1}`;
-  return null;
+  if (!archive || !isBook(groups)) return null;
+  const skip = introOf(groups);
+  return i < skip ? null : `archive.${itemKey}.${Math.floor((i - skip) / 2) + 1}`;
 }
 
 /** Пункт «Тайного архива» целиком: короткий — один замок; книга — null (замки на главах). */
-export const itemLock = (itemKey, n) => (n < BOOK_FROM ? `archive.${itemKey}` : null);
+export const itemLock = (itemKey, groups = []) => (isBook(groups) ? null : `archive.${itemKey}`);

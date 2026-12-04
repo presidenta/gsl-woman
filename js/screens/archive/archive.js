@@ -44,7 +44,7 @@ export function render(view, ctx) {
     // Замки (этап 5, владелец 02.12.2026): книга — на каждые 2 главы (внутри itemPlate), короткий пункт — целиком (js/locks/ids.js)
     ...items.map((item, i) => {
       const make = () => itemPlate(item, ctx, verdicts, { photo: photo(fixed('archive', i)), archive: true });
-      const id = itemLock(item.key, item.groups.length);
+      const id = itemLock(item.key, item.groups);
       return id ? gate(id, make, item.title) : make();
     }),
   );
