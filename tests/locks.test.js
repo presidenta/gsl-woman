@@ -59,7 +59,7 @@ test('этап 4: замки в «Первом свидании», «Вопро�
   assert.match(src('js/screens/meet/meet.js'), /gate\(`meet\.\$\{i \+ 1\}`/);
   assert.match(src('js/screens/help/help.js'), /gate\(`questions\.\$\{i \+ 1\}`/);
   assert.match(src('js/kids-guide/kids-guide.js'), /gate\('kids\.book'/);
-  assert.match(src('js/secret/secret.js'), /gate\(`secret\.\$\{i \+ 1\}`/);
+  assert.doesNotMatch(src('js/secret/secret.js'), /gate\(/, '«Секретные материалы» — без замков: глава в выходные (04.12.2026)');
   for (const id of ['intim.why', 'intim.safety', 'intim.map', 'intim.weekend']) assert.ok(src('js/screens/intim/intim.js').includes(`gate('${id}'`), id);
   assert.match(src('js/screens/intim/intim.js'), /folders\(x\.massage, 'massage', true\)/);
 });

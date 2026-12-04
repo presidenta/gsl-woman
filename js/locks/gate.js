@@ -1,7 +1,8 @@
 import { h, svg } from '../core/dom.js';
 import * as data from './data.js';
 import { openWithKey } from './keys.js';
-import { KEY_ICON, LOCK_ICON, OPEN_ICON } from './look/icons.js';
+import { KEY_ICON } from './look/icons.js';
+import { lockImg } from './look/art.js';
 import { lt } from './texts.js';
 
 /* ЗАМОК НА ПУНКТЕ РАЗДЕЛА (README.md). Стыковка в разделе — одна строка:
@@ -19,7 +20,7 @@ export function gate(id, make, title = '') {
   const name = title || data.titleOf(id);
   const keys = data.keys();
   return h('div', { class: 'lk-locked', dataset: { lock: id } },
-    svg(LOCK_ICON, 'lk-locked__icon'),
+    h('span', { class: 'lk-locked__icon', 'aria-hidden': 'true' }, lockImg('closed')),
     h('p', { class: 'lk-locked__title' }, name),
     h('div', { class: 'lk-locked__foot' },
       h('span', { class: 'lk-locked__hint' }, keys ? lt('keysTitle', { n: keys }) : lt('lockedHint')),
@@ -31,7 +32,8 @@ export function gate(id, make, title = '') {
     поэтому замки папок стоят одним столбиком. Шапки нет — в правом верхнем углу пункта. */
 function markOpen(node) {
   if (!node || typeof node.querySelector !== 'function') return node;
-  const mark = svg(OPEN_ICON, 'lk-open');
+  // Стандартный замок части, открытый (art.js; владелец 04.12.2026: на плашках — один аккуратный, без разнобоя)
+  const mark = h('span', { class: 'lk-open', 'aria-hidden': 'true' }, lockImg('open'));
   mark.setAttribute('title', lt('openMark'));
   // Шапка — первая в пункте (своя), стрелку ищем только в ней: внутри пункта могут быть чужие плашки
   const head = node.querySelector('summary, .plate__head');

@@ -3,7 +3,8 @@ import { openSheet, closeSheet } from '../ui/sheet.js';
 import { toast } from '../ui/toast.js';
 import * as data from './data.js';
 import { recommended } from './recommend.js';
-import { KEY_ICON, LOCK_ICON } from './look/icons.js';
+import { KEY_ICON } from './look/icons.js';
+import { lockImg, keyImg, weekLock } from './look/art.js';
 import { playTurn } from './look/turn.js';
 import { lt } from './texts.js';
 
@@ -29,11 +30,18 @@ function pickItem(l, rec = false) {
   return h('button', {
     type: 'button', class: `lk-pick__item${rec ? ' is-rec' : ''}`,
     onclick: async () => { if (await openWithKey(l.id)) closeSheet(); },
-  }, svg(LOCK_ICON), h('span', {}, l.title));
+  }, lockImg('closed'), h('span', {}, l.title));
+}
+
+/** Картинки замка дня — в кэш браузера заранее. */
+function preloadWeekLock() {
+  const { src } = weekLock();
+  for (const url of Object.values(src)) { const img = new Image(); img.src = url; }
 }
 
 /** Лист «Твои ключи». profile — профиль отношений (для подсказки). */
 export function openKeys(profile) {
+  preloadWeekLock(); // замок дня для анимации — заранее, чтобы ключ не вставлялся в пустоту
   const closed = data.catalog().filter((l) => !data.unlocked(l.id));
   const rec = recommended(profile);
   const groups = Object.entries(data.sections())
@@ -66,7 +74,7 @@ export function headerButton(profile) {
   const btn = h('button', {
     type: 'button', class: `icon-btn lk-key${seen !== null && n > seen ? ' is-new' : ''}`, 'aria-label': lt('keysTitle', { n }),
     onclick: () => openKeys(profile),
-  }, ...(n ? [h('span', { class: 'lk-key__n' }, String(n)), svg(KEY_ICON, 'lk-key__pendant')] : [svg(KEY_ICON)]));
+  }, ...(n ? [h('span', { class: 'lk-key__n' }, String(n)), keyImg('lk-key__pendant')] : [svg(KEY_ICON)]));
   seen = n;
   return btn;
 }
