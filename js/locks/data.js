@@ -75,6 +75,10 @@ export async function reportToday() {
    квеста засчитан. Одна строка стыковки в main.js: locks.start(). */
 export function start() {
   refresh();
+  // Вернулись в окно — перечитать: администратор мог открыть или закрыть замки, выдать ключи (владелец 04.12.2026:
+  // «нажал „Закрыть все" — всё открыто»; раньше замки читались только при запуске)
+  globalThis.document?.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+  globalThis.addEventListener?.('focus', () => refresh());
   subscribe((key) => {
     if (key !== 'entries') return;
     const today = isoDate();
