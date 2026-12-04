@@ -19,6 +19,8 @@ import { familyApi } from '../../kids/family-api.js';
 import { kidAlerts } from '../../kids/alerts.js';
 import { photoOf } from '../../photos/photos.js';
 import { questMark } from '../../quest/quest.js';
+// «Общие анкеты» пары — вкладка «Анкеты» и подсказка на «Семье» (js/together/, владелец 04.12.2026)
+import { togetherView, tabLabel as togetherTab, familyHint } from '../../together/view.js';
 
 /* ЭКРАН «МЫ» (#/us) — «Пара» и «Семья» (владелец 13.11.2026; ТЗ — docs/TZ-para-semya.md). Вверху переключатель
    «Пара · Семья». Нет контура — что это и «Создать» / «У меня есть код». Создан, но второго ещё нет — код для
@@ -75,6 +77,7 @@ function emptyState(view, ctx, which) {
     h('div', { class: 'goals__emblem' }, svg(icons.rings)),
     h('h2', { class: 'card__title' }, t(`${base}.title`)),
     h('p', { class: 'card__text' }, t(`${base}.text`)),
+    which === 'family' ? familyHint() : null,
     h('div', { class: 'card__actions us-empty__actions' },
       h('button', {
         type: 'button', class: 'btn btn--gold btn--block',
@@ -82,7 +85,9 @@ function emptyState(view, ctx, which) {
           try {
             const list = await circles.create(which);
             const c = list.find((x) => x.kind === which);
-            if (c) code[c.id] = await circles.invite(c.id);
+            // В паре второй родитель входит в семью сам (сервер, 04.12.2026) — тогда код никому не нужен
+            const adults = c ? c.members.filter((m) => m.role !== 'child').length : 2;
+            if (c && adults < 2) code[c.id] = await circles.invite(c.id);
             ctx.rerender();
           } catch (err) {
             fail(err);
@@ -147,12 +152,14 @@ function leaveButton(ctx, circle) {
 function pairView(view, ctx, circle) {
   // Ждём второго человека: сверху — фото влюблённой пары (js/photos/: us.invite), как у «Семьи» (владелец 18.11.2026)
   if (!circles.isComplete(circle)) return [h('section', { class: 'card us-head has-photo' }, photoOf('us.invite'), memberList(circle)), codeCard(ctx, circle), leaveButton(ctx, circle)];
-  const tabs = ['chat', 'wishes'];
+  const tabs = ['chat', 'wishes', 'together'];
+  const tabText = (k) => (k === 'together' ? togetherTab() : t(`us.tabs.${k}`));
+  const tabBody = { wishes: () => wishesView(circle), together: () => togetherView(ctx) }[pairTab] || (() => chatView(circle));
   return [
     // Фото пары (js/photos/: us.pair) — меняется по дням
     h('section', { class: 'card us-head has-photo' }, photoOf('us.pair'), memberList(circle)),
-    segmented({ label: t('us.pair'), options: tabs.map((k) => ({ value: k, label: t(`us.tabs.${k}`) })), value: pairTab, onChange: (v) => { pairTab = v; ctx.rerender(); } }),
-    pairTab === 'wishes' ? wishesView(circle) : chatView(circle),
+    segmented({ label: t('us.pair'), options: tabs.map((k) => ({ value: k, label: tabText(k) })), value: pairTab, onChange: (v) => { pairTab = v; ctx.rerender(); } }),
+    tabBody(),
     h('a', { class: 'love-card__link us-goals-link', href: '#/goals' }, t('us.goalsLink'), svg(icons.chevronRight, 'love-card__chevron')),
     // «Наш итог» единой анкеты партнёра (js/anketa/, владелец 26.11.2026)
     anketaLink({ href: '#/anketa?result', text: at('resultsTitle'), lead: at('pairLead') }),
@@ -203,10 +210,10 @@ export function render(view, ctx) {
 /** Пришли на экран — сразу сверить с сервером. */
 export function onEnter() {
   joining = false;
-  // Пришли с «Моей кнопки» (239–240): #/us?pair — чат пары, ?pair=wishes — желания, ?family — семейный чат,
-  // ?family=dreams — мечты детей
+  // Пришли с «Моей кнопки» (239–240): #/us?pair — чат пары, ?pair=wishes — желания, ?pair=together — общие анкеты,
+  // ?family — семейный чат, ?family=dreams — мечты детей
   const [want, sub] = (location.hash.split('?')[1] || '').split('=');
-  if (want === 'pair') { kind = 'pair'; pairTab = sub === 'wishes' ? 'wishes' : 'chat'; }
+  if (want === 'pair') { kind = 'pair'; pairTab = ['wishes', 'together'].includes(sub) ? sub : 'chat'; }
   if (want === 'family') { kind = 'family'; familyTab = ['kids', 'dreams'].includes(sub) ? sub : 'chat'; }
   circles.refresh().catch(() => {});
 }

@@ -8,6 +8,9 @@ import { platePanel } from '../../ui/plate.js';
 import { icons } from '../../ui/icons.js';
 import { STX } from './texts.js'; // надписи на трёх языках (218)
 import { gate } from '../../locks/gate.js';
+// Партнёр из связанной пары — сам в разделе «Пара», его данные — из его анкеты (js/together/, владелец 04.12.2026)
+import { chartsPartner } from '../../together/share.js';
+import { gt } from '../../together/texts.js';
 
 /* Каждая карта — плашкой со стрелкой (владелец 27.11.2026: «три раздела, каждый открыть по потребности»): заголовок карточки
    становится названием плашки, остальное — внутри. Раскрытые помнятся между перерисовками. */
@@ -44,14 +47,18 @@ function askRemove(ctx, S, p) {
 
 const delBtn = (ctx, S, p) => h('button', { type: 'button', class: 'charts__del', 'aria-label': S.remove, title: S.remove, onclick: () => askRemove(ctx, S, p) }, '✕');
 
-/** Строка человека: имя и дата — открыть разбор; крестик — удалить (с подтверждением). */
+/** Строка человека: имя и дата — открыть разбор; крестик — удалить (с подтверждением). У «я» и партнёра из пары крестика нет. */
 function personRow(ctx, S, p) {
   const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(p.date || '');
   return h('div', { class: 'charts__person' },
     h('button', { type: 'button', class: 'charts__open', onclick: () => go(ctx, p.id) },
-      h('b', {}, p.id === 'me' ? S.me : p.name), h('span', { class: 'faint' }, d ? `${d[3]}.${d[2]}.${d[1]}` : S.noDate)),
-    p.id === 'me' ? null : delBtn(ctx, S, p));
+      h('b', {}, p.id === 'me' ? S.me : p.name), h('span', { class: 'faint' }, d ? `${d[3]}.${d[2]}.${d[1]}` : S.noDate),
+      p.fromPair ? h('span', { class: 'faint anketa-person__note' }, gt('charts.fromPair')) : null),
+    p.id === 'me' || p.fromPair ? null : delBtn(ctx, S, p));
 }
+
+/** Все люди: партнёр из пары — первым, потом добавленные руками. */
+const everyone = () => [chartsPartner(), ...people.list()].filter(Boolean);
 
 /** Добавление в раздел: роль человека = раздел, где нажали «＋ Добавить». */
 function addForm(ctx, S, role) {
@@ -78,7 +85,7 @@ function addForm(ctx, S, role) {
 
 /** Список: «Я» и шесть папок-разделов с людьми. */
 function listView(view, ctx, S, mine) {
-  const all = people.list();
+  const all = everyone();
   add(view,
     h('h1', { class: 'screen-title' }, S.title),
     h('p', { class: 'caps charts__sub' }, S.sub),
@@ -104,10 +111,11 @@ function personView(view, ctx, S, mine, cur) {
   const pair = !isMe && mine.date;
   add(view,
     h('button', { type: 'button', class: 'link-btn charts__back', onclick: () => go(ctx, null) }, S.back),
-    h('div', { class: 'charts__head' }, h('h1', { class: 'screen-title' }, isMe ? S.me : cur.name), isMe ? null : delBtn(ctx, S, cur)),
+    h('div', { class: 'charts__head' }, h('h1', { class: 'screen-title' }, isMe ? S.me : cur.name), isMe || cur.fromPair ? null : delBtn(ctx, S, cur)),
     h('p', { class: 'caps charts__sub' }, isMe ? S.sub : S.groups[cur.role] || S.groups.other),
     // своих данных нет — ни своих карт, ни карт союза: ссылка в настройки
     !mine.date ? h('p', { class: 'faint' }, h('a', { href: '#/settings' }, S.enterData), S.enterDataTail) : null,
+    cur.fromPair && !cur.date ? h('p', { class: 'faint' }, gt('charts.waitTheirs', { name: cur.name })) : null,
     ...(cur.date ? [
       // Каждая расшифровка — под своим замком: три личные и три «в паре» (владелец 02.12.2026; js/locks/)
       gate('charts.pyth', () => fold('pyth', icons.check, pythagorasCard(cur.date, cap))),
@@ -123,7 +131,12 @@ function personView(view, ctx, S, mine, cur) {
 export function render(view, ctx) {
   const S = STX();
   const mine = me(S);
-  const cur = selected === 'me' ? mine : people.list().find((p) => p.id === selected);
+  const cur = selected === 'me' ? mine : everyone().find((p) => p.id === selected);
   if (!cur) { selected = null; listView(view, ctx, S, mine); return; }
   personView(view, ctx, S, mine, cur);
+}
+
+/** #/charts?pair — сразу разбор партнёра из пары (вкладка «Анкеты» в «Мы», js/together/). */
+export function onEnter() {
+  if ((location.hash.split('?')[1] || '') === 'pair') selected = 'pair';
 }

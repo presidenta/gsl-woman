@@ -7,6 +7,8 @@ import * as photos from './photos/photos.js';
 import * as router from './core/router.js';
 import * as pace from './pace/pace.js';
 import * as cycle from './cycle/cycle.js';
+// «Общие анкеты» пары: своё (рождение, языки любви, чакры) — в пару (js/together/, 04.12.2026)
+import * as together from './together/share.js';
 import * as locks from './locks/data.js'; // ключи и замки (js/locks/, 02.12.2026)
 import { headerButton as keysButton, openKeys } from './locks/keys.js';
 import { recommended } from './locks/recommend.js';
@@ -123,6 +125,7 @@ function context() {
   pace.apply();
   // Календарь цикла (js/cycle/): у женщины в паре — копия её дней в паре; кружок в шапке — сегодняшнее число
   cycle.share();
+  together.share();
   cycle.paint();
   const s = settings.get();
   const todayIso = isoDate();
