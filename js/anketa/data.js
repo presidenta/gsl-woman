@@ -1,3 +1,4 @@
+import { sameData } from '../circles/circles.js';
 import { read, writeQuiet } from '../core/store.js';
 import { request } from '../account/session.js';
 import { langData } from '../program/source.js';
@@ -81,8 +82,9 @@ export async function pull() {
   // Карта и языки любви могли измениться в своих разделах — сервер должен видеть свежие
   // Карты на телефоне ещё нет (не пришла из копии, sync/) — не шлём: иначе стёрли бы отметки на сервере
   const marks = myMarks();
-  const intimDiffers = read(INTIM_KEY, null) !== null && JSON.stringify(remote?.answers?.intim || {}) !== JSON.stringify(marks);
-  if (intimDiffers || (loveAuto() && JSON.stringify(theirs['life.love']) !== JSON.stringify(loveAuto()))) await send(true);
+  // Сравнение без учёта порядка полей: сервер (jsonb) возвращает их переставленными — иначе слали бы каждый раз
+  const intimDiffers = read(INTIM_KEY, null) !== null && !sameData(remote?.answers?.intim || {}, marks);
+  if (intimDiffers || (loveAuto() && !sameData(theirs['life.love'], loveAuto()))) await send(true);
   return false;
 }
 

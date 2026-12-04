@@ -125,3 +125,28 @@ test('надписи: одни и те же ключи на трёх языка�
   for (const text of words(PACKS.ru)) assert.ok(!/(^|[^а-яё])(не|нет|ни|без)([^а-яё]|$)/i.test(text), `«${text}»`);
   for (const text of words(PACKS.ua)) assert.ok(!/(^|[^а-яіїєґ’])(не|ні|немає|без)([^а-яіїєґ’]|$)/i.test(text), `«${text}»`);
 });
+
+test('сервер вернул запись с переставленными полями (jsonb) — повторно не шлём, круга нет (05.12.2026: «буквы не печатаются»)', async () => {
+  const srv = fakeServer(SHE);
+  // Как Postgres jsonb: поля в другом порядке
+  const sortKeys = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().reverse().map((k) => [k, sortKeys(v[k])])) : v);
+  const handler = async (path, opts) => {
+    const res = await srv.handler(path, opts);
+    if (path.endsWith('/sync')) return { ...res, changes: res.changes.map((x) => ({ ...x, data: sortKeys(x.data) })) };
+    return res;
+  };
+  circles._useRequest(handler);
+  await circles.refresh();
+  write('anketa', { answers: { 'birth.date': '1990-05-17', 'birth.time': '08:30', 'birth.city': { name: 'Киев', lat: 50.45, lon: 30.52 } } });
+  write('love', { me: 'touch', me2: 'words', him: 'service' });
+  together.share();
+  await circles.refresh();
+  const v = srv.state.version;
+  for (let i = 0; i < 5; i++) {
+    together.share();
+    await circles.refresh();
+  }
+  assert.equal(srv.state.version, v, 'после первой отправки — ни одной лишней');
+  assert.ok(circles.sameData({ a: 1, b: { c: 2, d: [1, { e: 3, f: 4 }] } }, { b: { d: [1, { f: 4, e: 3 }], c: 2 }, a: 1 }));
+  assert.ok(!circles.sameData({ a: [1, 2] }, { a: [2, 1] }), 'порядок в списке — важен');
+});

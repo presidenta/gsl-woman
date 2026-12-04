@@ -46,7 +46,8 @@ export function share() {
       if (had) circles.drop(p.id, kind, id);
       continue;
     }
-    if (JSON.stringify(had?.data ?? null) !== JSON.stringify(m[key])) circles.put(p.id, kind, id, m[key]);
+    // Порядок полей не важен: с сервера запись приходит переставленной (circles.sameData)
+    if (!circles.sameData(had?.data, m[key])) circles.put(p.id, kind, id, m[key]);
   }
 }
 

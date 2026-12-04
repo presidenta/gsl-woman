@@ -96,13 +96,22 @@ function saveSlot(id, s) {
   write(DATA, all);
 }
 
-/** Положить запись (новую или правку) — сразу на телефон, на сервер — через полсекунды. */
+/* Те же данные — независимо от порядка полей. Сервер хранит записи в jsonb, а jsonb переставляет поля по-своему
+   ({ date, time, city } возвращается как { city, date, time }): сравнение строкой видело «изменение» и слало запись
+   заново после каждой сверки — круг «отправил → вернулось переставленным → отправил» раз в секунду, экран
+   перерисовывался без конца, буквы в чате терялись (владелец 04–05.12.2026: «буквы не печатаются»). */
+const canon = (v) => (Array.isArray(v) ? v.map(canon)
+  : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, canon(v[k])])) : v);
+export const sameData = (a, b) => JSON.stringify(canon(a ?? null)) === JSON.stringify(canon(b ?? null));
+
+/** Положить запись (новую или правку) — сразу на телефон, на сервер — через полсекунды. То же самое — ничего. */
 export function put(circleId, kind, id, data) {
   const c = byId(circleId);
   if (!c) return null;
   const s = slot(circleId);
   const key = `${kind}/${id}`;
   const prev = s.items[key];
+  if (prev && !prev.deletedAt && sameData(prev.data, data)) return prev;
   const rec = { kind, id, author: prev?.author || c.me, data, updatedAt: new Date().toISOString(), deletedAt: null };
   s.items[key] = rec;
   s.pending[key] = rec;
