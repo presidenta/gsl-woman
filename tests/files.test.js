@@ -31,3 +31,15 @@ test('модули ссылаются только на существующие
     }
   }
 });
+
+test('обновление: у каждого файла отпечаток; работник качает только изменённое, с пределом ожидания (04.12.2026)', () => {
+  const src = readFileSync(ROOT + 'files.js', 'utf8');
+  const box = {};
+  new Function('self', src)(box);
+  assert.equal(Object.keys(box.GSL_HASHES).length, box.GSL_FILES.length);
+  for (const f of box.GSL_FILES) assert.ok(f === './files.js' || /^[0-9a-f]{16}$/.test(box.GSL_HASHES[f]), f);
+  const sw = readFileSync(ROOT + 'sw.js', 'utf8');
+  assert.match(sw, /prev\.hashes\[url\] === hash/, 'неизменённое — из прежней копии');
+  assert.match(sw, /AbortController/, 'предел ожидания у загрузки');
+  assert.match(sw, /LANES/, 'не все файлы разом');
+});

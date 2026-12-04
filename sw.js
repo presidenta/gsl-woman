@@ -22,18 +22,72 @@ const CACHE = PREFIX + self.GSL_VERSION;
    запускалось (18.11.2026). Адрес с номером для раздачи новый, значит, берётся с самого сайта. */
 const bust = (url) => url + (url.includes('?') ? '&' : '?') + 'v=' + self.GSL_VERSION;
 
-async function stock(cache, url) {
-  const res = await fetch(new Request(bust(url), { cache: 'reload' }));
-  if (!res.ok) throw new Error(`${url}: ${res.status}`);
-  await cache.put(new Request(url), res);
+/* ОБНОВЛЕНИЕ БЕЗ ЗАВИСАНИЙ (владелец 04.12.2026: «на компьютере обновление зависло, версия не обновилась — исправь»).
+   Было: все 650 файлов (10 МБ) разом, без предела ожидания — один повисший запрос держал обновление бесконечно.
+   Стало:
+   - неизменённые файлы переносятся из прежней копии на устройстве: отпечаток содержимого (files.js GSL_HASHES) тот
+     же — файл тот же, байт в байт; качаются только новые и изменённые (обычно несколько файлов);
+   - у каждой загрузки предел ожидания (TIMEOUT) и одна повторная попытка;
+   - одновременно — не больше LANES загрузок.
+   Копия новой версии по-прежнему собирается целиком и отдельно от старой — смеси версий нет. Что не скачалось,
+   докачается при первом запросе (fetch ниже) и в следующий раз будет скачано заново (в HASHES_KEY его нет). */
+const HASHES_KEY = './__hashes.json'; // отпечатки того, что реально лежит в копии
+const TIMEOUT = 25000;
+const LANES = 8;
+
+async function download(url) {
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), TIMEOUT);
+    try {
+      const res = await fetch(new Request(bust(url), { cache: 'reload', signal: ctrl.signal }));
+      if (res.ok) return res;
+    } catch { /* повисло или нет сети — ещё раз */ } finally {
+      clearTimeout(timer);
+    }
+  }
+  throw new Error(`не скачался ${url}`);
+}
+
+/** Прежняя копия с отпечатками — самая свежая из своих (номер сборки в имени). */
+async function previous() {
+  const keys = (await caches.keys()).filter((k) => k.startsWith(PREFIX) && k !== CACHE)
+    .sort((a, b) => Number(b.slice(PREFIX.length)) - Number(a.slice(PREFIX.length)));
+  for (const key of keys) {
+    const cache = await caches.open(key);
+    const res = await cache.match(HASHES_KEY);
+    if (res) return { cache, hashes: await res.json().catch(() => ({})) };
+  }
+  return null;
+}
+
+async function stockAll() {
+  const cache = await caches.open(CACHE);
+  const prev = await previous();
+  const want = self.GSL_HASHES || {};
+  const have = {};
+  const queue = [...self.GSL_FILES];
+  const one = async (url) => {
+    const hash = want[url];
+    if (hash && prev && prev.hashes[url] === hash) {
+      const old = await prev.cache.match(url);
+      if (old) { await cache.put(url, old); have[url] = hash; return; }
+    }
+    await cache.put(new Request(url), await download(url));
+    if (hash) have[url] = hash;
+  };
+  const lane = async () => {
+    while (queue.length) {
+      const url = queue.shift();
+      try { await one(url); } catch { /* докачается при первом запросе */ }
+    }
+  };
+  await Promise.all(Array.from({ length: LANES }, lane));
+  await cache.put(HASHES_KEY, new Response(JSON.stringify(have), { headers: { 'Content-Type': 'application/json' } }));
 }
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE).then((cache) =>
-      Promise.allSettled(self.GSL_FILES.map((url) => stock(cache, url))),
-    ),
-  );
+  event.waitUntil(stockAll());
   self.skipWaiting();
 });
 

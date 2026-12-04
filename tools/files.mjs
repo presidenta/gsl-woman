@@ -3,7 +3,8 @@
 // Руками files.js не правят: забытый файл не открылся бы без сети, и заметили бы это только на телефоне.
 // Тест tests/files.test.js падает, если список разошёлся с папкой.
 
-import { readdirSync, statSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -33,12 +34,25 @@ export function listFiles() {
   return ['./', ...walk(ROOT, [])];
 }
 
+/* Отпечаток содержимого файла (владелец 04.12.2026: «обновление зависло — исправь, чтобы работало хорошо»): по нему
+   работник (sw.js) при обновлении переносит неизменённые файлы из прежней копии на устройстве и качает только новые и
+   изменённые — вместо всех 650 файлов (10 МБ) каждый раз. './' — это index.html. */
+export function hashOf(file) {
+  if (file === './files.js') return ''; // сам список: его отпечаток меняется, когда он записан, — качается всегда
+  const path = file === './' ? 'index.html' : file.slice(2);
+  return createHash('sha1').update(readFileSync(join(ROOT, path))).digest('hex').slice(0, 16);
+}
+
 export function render(files = listFiles()) {
   return [
     '/* СПИСОК ФАЙЛОВ ДЛЯ КЭША РАБОТНИКА. Пишется командой `npm run files` (tools/files.mjs) — руками не править. */',
     'self.GSL_FILES = [',
     ...files.map((f) => `  '${f}',`),
     '];',
+    '// Отпечаток содержимого каждого файла: при обновлении качается только изменённое (sw.js)',
+    'self.GSL_HASHES = {',
+    ...files.map((f) => `  '${f}': '${hashOf(f)}',`),
+    '};',
     '',
   ].join('\n');
 }

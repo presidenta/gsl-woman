@@ -41,5 +41,7 @@ function markOpen(node) {
   if (arrow) arrow.before(mark); // своя клетка в шапке (look.css), стрелка поворачивается без него
   else if (head) head.append(mark);
   else { node.classList.add('lk-has-lock'); mark.classList.add('lk-open--corner'); node.append(mark); }
+  // Открыто — окошко с числом в своей шапке («10 тем») в зелёной рамке (владелец 04.12.2026: обводки у замков нет)
+  head?.querySelector('.plate__chip, .help__count')?.classList.add('lk-chip-open');
   return node;
 }

@@ -5,10 +5,8 @@
 /* Цвета замков — здесь одном месте: открыт — зелёный, закрыт — красный (красный — общий красный приложения) */
 :root {
   --lk-green: #5fd38a; --lk-red: #ff6658;
-  /* Неоновая нить вокруг замка (владелец 04.12.2026: «размытия убрать — чёткие границы; тонкая светодиодная полоска:
-     красная — закрыт, зелёная — открыт»): четыре тени без размытия по 1 точке — ровная тонкая линия по контуру картинки */
-  --lk-line-red: drop-shadow(1px 0 0 var(--lk-red)) drop-shadow(-1px 0 0 var(--lk-red)) drop-shadow(0 1px 0 var(--lk-red)) drop-shadow(0 -1px 0 var(--lk-red));
-  --lk-line-green: drop-shadow(1px 0 0 var(--lk-green)) drop-shadow(-1px 0 0 var(--lk-green)) drop-shadow(0 1px 0 var(--lk-green)) drop-shadow(0 -1px 0 var(--lk-green));
+  /* Владелец 04.12.2026: вокруг замков обводок НЕТ (ни в строках, ни в анимации) — «просто замочки». Цвет говорит
+     иначе: закрыто — тонкая красная рамка у кнопки «Открыть ключом», открыто — зелёная рамка у окошка с числом */
 }
 
 /* Ключи в шапке (keys.js; владелец 04.12.2026: «цифру не видно — чёрная, размытая; наоборот: в большом кружке —
@@ -32,21 +30,22 @@
 .lk-locked {
   display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--sp-3); row-gap: var(--sp-2);
   padding: var(--sp-3) var(--sp-4); margin: var(--sp-3) 0 0;
-  border: 1px solid color-mix(in srgb, var(--lk-red) 38%, transparent); border-radius: var(--r-md);
-  background: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--lk-red) 9%, transparent), transparent 60%);
+  border: 1px solid var(--c-line); border-radius: var(--r-md); /* как у всех плашек — красной рамки нет */
 }
-.lk-locked__icon { display: inline-grid; place-items: center; filter: var(--lk-line-red); }
+.lk-locked__icon { display: inline-grid; place-items: center; }
 .lk-locked__icon img { display: block; height: 40px; width: auto; }
 .lk-locked__title { margin: 0; font-weight: 700; line-height: 1.3; }
 .lk-locked__foot { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); }
 .lk-locked__hint { font-size: var(--fs-xs); color: var(--c-text-dim); }
-.lk-locked__btn {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 14px;
-  border: 1px solid color-mix(in srgb, var(--c-gold) 70%, transparent); background: color-mix(in srgb, var(--c-gold) 8%, transparent);
-  color: var(--c-gold); font-weight: 700;
+.btn.lk-locked__btn { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 14px; color: var(--c-gold); font-weight: 700; }
+/* Ободок у кнопок — заливкой по краю (button.css «Светящаяся кромка», вес :root …:not()): красный неон — тем же
+   способом и чуть тяжелее по весу */
+:root .btn.btn--small.lk-locked__btn:not(.btn--gold) {
+  background: var(--face-dark) padding-box, linear-gradient(var(--lk-red), var(--lk-red)) border-box;
+  box-shadow: 0 0 4px color-mix(in srgb, var(--lk-red) 55%, transparent);
 }
 .lk-locked__btn svg { width: 17px; height: 17px; }
-.lk-locked__btn:active { background: color-mix(in srgb, var(--c-gold) 18%, transparent); }
+.btn.lk-locked__btn:active { background: color-mix(in srgb, var(--c-gold) 18%, transparent); }
 /* В списке папок (книга, «Красный флаг», комплименты) — той же ширины, что соседние папки (help.css → .help__folder) */
 :is(.card, .plate__body) > .lk-locked { margin: var(--sp-3) calc(-1 * var(--sp-2)) 0; padding-inline: var(--sp-3); }
 
@@ -56,7 +55,7 @@
   display: flex; align-items: center; gap: var(--sp-3); width: 100%; padding: var(--sp-3); margin: 6px 0; text-align: left;
   border: 1px solid color-mix(in srgb, var(--c-gold) 30%, transparent); border-radius: 14px; background: transparent; color: inherit;
 }
-.lk-pick__item .lk-img { height: 30px; width: auto; flex: none; filter: var(--lk-line-red); }
+.lk-pick__item .lk-img { height: 30px; width: auto; flex: none; }
 .lk-pick__item.is-rec { border-color: var(--c-gold); }
 /* «Рекомендуем открыть» (keys.js): золотая рамка с отсветом, заголовок ярким золотом с ключом */
 .lk-rec {
@@ -73,13 +72,12 @@
 
 /* «Ключ в замке» (turn.js; владелец 04.12.2026): модный замок дня — дужка (слой под корпусом), корпус, ключ из того же
    набора. Ключ опускается над скважиной (0,15–0,85 с) и уходит в неё — всё ниже середины скважины срезано рамкой
-   .lk-scene__clip; поворачивается вокруг стержня (0,9–1,25 с); дужка выпрыгивает (1,25 с); красное свечение —
-   зелёное; всё растворяется. Размеры — переменные из turn.js. */
+   .lk-scene__clip; поворачивается вокруг стержня (0,9–1,25 с); дужка выпрыгивает (1,25 с); всё растворяется.
+   Обводок нет — только замок. Размеры — переменные из turn.js. */
 .lk-turn { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; pointer-events: none; background: rgba(10, 4, 8, .84); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .lk-scene {
   position: relative; width: var(--w); height: var(--h); margin-top: calc(var(--kh) * .5);
-  filter: drop-shadow(2px 0 0 var(--lk-red)) drop-shadow(-2px 0 0 var(--lk-red)) drop-shadow(0 2px 0 var(--lk-red)) drop-shadow(0 -2px 0 var(--lk-red));
-  animation: lk-fade 2.8s ease forwards, lk-green .4s ease 1.25s forwards;
+  animation: lk-fade 2.8s ease forwards; /* без обводки — только замок (владелец 04.12.2026) */
 }
 .lk-scene img { position: absolute; display: block; user-select: none; -webkit-user-drag: none; }
 .lk-scene__shackle, .lk-scene__body { inset: 0; width: 100%; height: 100%; }
@@ -94,7 +92,6 @@
 @keyframes lk-down { from { opacity: 0; transform: translateY(calc(-1 * var(--rise))); } 20% { opacity: 1; } to { opacity: 1; transform: translateY(0); } }
 @keyframes lk-twist { from { opacity: 1; transform: translateY(0) scaleX(1); } to { opacity: 1; transform: translateY(0) scaleX(.35); } }
 @keyframes lk-open { to { transform: translateY(calc(-1 * var(--lift))); } }
-@keyframes lk-green { to { filter: drop-shadow(2px 0 0 var(--lk-green)) drop-shadow(-2px 0 0 var(--lk-green)) drop-shadow(0 2px 0 var(--lk-green)) drop-shadow(0 -2px 0 var(--lk-green)); } }
 @keyframes lk-fade { 0%, 82% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.12); } }
 @media (prefers-reduced-motion: reduce) {
   .lk-scene, .lk-scene__shackle, .lk-scene__key, .lk-key.is-new { animation-duration: .01s; animation-delay: 0s; }
@@ -103,7 +100,9 @@
 /* Открытый замок — в строке шапки, по середине её высоты (gate.js, владелец 04.12.2026: «в один рядочек», не поверх
    надписей): у плашки — перед стрелкой, у папки — последним, после числа. Цвет: открыт — зелёный, закрыт — красный;
    оба светятся. */
-.lk-open { flex: none; display: inline-grid; place-items: center; pointer-events: none; filter: var(--lk-line-green); }
+.lk-open { flex: none; display: inline-grid; place-items: center; pointer-events: none; }
+/* Открыто — зелёная тонкая рамка у окошка с числом в шапке пункта («10 тем», «7 советов»; gate.js) */
+.help__count.lk-chip-open, .plate__chip.lk-chip-open { border-color: var(--lk-green); }
 .lk-open img { display: block; height: 30px; width: auto; }
 .plate__head:has(> .lk-open) { grid-template-columns: 44px minmax(0, 1fr) auto auto; }
 summary > .lk-open { margin-left: 2px; }
