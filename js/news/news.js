@@ -15,6 +15,9 @@ import { nt } from './texts.js';
 
 const KEY = 'news';
 const SEEN = 'news-seen'; // id прочитанных
+// «Очистить» (владелец 05.12.2026: «чтобы новости обнулялись… кнопка „История“, где история всех новостей… очистить
+// экран и история — отдельно»): время очистки; на экране — только новее него, в «Истории» — все
+const CLEARED = 'news-cleared';
 const MAX = 60;
 
 /* Подключаемое снаружи (main.js), чтобы новости не зависели от чата и замков:
@@ -69,24 +72,59 @@ export const fromLocks = (gender, recommend = () => []) => (e) => {
   if (e.kind === 'opened') add(nt('opened', { title: e.title }));
 };
 
-/** Новости — верх листа календаря (js/cycle/ → setTop): { title, node }. Открыл — всё прочитано, колокольчик гаснет. */
+/** Новости — верх листа календаря (js/cycle/ → setTop): { title, node, actions }. Открыл — всё прочитано, колокольчик
+    гаснет. actions — «История» и «Очистить» в шапке листа рядом с крестиком (владелец 05.12.2026). */
 export function block() {
-  const list = all();
-  writeQuiet(SEEN, list.map((n) => n.id));
+  const everything = all();
+  writeQuiet(SEEN, everything.map((n) => n.id));
   // Прочитал — колокольчик снова спокойный (если в чате ничего не ждёт)
   if (!chatCount()) document.querySelectorAll('.news-bell.is-unread').forEach((b) => b.replaceWith(svg(BELL_QUIET_ICON, 'news-bell')));
-  return {
-    title: nt('title'),
-    node: h('div', { class: 'news' },
+
+  let history = false;
+  const wrap = h('div', { class: 'news' });
+  const historyBtn = h('button', { type: 'button', class: 'btn btn--small btn--ghost news__tool' });
+  const clearBtn = h('button', { type: 'button', class: 'btn btn--small btn--ghost news__tool' }, nt('clear'));
+
+  const row = (n) => h('li', { class: 'news__item' },
+    h('p', { class: 'faint news__at' }, new Date(n.at).toLocaleDateString()),
+    h('p', { class: 'card__text news__text' }, n.text),
+    n.act && actions[n.act] ? h('button', { type: 'button', class: 'btn btn--small news__act', onclick: () => actions[n.act]() }, nt(`act.${n.act}`)) : null);
+
+  const paint = () => {
+    const list = history ? all() : fresh();
+    historyBtn.textContent = history ? nt('back') : nt('history');
+    // В «Истории» чистить нечего — она и есть всё; на экране новостей — когда есть что убрать
+    clearBtn.hidden = history || !list.length;
+    wrap.replaceChildren(...[
+      history ? h('p', { class: 'caps news__mode' }, nt('historyTitle')) : null,
       // Непрочитанное в чате — первой строкой, со ссылкой (не хранится: сообщения прочитаны — строки нет)
-      chatCount() ? h('a', { class: 'news__chat', href: '#/us' }, nt('chat', { n: chatCount() })) : null,
+      !history && chatCount() ? h('a', { class: 'news__chat', href: '#/us' }, nt('chat', { n: chatCount() })) : null,
       list.length
-        ? h('ul', { class: 'news__list' }, ...list.map((n) => h('li', { class: 'news__item' },
-          h('p', { class: 'faint news__at' }, new Date(n.at).toLocaleDateString()),
-          h('p', { class: 'card__text news__text' }, n.text),
-          n.act && actions[n.act] ? h('button', { type: 'button', class: 'btn btn--small news__act', onclick: () => actions[n.act]() }, nt(`act.${n.act}`)) : null)))
-        : chatCount() ? null : h('p', { class: 'card__text' }, nt('empty'))),
+        ? h('ul', { class: 'news__list' }, ...list.map(row))
+        : !history && chatCount() ? null : h('p', { class: 'card__text' }, nt(!history && cleared() ? 'cleared' : 'empty')),
+    ].filter(Boolean));
   };
+  historyBtn.addEventListener('click', () => { history = !history; paint(); });
+  clearBtn.addEventListener('click', () => {
+    clearScreen();
+    paint();
+    toast({ title: nt('clearedToast') });
+  });
+  paint();
+  return { title: nt('title'), node: wrap, actions: [historyBtn, clearBtn] };
+}
+
+const cleared = () => read(CLEARED, null);
+
+/** Что на экране новостей: новее последней очистки (без очистки — всё). «История» — all(). */
+export function fresh() {
+  const at = cleared();
+  return at ? all().filter((n) => String(n.at) > at) : all();
+}
+
+/** Очистить экран новостей: история остаётся. Тихо — экран приложения перерисовывать незачем. */
+export function clearScreen(now = new Date()) {
+  writeQuiet(CLEARED, now.toISOString());
 }
 
 /** Колокольчик на кружке календаря. Владелец 04.12.2026: спокойно — золотой контур, внутри тёмная пустота; есть

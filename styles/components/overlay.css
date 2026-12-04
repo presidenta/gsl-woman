@@ -61,6 +61,14 @@
   flex: none;
 }
 
+.sheet__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  align-self: center;
+}
+
 .sheet__title {
   flex: 1;
   font-family: var(--f-display);

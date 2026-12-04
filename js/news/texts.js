@@ -2,6 +2,12 @@
 import { anketaLang } from '../anketa/texts.js';
 
 const RU = {
+  clear: 'Очистить',
+  history: 'История',
+  back: 'Новые',
+  historyTitle: 'История — все новости',
+  cleared: 'Экран чист. Всё, что было, — в «Истории».',
+  clearedToast: 'Очищено — всё в «Истории»',
   recommend: 'Рекомендуем открыть: {list}.',
   chat: 'Новые сообщения в чате: {n} — открыть',
   'act.keys': 'Открыть ключом',
@@ -13,6 +19,12 @@ const RU = {
   open: 'Новости — есть новое',
 };
 const UA = {
+  clear: 'Очистити',
+  history: 'Історія',
+  back: 'Нові',
+  historyTitle: 'Історія — усі новини',
+  cleared: 'Екран чистий. Усе, що було, — в «Історії».',
+  clearedToast: 'Очищено — усе в «Історії»',
   recommend: 'Радимо відкрити: {list}.',
   chat: 'Нові повідомлення в чаті: {n} — відкрити',
   'act.keys': 'Відкрити ключем',
@@ -24,6 +36,12 @@ const UA = {
   open: 'Новини — є нове',
 };
 const EN = {
+  clear: 'Clear',
+  history: 'History',
+  back: 'New',
+  historyTitle: 'History — all news',
+  cleared: 'The screen is clear. Everything is in “History”.',
+  clearedToast: 'Cleared — everything is in “History”',
   recommend: 'We recommend opening: {list}.',
   chat: 'New messages in the chat: {n} — open',
   'act.keys': 'Open with a key',

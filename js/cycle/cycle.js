@@ -694,7 +694,7 @@ export function openCalendar(opts = {}) {
       h('summary', { class: 'help__folder-summary' }, h('span', { class: 'help__folder-title' }, t('cycle.title'))),
       h('div', { class: 'help__folder-body' }, box));
     fold.addEventListener('toggle', () => { if (fold.open) setTimeout(() => box.querySelector('.is-today')?.scrollIntoView({ block: 'center' }), 60); });
-    openSheet({ title: head.title, content: h('div', {}, head.node, fold), onClose: () => { if (pick === mine) pick = null; } });
+    openSheet({ title: head.title, actions: head.actions, content: h('div', {}, head.node, fold), onClose: () => { if (pick === mine) pick = null; } });
     pick = mine;
     return;
   }

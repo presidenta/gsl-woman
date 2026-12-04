@@ -46,3 +46,21 @@ test('стыковка: колокольчик на кружке календа�
   assert.match(src('index.html'), /js\/news\/news\.css/);
   assert.match(src('js/screens/path/path.js'), /keyStrip\(/);
 });
+
+test('новости: «Очистить» обнуляет экран, «История» хранит всё; новое после очистки — снова на экране (05.12.2026)', () => {
+  news.fromLocks('female')({ kind: 'opened', title: 'До очистки' });
+  const total = news.all().length;
+  assert.ok(news.fresh().length >= 1);
+  news.clearScreen(new Date(Date.now() + 1000));
+  assert.equal(news.fresh().length, 0, 'экран пуст');
+  assert.equal(news.all().length, total, 'в истории всё осталось');
+  // Новость позже очистки — на экране
+  const later = new Date(Date.now() + 5000).toISOString();
+  const orig = Date.prototype.toISOString;
+  Date.prototype.toISOString = function () { return later; };
+  try { news.fromLocks('female')({ kind: 'opened', title: 'После очистки' }); } finally { Date.prototype.toISOString = orig; }
+  assert.deepEqual(news.fresh().map((n) => n.text), ['Тебе открыто: После очистки']);
+  assert.equal(news.all().length, total + 1);
+  assert.match(src('js/ui/sheet.js'), /sheet__actions/, 'кнопки — в шапке листа рядом с крестиком');
+  assert.match(src('js/cycle/cycle.js'), /actions: head\.actions/);
+});

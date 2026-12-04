@@ -10,7 +10,8 @@ let active = null;
 
 export const isOpen = () => !!active;
 
-export function openSheet({ title, content, onClose }) {
+/** actions — кнопки в шапке рядом с крестиком (новости: «История», «Очистить» — 05.12.2026). */
+export function openSheet({ title, content, onClose, actions = null }) {
   closeSheet(true);
 
   const backdrop = h('div', { class: 'sheet-backdrop' });
@@ -18,7 +19,8 @@ export function openSheet({ title, content, onClose }) {
   const titleId = 'sheet-' + Math.random().toString(36).slice(2, 8);
   const panel = h('section', { class: 'sheet', tabindex: '-1', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': titleId },
     h('div', { class: 'sheet__grip' }),
-    h('header', { class: 'sheet__head' }, h('h2', { id: titleId, class: 'sheet__title' }, title), closeBtn),
+    h('header', { class: 'sheet__head' }, h('h2', { id: titleId, class: 'sheet__title' }, title),
+      actions?.length ? h('div', { class: 'sheet__actions' }, ...actions) : null, closeBtn),
     h('div', { class: 'sheet__body' }, content),
   );
 
