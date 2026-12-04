@@ -3,6 +3,7 @@ import { bodygraph } from './bodygraph.js'; // рисунок по образц�
 import { zonedToUtc, chart, composite, PAIR_KINDS, CENTERS, BODIES, CHANNELS } from './calc.js';
 import { crossKey } from './crosses.js';
 import { TX, crossName } from './texts/index.js'; // тексты на языке приложения (218)
+import { HP } from './pair/index.js'; // тексты пары (04.12.2026)
 const fold = (title, ...body) => h('details', { class: 'help__folder' }, h('summary', { class: 'help__folder-summary' }, h('span', { class: 'help__folder-title' }, title)), h('div', { class: 'help__folder-body' }, ...body));
 const para = (b, t) => (t ? h('p', {}, h('b', {}, b), ' ', t) : null);
 const item = (title, ...rows) => h('div', { class: 'chart__item' }, h('p', { class: 'caps' }, title), ...rows);
@@ -50,23 +51,39 @@ function decoding(r, T) {
       ...Object.keys(at).map(Number).sort((a, b) => a - b).map((g) => para(`${g} (${at[g].join(', ')}):`, gateText(T, g)))));
 }
 
-/* Карточка «Human Design»: тип, авторитет, профиль, крест, центры, каналы, активации Личности и Дизайна. Нужны дата, время
-   и город с часовым поясом (подсказка города в анкете). Библиотека астрономии (astronomy.js, ~400 КБ) грузится только
-   здесь, когда карточку открыли, — запуск приложения не тяжелеет. */
+/* МОМЕНТ РОЖДЕНИЯ (владелец 04.12.2026: «даже если нет времени — расшифровывать как есть, показывать, что это неточно;
+   время за основу — 00 часов ночи»). Нет времени — 00:00, нет города (часового пояса) — пояс этого телефона; что взято
+   условно — помечено, под картой пишется, что расчёт приблизительный. Без даты — посчитать нечего. */
+const deviceTz = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Kyiv';
+export function birthOf(p) {
+  if (!p?.date) return null;
+  const tz = p.city && typeof p.city === 'object' && p.city.tz ? p.city.tz : null;
+  return { date: p.date, time: p.time || '00:00', tz: tz || deviceTz(), noTime: !p.time, noCity: !tz };
+}
+const utcOf = (b) => zonedToUtc(b.date, b.time, b.tz);
+/** Пометки «приблизительно» под картой; name — чья (у пары). */
+function approx(b, name = '') {
+  const P = HP().ui;
+  const who = name ? `${name}: ` : '';
+  return [b.noTime ? h('p', { class: 'hd__approx' }, who + P.approxTime) : null, b.noCity ? h('p', { class: 'hd__approx' }, who + P.approxCity) : null].filter(Boolean);
+}
+
+/* Карточка «Human Design»: тип, авторитет, профиль, крест, центры, каналы, активации Личности и Дизайна. Нужна дата;
+   время и город — для точности (без них — 00:00 и пояс телефона, с пометкой). Библиотека астрономии (astronomy.js,
+   ~400 КБ) грузится только здесь, когда карточку открыли, — запуск приложения не тяжелеет. */
 export function hdCard({ date, time, city, caption = null }) {
   const T = TX();
   const U = T.ui;
-  const tz = city && typeof city === 'object' ? city.tz : null;
+  const b = birthOf({ date, time, city });
   const head = [h('h2', { class: 'card__title' }, U.title), caption ? h('p', { class: 'chart__src' }, caption) : null];
-  if (!date || !time || !tz) {
-    return h('section', { class: 'card hd' }, ...head, h('p', { class: 'faint' }, U.needData));
-  }
+  if (!b) return h('section', { class: 'card hd' }, ...head, h('p', { class: 'faint' }, U.needData));
   const body = h('div', {}, h('p', { class: 'faint' }, U.counting));
   import('./astronomy.js').then((A) => {
-    const r = chart(A, zonedToUtc(date, time, tz));
-    const acts = (src) => h('ul', { class: 'pyth__lines hd__acts' }, ...BODIES.map((b) => row(T.bodies[b], `${src[b].gate}.${src[b].line}`)));
+    const r = chart(A, utcOf(b));
+    const acts = (src) => h('ul', { class: 'pyth__lines hd__acts' }, ...BODIES.map((x) => row(T.bodies[x], `${src[x].gate}.${src[x].line}`)));
     const cross = crossName(T, crossKey(r.cross[0], r.angle), r.angle);
     body.replaceChildren(
+      ...approx(b),
       bodygraph(r, CHANNELS, T),
       h('ul', { class: 'pyth__lines' },
         row(U.type, T.types[r.type].name), row(U.authority, T.authorities[r.authority].name), row(U.profile, T.profiles[r.profile] ? `${r.profile} ${T.profiles[r.profile][0]}` : r.profile), // сразу с названием (владелец 28.11.2026: «1/3 — и название»)
@@ -86,31 +103,62 @@ export function hdCard({ date, time, city, caption = null }) {
   return h('section', { class: 'card hd' }, ...head, body);
 }
 
-/** Human Design пары: общий бодиграф (светлое — ты, красное — партнёр, полоса — оба), тип пары, виды каналов. */
-export function pairHdCard(a, b, caption) {
+/** Расшифровка пары (тексты — ./pair/): тип пары, как общаться с каждым, общие центры, открытые центры пары, каналы
+    (кто что приносит, кто ведёт), уроки пары по видам каналов. */
+function pairDecoding(T, P, ra, rb, c, names) {
+  const U = T.ui;
+  const kinds = [...new Set(c.channels.map((x) => x.kind))];
+  const open = Object.keys(CENTERS).filter((k) => !c.defined.includes(k));
+  const fa = (ch) => { const set = new Set([...Object.values(ra.personality), ...Object.values(ra.design)].map((x) => x.gate)); return set.has(ch[0]) && set.has(ch[1]); };
+  return fold(P.ui.decoding,
+    item(`${P.ui.typeCap}: ${T.types[c.type].name}`, h('p', {}, P.typeInPair[c.type])),
+    item(P.ui.eachType, ...[[names[0], ra], [names[1], rb]].map(([n, r]) => para(`${n} — ${T.types[r.type].name}.`, T.types[r.type].withThem))),
+    c.defined.length ? item(P.ui.definedCap, ...c.defined.map((k) => para(`${T.centers[k].name}:`, P.centers[k].defined))) : null,
+    item(P.ui.openCap, ...(open.length ? open.map((k) => para(`${T.centers[k].name}:`, P.centers[k].open)) : [h('p', {}, P.ui.openNone)])),
+    c.channels.length ? item(P.ui.channelsCap, ...c.channels.map((x) => {
+      const ch = channelOf(T, x.id);
+      const who = x.kind === 'lead' || x.kind === 'compromise' ? ` — ${P.ui.leads} ${fa(x.ch) ? names[0] : names[1]}` : '';
+      return para(`${x.id}${ch ? ` «${ch[0]}»` : ''} · ${T.pairKinds[x.kind][0]}${who}.`, ch ? ch[2] : '');
+    })) : null,
+    item(P.ui.lessonsCap, h('p', { class: 'faint' }, P.ui.lessonsLead), ...kinds.map((k) => h('p', {}, P.lessons[k]))),
+    h('p', { class: 'faint' }, U.pairLegend));
+}
+
+/** Human Design пары (владелец 04.12.2026: «мужская и женская карты маленькие, общая — большая»): две карты рядом, под
+    ними общий бодиграф (светлое — первый, красное — второй, полоса — оба), тип пары, виды каналов и расшифровка пары.
+    a, b — { date, time, city }; names — подписи над малыми картами. */
+export function pairHdCard(a, b, caption, names = null) {
   const T = TX();
   const U = T.ui;
-  const tzOf = (c) => (c && typeof c === 'object' ? c.tz : null);
+  const P = HP();
+  const who = names || [U.you, U.partner];
+  const ba = birthOf(a);
+  const bb = birthOf(b);
   const head = [h('h2', { class: 'card__title' }, U.pairTitle), h('p', { class: 'chart__src' }, caption)];
-  if (!a.date || !a.time || !tzOf(a.city) || !b.date || !b.time || !tzOf(b.city)) {
-    return h('section', { class: 'card hd' }, ...head, h('p', { class: 'faint' }, U.needBoth));
-  }
+  if (!ba || !bb) return h('section', { class: 'card hd' }, ...head, h('p', { class: 'faint' }, U.needBoth));
   const body = h('div', {}, h('p', { class: 'faint' }, U.counting));
   import('./astronomy.js').then((A) => {
-    const ra = chart(A, zonedToUtc(a.date, a.time, tzOf(a.city)));
-    const rb = chart(A, zonedToUtc(b.date, b.time, tzOf(b.city)));
+    const ra = chart(A, utcOf(ba));
+    const rb = chart(A, utcOf(bb));
     const c = composite(ra, rb);
     const all = (r) => Object.fromEntries([...Object.values(r.personality), ...Object.values(r.design)].map((x, i) => [i, x]));
     const view = { personality: all(ra), design: all(rb), defined: c.defined, channels: c.channels.map((x) => x.id) };
+    const small = (name, r) => h('div', { class: 'hd__one' }, h('p', { class: 'caps hd__one-name' }, name),
+      bodygraph(r, CHANNELS, T, { cols: false }), h('p', { class: 'hd__one-type' }, T.types[r.type].name));
     body.replaceChildren(
+      ...approx(ba, who[0]), ...approx(bb, who[1]),
+      h('h3', { class: 'caps mx__cap' }, P.ui.eachTitle),
+      h('div', { class: 'hd__duo' }, small(who[0], ra), small(who[1], rb)),
+      h('h3', { class: 'caps mx__cap' }, P.ui.bigTitle),
       bodygraph(view, CHANNELS, T, { cols: false }),
       h('p', { class: 'faint' }, U.pairLegend),
-      h('ul', { class: 'pyth__lines' }, row(U.pairType, T.types[c.type].name), row(U.you, T.types[ra.type].name), row(U.partner, T.types[rb.type].name)),
+      h('ul', { class: 'pyth__lines' }, row(U.pairType, T.types[c.type].name), row(who[0], T.types[ra.type].name), row(who[1], T.types[rb.type].name)),
       h('p', {}, h('b', {}, U.commonCenters), centerList(T, c.defined)),
       ...Object.keys(PAIR_KINDS).map((k) => {
         const ids = c.channels.filter((x) => x.kind === k).map((x) => x.id);
         return ids.length ? h('div', {}, h('p', {}, h('b', {}, `${T.pairKinds[k][0]}: `), ids.join(' · ')), h('p', { class: 'faint' }, T.pairKinds[k][1])) : null;
-      }).filter(Boolean)); // replaceChildren(null) печатает «null» — пустые виды убираем
+      }).filter(Boolean), // replaceChildren(null) печатает «null» — пустые виды убираем
+      pairDecoding(T, P, ra, rb, c, who));
   }).catch(() => body.replaceChildren(h('p', { class: 'faint' }, U.loadError)));
   return h('section', { class: 'card hd' }, ...head, body);
 }

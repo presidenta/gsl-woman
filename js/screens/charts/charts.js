@@ -124,7 +124,7 @@ function personView(view, ctx, S, mine, cur) {
       // Союз двоих — три карты, у каждой рисунок того, что получилось вместе (владелец 27.11.2026)
       pair ? gate('charts.pyth-pair', () => fold('pairPyth', icons.heart, pairPythCard(mine.date, cur.date, pairCap, [S.me, cur.name]), `${S.pairPyth} ${withWho}`)) : null,
       pair ? gate('charts.matrix-pair', () => fold('pair', icons.heart, pairCard(mine.date, cur.date, pairCap), `${S.pairMatrix} ${withWho}`)) : null,
-      pair ? gate('charts.hd-pair', () => fold('pairHd', icons.heart, pairHdCard(mine, cur, pairCap), `${S.pairHd} ${withWho}`)) : null,
+      pair ? gate('charts.hd-pair', () => fold('pairHd', icons.heart, pairHdCard(mine, cur, pairCap, [S.me, cur.name]), `${S.pairHd} ${withWho}`)) : null,
     ] : []));
 }
 
@@ -136,7 +136,9 @@ export function render(view, ctx) {
   personView(view, ctx, S, mine, cur);
 }
 
-/** #/charts?pair — сразу разбор партнёра из пары (вкладка «Анкеты» в «Мы», js/together/). */
+/** Вход на экран: #/charts?pair — сразу разбор партнёра из пары (вкладка «Анкеты» в «Мы», js/together/); иначе —
+    список разделов (владелец 04.12.2026: «нажимаю Human Design у себя — появляется разбор с Яной»: экран помнил
+    последнего открытого человека и открывал его снова). */
 export function onEnter() {
-  if ((location.hash.split('?')[1] || '') === 'pair') selected = 'pair';
+  selected = (location.hash.split('?')[1] || '') === 'pair' ? 'pair' : null;
 }

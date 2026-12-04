@@ -1,6 +1,7 @@
 import { h } from '../../core/dom.js';
 import { pythagoras, pairPythagoras, level } from './calc.js';
 import { TX, lineBand, countText } from './texts/index.js'; // тексты на языке приложения (218)
+import { PP, lineStatus, resourceDigit, resourceLine } from './pair/index.js'; // пара: уроки, линии, ресурс (04.12.2026)
 const fold = (title, ...body) => h('details', { class: 'help__folder' }, h('summary', { class: 'help__folder-summary' }, h('span', { class: 'help__folder-title' }, title)), h('div', { class: 'help__folder-body' }, ...body));
 const para = (b, t) => (t ? h('p', {}, h('b', {}, b), ' ', t) : null);
 // скобки с цифрами линии — одним куском, «(1-4-7)» не разрывается (владелец 28.11.2026)
@@ -139,7 +140,6 @@ export function pairPythCard(isoA, isoB, caption, names = ['A', 'B']) {
   if (!r) return null;
   const T = TX();
   const U = T.ui;
-  const cell = (x, k) => (x.counts[k] ? x.cells[k] : '—');
   const ga = makeGrid(r.a, T, 'pyth__grid--mini');
   const gb = makeGrid(r.b, T, 'pyth__grid--mini');
   return h('section', { class: 'card pyth' },
@@ -154,8 +154,48 @@ export function pairPythCard(isoA, isoB, caption, names = ['A', 'B']) {
     legend(T),
     // линии обоих — как в одиночном квадрате: два столбика, наведение подсвечивает клетки в обоих квадратах; числа — в цвет
     sums([ga, gb], r.a.lines, T, (i) => [toneNum(r.a.lines[i].total), ' · ', toneNum(r.b.lines[i].total)]),
-    fold(U.compare, ...r.compare.map((c) => h('div', { class: 'chart__item' },
+    pairDigits(r, T, names),
+    pairLines(r, T, names),
+    fold(U.resource, h('p', { class: 'faint' }, U.resourceNote), ...square(r, T), resourceDecoding(r, T)));
+}
+
+/* РАСШИФРОВКА ПАРЫ (владелец 04.12.2026: «по цифрам расшифровку, по верхнему и нижнему квадрату; уроки — какие и как
+   проходить вместе»). Тексты — ./pair/: что цифра значит в паре, совет по раскладу, урок пары и шаги «как проходить
+   вместе»; линии — у каждого и что это для пары; нижний квадрат — ресурс союза по цифрам и сферам. */
+const steps = (P, list) => h('div', {}, h('p', {}, h('b', {}, P.ui.together)), h('ol', { class: 'pyth__steps' }, ...list.map((t) => h('li', {}, t))));
+
+function pairDigits(r, T, names) {
+  const P = PP();
+  const U = T.ui;
+  const cell = (x, k) => (x.counts[k] ? x.cells[k] : '—');
+  return fold(P.ui.digitsCap, ...r.compare.map((c) => {
+    const D = P.digits[c.digit];
+    return h('div', { class: 'chart__item' },
       h('p', { class: 'caps' }, `${c.digit} — ${T.db[c.digit].title}: ${names[0]} ${cell(r.a, c.digit)} · ${names[1]} ${cell(r.b, c.digit)} — ${U.status[c.status]}`),
-      para(U.pairAdvice, T.advice[c.digit].pair[c.status])))),
-    fold(U.resource, h('p', { class: 'faint' }, U.resourceNote), ...square(r, T)));
+      para(P.ui.inPair, D.pair), para(U.pairAdvice, T.advice[c.digit].pair[c.status]), para(P.ui.lesson, D.lessons[c.status]), steps(P, D.steps));
+  }));
+}
+
+function pairLines(r, T, names) {
+  const P = PP();
+  return fold(P.ui.linesCap, h('p', { class: 'faint' }, P.ui.linesLead), ...r.a.lines.map((la, i) => {
+    const lb = r.b.lines[i];
+    const L = P.lines[la.id];
+    const st = lineStatus(la.total, lb.total);
+    return h('div', { class: 'chart__item' },
+      h('p', { class: 'caps' }, `${T.lines[la.id].name} `, nb(`(${la.digits.join('-')}):`), ` ${names[0]} ${la.total} · ${names[1]} ${lb.total} — ${P.ui.lineStatus[st]}`),
+      para(P.ui.inPair, L.pair), para(P.ui.lesson, L.status[st]), steps(P, [L.step]));
+  }));
+}
+
+/** Нижний квадрат — ресурс союза: каждая цифра на двоих и каждая сфера (линия) на двоих. */
+function resourceDecoding(r, T) {
+  const P = PP();
+  const R = P.resource;
+  return h('div', { class: 'pyth__resource' },
+    h('h3', { class: 'caps mx__cap' }, P.ui.resourceCap), h('p', { class: 'faint' }, P.ui.resourceLead),
+    h('p', { class: 'caps' }, P.ui.resDigits),
+    ...DIGITS.map((k) => { const lv = resourceDigit(k, r.counts[k]); return para(`${k} — ${T.db[k].title}: ${r.counts[k]} — ${P.ui.resLevel[lv]}.`, R.digits[k][lv]); }),
+    h('p', { class: 'caps' }, P.ui.resLines),
+    ...r.lines.map((l) => { const lv = resourceLine(l.total); return para(`${T.lines[l.id].name} (${l.digits.join('-')}): ${l.total} — ${P.ui.resLevel[lv]}.`, R.lines[l.id][lv]); }));
 }

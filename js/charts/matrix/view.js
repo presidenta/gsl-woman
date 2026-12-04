@@ -3,6 +3,7 @@ import { matrix, pairMatrix } from './calc.js';
 import { TX } from './texts/index.js';
 import { openZoom } from '../../zoom/zoom.js'; // рисунок на весь экран с увеличением (235)
 import { PL } from './places/index.js'; // тексты по местам матрицы: хвост, работа… (229) // тексты на языке приложения (218)
+import { MP } from './pair/index.js'; // пара: что значит каждое место для союза (04.12.2026)
 const fold = (title, ...body) => h('details', { class: 'help__folder' }, h('summary', { class: 'help__folder-summary' }, h('span', { class: 'help__folder-title' }, title)), h('div', { class: 'help__folder-body' }, ...body));
 const para = (b, t) => (t ? h('p', {}, h('b', {}, b), ' ', t) : null);
 /* Раздел под рисунком — свёрнут (владелец 27.11.2026: «экран короткий, не видно, откуда цифры»); открыт только один,
@@ -326,5 +327,56 @@ export function pairCard(isoA, isoB, caption) {
     zoomable(pic, T),
     ...[[U.mainPoints, 0, 5], [U.loveMoney, 5, 7], [U.purposes, 7, 12]].map(([title, from, to]) =>
       sec(title, h('ul', { class: 'pyth__lines' }, ...items.slice(from, to).map(([, label, n, keys]) => row(label, n, keys))))),
-    fold(U.pairDecoding, ...items.map(([k, label, n]) => arcanaBlock(T, label, n, pp[k][1])))), pic);
+    pairDecoding(r, T)), pic);
+}
+
+/* РАСШИФРОВКА ПАРЫ ПО МЕСТАМ (владелец 04.12.2026: «по каждому разделу для пары — хвост, работа, любовь… что им
+   проходить, какие уроки, с чем пара пришла в этот мир — как в полномасштабной расшифровке»). Каждое место — своя папка,
+   как у одного человека, и тексты чисел те же — из материалов владельца по местам (places/); сверху у места — что оно
+   значит для пары и как проходить его вдвоём (pair/). */
+function frame(M, key) {
+  const [what, how] = M.places[key];
+  return [h('p', { class: 'mx__pair-for' }, h('b', {}, M.ui.forPair), ' ', what), h('p', { class: 'mx__pair-for' }, h('b', {}, M.ui.together), ' ', how)];
+}
+
+/** Полное описание аркана (PDF «22 кода», ячейка codes): описание, рекомендации, над чем работать. */
+function fullArcana(T, label, n, about = null) {
+  const X = PL('codes');
+  const A = X.text[n];
+  return h('div', { class: 'chart__item' }, h('p', { class: 'caps' }, `${label}: ${short(T, n)}`), about ? h('p', { class: 'faint' }, about) : null,
+    h('p', {}, h('b', {}, `${X.ui.title}: ${A.title}`)), ...A.about.map((t) => h('p', {}, t)), para(X.ui.recs, A.recs), para(X.ui.minus, A.minus));
+}
+
+/** Предназначения союза: подпись пары, формула и духовное послание числа (places/purpose); повтор числа — один раз. */
+function pairPurposes(T, P, pp) {
+  const X = PL('purpose');
+  const seen = new Set();
+  return ['personal', 'sky', 'earth', 'social', 'spiritual'].map((k) => {
+    const n = P[k];
+    const first = !seen.has(n);
+    seen.add(n);
+    return h('div', { class: 'chart__item' }, h('p', { class: 'caps' }, `${pp[k][0]}: ${short(T, n)}`), h('p', { class: 'faint' }, pp[k][1]),
+      ...(first ? [h('p', {}, h('b', {}, X.ui.title)), ...X.text[n].about.map((t) => h('p', {}, t))] : [h('p', { class: 'faint' }, X.ui.same)]));
+  });
+}
+
+function pairDecoding(r, T) {
+  const M = MP();
+  const p = r.points;
+  const pp = T.pair;
+  const U = T.ui;
+  const lm = r.loveMoney;
+  const tail = [r.rays.d.x2, r.rays.d.x1, p.D]; // хвост пары — та же запись Г2-Г1-Г
+  const PLc = (k) => PL(k).ui.cap;
+  return fold(U.pairDecoding,
+    h('p', { class: 'faint' }, M.ui.lead),
+    fold(pp.center[0], ...frame(M, 'center'), centerBlock(T, p.E)),
+    fold(M.ui.main, ...['a', 'b', 'c', 'd'].map((k) => h('div', {}, ...frame(M, k), fullArcana(T, pp[k][0], p[k.toUpperCase()], pp[k][1])))),
+    fold(PLc('tail'), ...frame(M, 'tail'), tailBlock(T, tail)),
+    fold(PLc('minus'), ...frame(M, 'minus'), ...minusBlocks(T, p)),
+    fold(M.ui.love, ...frame(M, 'love'), fullArcana(T, pp.love[0], lm.love, pp.love[1]), para(U.loveL, T.arcana[lm.love].love)),
+    fold(PLc('money'), ...frame(M, 'money'), moneyBlock(T, r.rays.c.x2), fullArcana(T, pp.money[0], lm.money, pp.money[1])),
+    fold(PLc('work'), ...frame(M, 'work'), workBlock(r.rays.b.x2)),
+    fold(PLc('top'), ...frame(M, 'top'), topBlock(T, p.B, r.rays.b.x1)),
+    fold(PLc('purpose'), ...frame(M, 'purpose'), ...pairPurposes(T, r.purposes, pp)));
 }

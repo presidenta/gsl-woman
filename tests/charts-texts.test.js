@@ -120,3 +120,62 @@ test('Матрица, места: хвост, работа, центр, верх
     for (let n = 1; n <= 22; n++) assert.ok(sets.ru.text[n], `${name}: нет числа ${n}`);
   }
 });
+
+// ПАРА (владелец 04.12.2026: «в паре — полная расшифровка по цифрам, линиям, ресурсу; Ладини — по каждому разделу;
+// Human Design — карты обоих и общая, даже без времени»)
+import { SETS as PYP, lineStatus, resourceDigit, resourceLine } from '../js/charts/pythagoras/pair/index.js';
+import { SETS as MXP } from '../js/charts/matrix/pair/index.js';
+import { SETS as HDP } from '../js/charts/hd/pair/index.js';
+
+test('пара: тексты Пифагора, Матрицы и Human Design — одинаковые ключи на трёх языках, пустых нет', () => {
+  sameKeys(PYP, 'Пифагор пары');
+  sameKeys(MXP, 'Матрица пары');
+  sameKeys(HDP, 'Human Design пары');
+});
+
+test('Пифагор пары: у каждой цифры — смысл в паре, 5 уроков по раскладу и шаги; у каждой линии — 4 расклада; ресурс — 3 уровня', () => {
+  const T = PYP.ru;
+  for (let d = 1; d <= 9; d++) {
+    const x = T.digits[d];
+    assert.ok(x.pair && x.steps.length >= 2, `цифра ${d}`);
+    for (const st of ['void', 'comp', 'tilt', 'both', 'even']) assert.ok(x.lessons[st], `цифра ${d}: ${st}`);
+    for (const lv of ['low', 'mid', 'high']) assert.ok(T.resource.digits[d][lv], `ресурс ${d}: ${lv}`);
+  }
+  for (const [, , id] of LINES) {
+    for (const st of ['high', 'low', 'split', 'even']) assert.ok(T.lines[id].status[st], `линия ${id}: ${st}`);
+    for (const lv of ['low', 'mid', 'high']) assert.ok(T.resource.lines[id][lv], `ресурс линии ${id}: ${lv}`);
+  }
+  assert.equal(lineStatus(6, 5), 'high');
+  assert.equal(lineStatus(1, 2), 'low');
+  assert.equal(lineStatus(6, 1), 'split');
+  assert.equal(lineStatus(3, 4), 'even');
+  assert.equal(resourceDigit(1, 4), 'low', 'по две единицы на каждого — мало');
+  assert.equal(resourceLine(12), 'high');
+  assert.equal(resourceLine(3), 'low');
+});
+
+test('Матрица пары: у каждого места — что оно значит для пары и как проходить вместе', () => {
+  for (const k of ['center', 'a', 'b', 'c', 'd', 'minus', 'top', 'work', 'money', 'love', 'purpose', 'tail']) {
+    const v = MXP.ru.places[k];
+    assert.ok(Array.isArray(v) && v.length === 2 && v.every((t) => t.length > 40), `место ${k}`);
+  }
+});
+
+test('Human Design пары: тип пары для всех типов, все 9 центров (определён / открыт), уроки всех видов каналов', () => {
+  for (const t of Object.keys(HD.ru.types)) assert.ok(HDP.ru.typeInPair[t], `тип ${t}`);
+  for (const c of Object.keys(CENTERS)) assert.ok(HDP.ru.centers[c]?.defined && HDP.ru.centers[c]?.open, `центр ${c}`);
+  for (const k of Object.keys(PAIR_KINDS)) assert.ok(HDP.ru.lessons[k], `вид ${k}`);
+});
+
+import { birthOf } from '../js/charts/hd/view.js';
+test('Human Design без времени и города: 00:00 и пояс телефона, с пометкой; без даты — расчёта нет', () => {
+  const b = birthOf({ date: '1986-07-28', time: '', city: { text: '', tz: '' } });
+  assert.equal(b.time, '00:00');
+  assert.ok(b.noTime && b.noCity && b.tz, 'обе пометки и пояс');
+  const full = birthOf({ date: '1984-03-12', time: '14:30', city: { text: 'Киев', tz: 'Europe/Kyiv' } });
+  assert.deepEqual([full.time, full.tz, full.noTime, full.noCity], ['14:30', 'Europe/Kyiv', false, false]);
+  assert.equal(birthOf({ date: '' }), null);
+  // посчитать можно: момент рождения в UTC
+  const r = chart(A, zonedToUtc(b.date, b.time, 'Europe/Kyiv'));
+  assert.ok(r.type && r.profile, 'карта считается и без времени');
+});

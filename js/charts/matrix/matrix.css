@@ -5,12 +5,21 @@
 .mx__dot--big { stroke-width: 2; }
 .mx__num { fill: var(--c-text); font: 700 11px var(--f-body, sans-serif); text-anchor: middle; }
 .mx__cap { margin: var(--sp-4) 0 var(--sp-2); color: var(--c-gold); }
+/* Пара (04.12.2026): что значит место для союза — золотая полоса слева, над текстами чисел */
+.mx__pair-for { margin: var(--sp-2) 0; padding-left: var(--sp-3); border-left: 3px solid var(--c-gold); }
 .mx__table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
 .mx__table th, .mx__table td { padding: 4px 6px; border-bottom: 1px solid var(--c-line); text-align: center; }
 .mx__table th:first-child, .mx__table td:first-child { text-align: left; }
 .mx__sum td { font-weight: 700; color: var(--c-gold); }
 .hd__cols { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
 .hd__acts li { font-size: var(--fs-xs); }
+/* Пара (04.12.2026): две малые карты рядом — его и её, под ними большая общая; пометки «приблизительно» */
+.hd__duo { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }
+.hd__one { min-width: 0; text-align: center; }
+.hd__one .hd__graph { margin: 4px auto !important; }
+.hd__one-name { margin: 0; }
+.hd__one-type { margin: 0; font-size: var(--fs-xs); color: var(--c-gold); font-weight: 700; }
+.hd__approx { margin: var(--sp-2) 0; padding: var(--sp-2) var(--sp-3); border-left: 3px solid var(--c-gold); background: rgba(255, 255, 255, .04); border-radius: 8px; font-size: var(--fs-sm); }
 .mx__sign { fill: var(--c-gold); font: 700 14px var(--f-body, sans-serif); text-anchor: middle; }
 .hd__body { display: block; width: 100%; max-width: 260px; margin: var(--sp-3) auto; }
 .hd__c { fill: transparent; stroke: var(--c-line-strong, var(--c-line)); stroke-width: 1.5; }
