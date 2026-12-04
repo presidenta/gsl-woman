@@ -3,7 +3,6 @@ import { getLang } from '../core/i18n.js';
 import { icons } from '../ui/icons.js';
 import * as help from '../help/help.js';
 import { content as loveContent } from '../love/love.js';
-import { matches as intimMatches } from '../intim/map.js';
 import * as anketa from '../anketa/data.js';
 import { resultView } from '../anketa/result.js';
 import { at } from '../anketa/texts.js';
@@ -12,7 +11,8 @@ import { gt } from './texts.js';
 
 /* ВКЛАДКА «АНКЕТЫ» В ПАРЕ (#/us → Пара → «Анкеты»; владелец 04.12.2026). Сверху вниз: «Единая анкета» — наш итог,
    «Пять языков любви» — как каждый видит себя и как его видит второй, чек-лист «7 чакр в паре» (у вас дома) —
-   совпало / по-разному, «Карты рождения пары», «Интим 18⁺» — совпадения. Сами анкеты проходят на своих экранах. */
+   совпало / по-разному, «Карты рождения пары». Интим — внутри итога «Единой анкеты» (один итог, владелец 04.12.2026:
+   «анкета — она и в Африке анкета», отдельным блоком не дублируем). Сами анкеты проходят на своих экранах. */
 
 let anketaRes = { at: 0, pair: undefined, busy: false };
 const ANKETA_FRESH_MS = 30_000;
@@ -111,7 +111,7 @@ function chakraBlock(name) {
     ...folders, open);
 }
 
-/* ---------- Карты рождения и «Интим 18⁺» ---------- */
+/* ---------- Карты рождения ---------- */
 
 function chartsBlock(name) {
   const mine = data.mine().birth;
@@ -123,12 +123,6 @@ function chartsBlock(name) {
   return block(icons.natal || icons.sparkle, gt('charts.title'), body, mine && theirs ? link('#/charts?pair', gt('charts.open')) : link('#/anketa', gt('anketa.open')));
 }
 
-function intimBlock() {
-  const n = intimMatches().length;
-  return block(icons.rings, gt('intim.title'), h('p', { class: 'faint' }, gt('intim.lead')),
-    h('p', { class: 'together__sum' }, gt('intim.count', { n })), link('#/intim', gt('intim.open')));
-}
-
 /** Вкладка целиком; пары нет — null. */
 export function togetherView(ctx) {
   if (!data.pairNow()) return null;
@@ -138,8 +132,7 @@ export function togetherView(ctx) {
     anketaBlock(ctx),
     loveBlock(name),
     chakraBlock(name),
-    chartsBlock(name),
-    intimBlock());
+    chartsBlock(name));
 }
 
 export const tabLabel = () => gt('tab');

@@ -5,6 +5,7 @@ import { read, writeQuiet } from '../core/store.js';
 import { get as settings } from '../settings/settings.js';
 import { ct } from './texts.js';
 import { points, leanOf, compare, WHO } from './score.js';
+import * as circles from '../circles/circles.js';
 
 /* АНКЕТА «ЧЕК-ЛИСТ: 7 ЧАКР В ПАРЕ» (владелец 22.11.2026: вопросы «ближе к самой книжке», «и для тех, кто в
    отношениях, и кто нет»). Одна анкета — два опросника, разделены цветом: золотой блок «У вас дома» (про пару сейчас) и
@@ -22,13 +23,21 @@ const short = (title) => title.split(' — ')[0]; // «1-я чакра (Мула
 const fill = (s, vars) => String(s || '').replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
 const sumOf = (p) => p.man + p.woman + p.pair;
 
+/* В связанной паре блок «У вас дома» виден всегда (владелец 04.12.2026: «как только люди объединились в пару, его сразу
+   видно — неважно, живём вместе или встречаемся»): переключателя нет, его ответы сверяются в «Мы» → «Анкеты» (js/together/). */
+export function paired() {
+  const p = circles.pair();
+  return !!p && circles.isComplete(p);
+}
+
 function load(n) {
   const st = read(KEY, null);
   const blank = () => Array.from({ length: n }, () => ({ p1: [], place: [], p2: [] }));
   const ok = st && typeof st === 'object' && SIDES.every((k) => Array.isArray(st[k]) && st[k].length === n);
   // Режим впервые — по профилю отношений из настроек: встречаются или пока одна — только про родителей
   const mode = st?.mode || (['dating', 'single'].includes(settings().profile) ? 'apart' : 'together');
-  return ok ? st : { mode, now: blank(), par: blank() };
+  const out = ok ? st : { mode, now: blank(), par: blank() };
+  return paired() ? { ...out, mode: 'together' } : out;
 }
 
 export function chakraCheck(g) {
@@ -147,7 +156,7 @@ export function chakraCheck(g) {
 
   root.append(
     ...(g.lead ? [h('p', { class: 'help__section-lead' }, g.lead)] : []),
-    h('div', { class: 'ct-mode' }, h('p', { class: 'help__text ct-mode__label' }, L.mode), mode),
+    ...(paired() ? [] : [h('div', { class: 'ct-mode' }, h('p', { class: 'help__text ct-mode__label' }, L.mode), mode)]),
     ...folders,
     total);
   return [root];

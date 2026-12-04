@@ -9,7 +9,7 @@ import { read } from '../core/store.js';
    В связанной паре каждый кладёт в контур пары копию своего (правит только автор — сервер, OWN_KINDS):
      birth    — данные рождения из «Единой анкеты» { date, time, city } → карты союза двоих;
      lovelang — языки любви { me, me2, him, him2 }: свой (по своей анкете) и как я вижу партнёра;
-     chakra   — чек-лист «7 чакр в паре», блок «У вас дома» { now } (режим «Живём вместе»).
+     chakra   — чек-лист «7 чакр в паре», блок «У вас дома» { now } (в паре — при любом режиме).
    id записи — короткая метка участника. Ничего не изменилось — ничего не шлём. «Единая анкета» сверяется на сервере
    (/api/gsl/anketa/results → pair), «Интим 18⁺» — своими записями (intim/map.js); здесь их только показываем. */
 
@@ -27,8 +27,10 @@ export function mine() {
   const birth = date ? { date, time: anketa.get('birth.time') || '', city: anketa.get('birth.city') || null } : null;
   const c = choices();
   const love = c.me || c.him ? { me: c.me, me2: c.me2, him: c.him, him2: c.him2 } : null;
+  // В паре «У вас дома» виден при любом режиме (chakra-check/check.js → paired): уходит, если хоть что-то отвечено
   const st = read(CHAKRA_KEY, null);
-  const chakra = st?.mode !== 'apart' && Array.isArray(st?.now) ? { now: st.now } : null;
+  const answered = Array.isArray(st?.now) && st.now.some((c) => [...(c?.p1 || []), ...(c?.place || []), ...(c?.p2 || [])].some((v) => v != null && v !== ''));
+  const chakra = answered ? { now: st.now } : null;
   return { birth, love, chakra };
 }
 

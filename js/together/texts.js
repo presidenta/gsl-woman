@@ -31,7 +31,7 @@ const RU = {
     same: 'Совпало',
     apart: 'По-разному',
     you: 'Ты',
-    wait: 'Появится, когда вы оба ответите на блок «У вас дома» (режим «Живём вместе»): «Артефакты» → «Анкеты».',
+    wait: 'Появится, когда вы оба ответите на блок «У вас дома»: «Артефакты» → «Анкеты».',
     open: 'Открыть чек-лист',
   },
   charts: {
@@ -41,12 +41,6 @@ const RU = {
     waitMine: 'Впиши свою дату рождения в «Единой анкете» — и карты пары посчитаются.',
     waitTheirs: 'Карты пары посчитаются, когда {name} впишет дату рождения в «Единой анкете».',
     fromPair: 'из «Совместных квестов»',
-  },
-  intim: {
-    title: 'Интим 18⁺ — совпадения',
-    lead: 'Только то, что выбрали вы оба.',
-    count: 'Совпало: {n}',
-    open: 'Открыть карту желаний',
   },
   family: {
     woman: 'Вы в паре: {name} сразу станет вторым родителем — общий чат, дети и их задания у вас обоих.',
@@ -81,7 +75,7 @@ const UA = {
     same: 'Збіглося',
     apart: 'По-різному',
     you: 'Ти',
-    wait: 'З’явиться, коли ви обоє відповісте на блок «У вас вдома» (режим «Живемо разом»): «Артефакти» → «Анкети».',
+    wait: 'З’явиться, коли ви обоє відповісте на блок «У вас вдома»: «Артефакти» → «Анкети».',
     open: 'Відкрити чек-лист',
   },
   charts: {
@@ -91,12 +85,6 @@ const UA = {
     waitMine: 'Впиши свою дату народження в «Єдиній анкеті» — і карти пари порахуються.',
     waitTheirs: 'Карти пари порахуються, коли {name} впише дату народження в «Єдиній анкеті».',
     fromPair: 'зі «Спільних квестів»',
-  },
-  intim: {
-    title: 'Інтим 18⁺ — збіги',
-    lead: 'Лише те, що обрали ви обоє.',
-    count: 'Збіглося: {n}',
-    open: 'Відкрити карту бажань',
   },
   family: {
     woman: 'Ви в парі: {name} одразу стане другим із батьків — спільний чат, діти та їхні завдання у вас обох.',
@@ -131,7 +119,7 @@ const EN = {
     same: 'Matched',
     apart: 'Different',
     you: 'You',
-    wait: 'Appears once you both answer the “At your home” block (mode “Living together”): “Artifacts” → “Questionnaires”.',
+    wait: 'Appears once you both answer the “At your home” block: “Artifacts” → “Questionnaires”.',
     open: 'Open the checklist',
   },
   charts: {
@@ -141,12 +129,6 @@ const EN = {
     waitMine: 'Enter your date of birth in the “Unified Questionnaire” — and the couple’s charts will be calculated.',
     waitTheirs: 'The couple’s charts will be calculated once {name} enters a date of birth in the “Unified Questionnaire”.',
     fromPair: 'from “Joint quests”',
-  },
-  intim: {
-    title: 'Intimacy 18⁺ — matches',
-    lead: 'Only what you both chose.',
-    count: 'Matched: {n}',
-    open: 'Open the wish map',
   },
   family: {
     woman: 'You are a couple: {name} becomes the second parent right away — a shared chat, the children and their tasks for you both.',

@@ -36,6 +36,13 @@ export function ritualFor(pack, week, shift = 0, profile = currentProfile()) {
   return pack.rituals[(((week - 1 + shift) % n) + n) % n];
 }
 
+/** Пояснение над ритуалом — по профилю: у пары lead, «встречаемся» — leadDating, «в поиске» — leadSingle (для родных);
+    во всех — Минимум, 100% и Максимум (владелец 04.12.2026). Сервер старый и своих строк нет — общая. */
+export function leadFor(pack, profile = currentProfile()) {
+  const own = { dating: pack?.leadDating, single: pack?.leadSingle }[profile];
+  return own || pack?.lead || '';
+}
+
 /** Баллы дня: «Получилось» отмечено сегодня (отметить можно только в день ритуала). */
 export const tenderDone = (ctx) => deeds.isDone(ctx.todayIso, DEED);
 
@@ -65,7 +72,7 @@ export function tenderCard(ctx, plan, shape) {
     lead: r.title,
     points: done ? 1 : 0,
     body: [
-      h('p', { class: 'faint' }, pack.lead),
+      h('p', { class: 'faint' }, leadFor(pack)),
       h('h2', { class: 'card__title' }, r.title),
       h('p', { class: 'card__text' }, r.text),
       h('p', { class: 'caps tender__caps' }, tt('how')),

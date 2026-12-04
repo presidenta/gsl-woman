@@ -60,10 +60,17 @@ test('своё уходит в пару: рождение, языки любви
   await circles.refresh();
   assert.equal(srv.state.version, v, 'ничего не изменилось — ничего не ушло');
 
-  write('chakra-test', { mode: 'apart', now: [], par: [] });
+  // В паре «У вас дома» уходит при любом режиме (владелец 04.12.2026: «неважно, живём вместе или встречаемся»)
+  write('chakra-test', { mode: 'apart', now: [{ p1: ['W'], place: [], p2: [] }], par: [{ p1: [], place: [], p2: [] }] });
   together.share();
   await circles.refresh();
-  assert.ok(srv.state.items.find((x) => x.kind === 'chakra').deletedAt, '«Пока одна / встречаемся» — блок «У вас дома» в паре не показываем');
+  const ch = srv.state.items.find((x) => x.kind === 'chakra');
+  assert.ok(!ch.deletedAt && ch.data.now[0].p1[0] === 'W', '«Встречаемся» — тоже сверяется');
+
+  write('chakra-test', { mode: 'apart', now: [{ p1: [], place: [], p2: [] }], par: [] });
+  together.share();
+  await circles.refresh();
+  assert.ok(srv.state.items.find((x) => x.kind === 'chakra').deletedAt, 'ответы стёрты — из пары убрано');
 });
 
 test('пары ещё нет (второй не вошёл) — ничего не шлём', async () => {

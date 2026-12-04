@@ -5,7 +5,7 @@ import fixture from './fixtures/program.js';
 import { _use } from '../js/program/source.js';
 import { clearAll } from '../js/core/store.js';
 import * as settings from '../js/settings/settings.js';
-import { ritualFor, ritualDay, touchDeed, tenderOf, tenderDone } from '../js/tender/tender.js';
+import { ritualFor, ritualDay, touchDeed, tenderOf, tenderDone, leadFor } from '../js/tender/tender.js';
 import { choose, chooseBoth, choices, ideaFor, groupIdeas, myLanguage, setCount, setPerson, dayKind } from '../js/love/love.js';
 import { autoTwo, TWO_GAP } from '../js/love-quiz/quiz.js';
 import { applyTask } from '../js/profile/profile.js';
@@ -25,6 +25,15 @@ test('ритуал недели: шесть по кругу; у «встреча
   assert.equal(ritualFor(pack, 1, 0, 'dating').title, 'Встреча');
   assert.equal(ritualFor(pack, 1, 0, 'single').title, 'Близкие');
   assert.equal(ritualFor(null, 1), null);
+});
+
+test('пояснение по профилю: пара — общее, «встречаемся» и «в поиске» — своё; старый сервер — общее', () => {
+  const pack = { lead: 'Пара', leadDating: 'Встреча', leadSingle: 'Родные' };
+  assert.equal(leadFor(pack, 'married'), 'Пара');
+  assert.equal(leadFor(pack, 'together'), 'Пара');
+  assert.equal(leadFor(pack, 'dating'), 'Встреча');
+  assert.equal(leadFor(pack, 'single'), 'Родные');
+  assert.equal(leadFor({ lead: 'Пара' }, 'single'), 'Пара');
 });
 
 test('день ритуала — выходной, а в неделе без выходного — седьмой', () => {
