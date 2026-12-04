@@ -41,7 +41,10 @@ function markOpen(node) {
   if (arrow) arrow.before(mark); // своя клетка в шапке (look.css), стрелка поворачивается без него
   else if (head) head.append(mark);
   else { node.classList.add('lk-has-lock'); mark.classList.add('lk-open--corner'); node.append(mark); }
-  // Открыто — окошко с числом в своей шапке («10 тем») в зелёной рамке (владелец 04.12.2026: обводки у замков нет)
-  head?.querySelector('.plate__chip, .help__count')?.classList.add('lk-chip-open');
+  // Открыто — окошко с числом в своей шапке («10 тем») в зелёной рамке (владелец 04.12.2026: обводки у замков нет);
+  // числа нет («Квадрат Пифагора») — зелёной становится сама стрелка, которую нажимают (владелец 04.12.2026)
+  const chip = head?.querySelector('.plate__chip, .help__count');
+  if (chip) chip.classList.add('lk-chip-open');
+  else (arrow || head?.querySelector('.help__chevron, .fold__arrow'))?.classList.add('lk-arrow-open');
   return node;
 }

@@ -51,6 +51,9 @@ SHACKLE_DONOR = 'r1c2'
 KEYHOLE = {'r5c4': {'x': 73.0, 'y0': 139.0, 'y1': 161.0}}  # скважина в бронзовой втулке — программа её не видит
 KEY_FROM = {'r6c1': 'r6c4'}  # стальному замку — серебряный ключ (на листе у него розовый)
 LIFT = 0.16  # закрытому замку: на сколько поднять дужку — доля высоты замка
+# Значок открытого замка на плашках (30 точек): дужка поднята заметно — доля высоты замка (владелец 04.12.2026: «замки
+# открылись, а визуально закрыты» — подъём на зазор ноги, 6 точек из 150, на плашке был меньше точки)
+ICON_LIFT = 0.22
 
 
 def load():
@@ -260,6 +263,38 @@ def save(arr, path, q=88):
     Image.fromarray(arr, 'RGBA').save(path, 'WEBP', quality=q, method=6)
 
 
+def open_from_layers(sh, bd, body_top, leg, lift):
+    """Значок открытого замка из слоёв (замки, нарисованные на листе закрытыми): дужка в закрытом положении поднята на
+    lift, левая нога продлена — остаётся в корпусе, правая выходит. Холст растёт вверх на lift."""
+    h, w, _ = sh.shape
+    ext = extend_left_leg(sh, body_top, lift + 3, leg)[:h + lift]
+    canvas = Image.new('RGBA', (w, h + lift))
+    canvas.alpha_composite(Image.fromarray(np.ascontiguousarray(ext), 'RGBA'), (0, 0))
+    canvas.alpha_composite(Image.fromarray(bd, 'RGBA'), (0, lift))
+    return canvas
+
+
+def open_from_picture(closed, lift_share):
+    """Значок открытого замка из готового закрытого (замки, нарисованные на листе открытыми: их слои режутся по первой
+    широкой строке, и плечи корпуса уехали бы вместе с дужкой). Корпус — с первой строки, где сплошной кусок ≥ 60 %
+    ширины замка (две ноги с просветом — ещё не корпус), выше — дужка; левая нога продлевается вниз."""
+    c = np.asarray(closed.crop(closed.getbbox()))
+    h, w, _ = c.shape
+    a = c[..., 3] > 128
+    # ширина строки — самый длинный сплошной кусок: две ноги дужки с просветом между ними — ещё не корпус
+    width = np.array([max((e - b for b, e in runs(r)), default=0) for r in a])
+    top = int(np.argmax(width >= 0.6 * width.max()))
+    lift = max(6, int(lift_share * h))
+    sh = c.copy(); sh[top:, :, 3] = 0
+    bd = c.copy(); bd[:top, :, 3] = 0
+    lr = runs(a[top - 1])
+    ext = extend_left_leg(sh, top, lift + 3, lr[0] if lr else None)[:h + lift]
+    canvas = Image.new('RGBA', (w, h + lift))
+    canvas.alpha_composite(Image.fromarray(np.ascontiguousarray(ext), 'RGBA'), (0, 0))
+    canvas.alpha_composite(Image.fromarray(np.ascontiguousarray(bd), 'RGBA'), (0, lift))
+    return canvas
+
+
 def compose(sh, bd, lift):
     """Целый замок: дужка (поднята на lift) под корпусом."""
     h, w, _ = sh.shape
@@ -320,7 +355,9 @@ def build_lock(name, rgb, comp, cells):
     kh = KEYHOLE.get(name) or keyhole(bd_layer)
     key = rgba(rgb, comp, k)
     key_arr, axis = upright_key(key)
-    return sh_layer, bd_layer, dy, kh, key_arr, axis
+    # верх корпуса в слоях (закрытое положение) и левая нога — для значка открытого (open_from_layers)
+    body_top = yc if name in OPEN_ON_SHEET else yc + dy
+    return sh_layer, bd_layer, dy, kh, key_arr, axis, body_top, leg
 
 
 def main():
@@ -333,15 +370,20 @@ def main():
         catalog[part] = {'fancy': [], 'standard': spec['standard']}
         done = {}
         for name in dict.fromkeys(spec['fancy'] + [spec['standard']]):
-            sh, bd, dy, kh, key, axis = build_lock(name, rgb, comp, cells)
+            sh, bd, dy, kh, key, axis, body_top, leg = build_lock(name, rgb, comp, cells)
             base = os.path.join(OUT, part, name)
             save(sh, base + '-shackle.webp'); save(bd, base + '-body.webp'); save(key, base + '-key.webp')
             h, w = bd.shape[:2]
             done[name] = {'name': name, 'w': w, 'h': h, 'dy': dy, 'keyhole': kh,
                           'key': {'w': key.shape[1], 'h': key.shape[0], 'axis': axis}}
             if name == spec['standard']:
-                for state, lift in (('closed', 0), ('open', dy)):
-                    im = compose(sh, bd, lift)
+                for state in ('closed', 'open'):
+                    if state == 'closed':
+                        im = compose(sh, bd, 0)
+                    elif name in OPEN_ON_SHEET:
+                        im = open_from_picture(compose(sh, bd, 0), ICON_LIFT)
+                    else:
+                        im = open_from_layers(sh, bd, body_top, leg, max(dy, int(ICON_LIFT * h)))
                     im = im.crop(im.getbbox())
                     im.thumbnail((96, 96), Image.LANCZOS)
                     im.save(os.path.join(OUT, part, f'icon-{state}.webp'), 'WEBP', quality=90, method=6)

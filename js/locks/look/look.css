@@ -103,6 +103,8 @@
 .lk-open { flex: none; display: inline-grid; place-items: center; pointer-events: none; }
 /* Открыто — зелёная тонкая рамка у окошка с числом в шапке пункта («10 тем», «7 советов»; gate.js) */
 .help__count.lk-chip-open, .plate__chip.lk-chip-open { border-color: var(--lk-green); }
+/* Числа нет — зелёная стрелка (gate.js) */
+.lk-arrow-open, .plate__arrow.lk-arrow-open { color: var(--lk-green); }
 .lk-open img { display: block; height: 30px; width: auto; }
 .plate__head:has(> .lk-open) { grid-template-columns: 44px minmax(0, 1fr) auto auto; }
 summary > .lk-open { margin-left: 2px; }
