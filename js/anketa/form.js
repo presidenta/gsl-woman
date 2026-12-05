@@ -8,12 +8,10 @@ import { at } from './texts.js';
      get(key) / set(key, value) — ответы (value undefined — снять);
      intim: { inline: true, marks(), setMark(key, mark) } — карта прямо в анкете (страница гостя) или
             { inline: false, count, href } — в приложении: карта «Интим 18⁺» уже есть, её отметки и есть ответы;
-     love:  { auto: ['touch', 'time'] | null, href } — два главных языка из «Пяти языков любви» (приложение);
      open:  Set ключей раскрытых блоков (переживает перерисовку). */
 
 const TRI = [['+', '+'], ['-', '−'], ['?', '?']];
-const LOVE = ['words', 'time', 'gifts', 'service', 'touch'];
-const COUNTED = new Set(['tri', 'chores', 'give', 'deal', 'pick', 'multi', 'love', 'date', 'time', 'place']);
+const COUNTED = new Set(['tri', 'chores', 'give', 'deal', 'pick', 'multi', 'date', 'time', 'place']);
 
 /** Кнопки-варианты; нажать выбранное ещё раз — снять. */
 function toggles(options, value, onChange, cls = '') {
@@ -164,17 +162,6 @@ function itemView(item, key, opts, changed) {
           : toggles(item.options, v, set));
     case 'multi':
       return h('div', { class: 'anketa-q' }, ...label(item.label), chips(item.options, v, set));
-    case 'love': {
-      const auto = opts.love?.auto;
-      if (auto?.length) {
-        return h('div', { class: 'anketa-q' }, ...label(item.label),
-          h('p', { class: 'anketa-love-auto' }, at('loveAuto'), ' ', h('b', {}, auto.map((k) => at('love')[k]).join(' · '))));
-      }
-      return h('div', { class: 'anketa-q' }, ...label(item.label, opts.love?.href ? null : item.hint),
-        h('p', { class: 'faint anketa-q__hint' }, at('loveNone')),
-        chips(LOVE.map((k) => [k, at('love')[k]]), v, set, 2),
-        opts.love?.href ? h('a', { class: 'link-btn anketa-link', href: opts.love.href }, at('loveOpen')) : null);
-    }
     case 'list3': {
       const cur = Array.isArray(v) ? [...v] : ['', '', ''];
       return h('div', { class: 'anketa-q' }, ...label(item.label),
@@ -210,7 +197,7 @@ function progress(block, opts) {
     return [n, block.sections.reduce((s, x) => s + x.items.length, 0)];
   }
   const items = block.items.filter((i) => COUNTED.has(i.type));
-  const done = items.filter((i) => (i.type === 'love' && opts.love?.auto?.length) || opts.get(`${block.key}.${i.key}`) !== undefined).length;
+  const done = items.filter((i) => opts.get(`${block.key}.${i.key}`) !== undefined).length;
   return [done, items.length];
 }
 

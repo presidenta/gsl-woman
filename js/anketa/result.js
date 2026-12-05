@@ -35,12 +35,6 @@ function blockView(b, them) {
     if (b.both.length) parts.push(section(at('intimBoth'), 'together', h('p', {}, b.both.join(' · '))));
     if (b.soft.length) parts.push(section(at('intimSoft'), 'tryIt', h('p', {}, b.soft.join(' · '))));
   } else {
-    if (b.love) {
-      const names = (list) => list.map((k) => at('love')[k]).join(' · ') || '—';
-      parts.push(section(at('loveTitle'), 'together', h('p', {},
-        b.love.shared.length ? [h('b', {}, `${at('loveShared')}: ${names(b.love.shared)}`), h('br')] : null,
-        `${at('loveMine')}: ${names(b.love.mine)}`, h('br'), `${them}: ${names(b.love.theirs)}`)));
-    }
     for (const kind of KINDS) if (b[kind]?.length) parts.push(section(at(kind), kind, rows(b[kind], kind, them)));
     if (b.support?.length) {
       parts.push(section(at('supportTitle'), 'support', h('ul', { class: 'anketa-res__list' }, ...b.support.map((s) => h('li', {},

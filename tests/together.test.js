@@ -161,3 +161,24 @@ test('вкладка «Анкеты» (05.12.2026): только итоги па
     assert.equal(PACKS[l].chakra[k], undefined, `${l}: chakra.${k} убран`);
   }
 });
+
+test('язык любимого для программы (05.12.2026): его собственная анкета важнее наблюдения; наблюдение можно удалить', async () => {
+  const love = await import('../js/love/love.js');
+  const srv = fakeServer(SHE);
+  circles._useRequest(srv.handler);
+  write('love', { me: 'touch', him: 'gifts', him2: 'words' });
+  await circles.refresh();
+  // Пока его анкеты нет — по наблюдению
+  assert.deepEqual(love.partnerKinds(), { kind: 'gifts', kind2: 'words', source: 'mine' });
+  // Он прошёл анкету о себе — в пару пришли его языки
+  srv.state.version += 1;
+  srv.state.items.push({ kind: 'lovelang', id: short(HE), author: HE, data: { me: 'service', me2: 'time', him: 'touch' }, updatedAt: new Date().toISOString(), deletedAt: null, version: srv.state.version });
+  await circles.refresh();
+  assert.deepEqual(love.partnerKinds(), { kind: 'service', kind2: 'time', source: 'theirs' });
+  assert.equal(love.partnerTouch(), false, 'прикосновения — по его анкете, а у него их нет');
+  // Удалить своё наблюдение — его анкета остаётся
+  love.clearObserved();
+  assert.equal(love.choices().him, null);
+  assert.equal(love.choices().me, 'touch', 'свой язык не тронут');
+  assert.equal(love.partnerKinds().source, 'theirs');
+});

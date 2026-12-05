@@ -326,3 +326,10 @@ a.btn {
 
 /* Второй язык — под главным (владелец 25.11.2026) */
 .love-second { margin-top: var(--sp-2); }
+
+/* Два результата любимого (05.12.2026): сверху — его собственная анкета, ниже — твоё наблюдение */
+.love-theirs { margin: var(--sp-2) 0 var(--sp-3); padding: var(--sp-3); border: 1px solid color-mix(in srgb, var(--c-gold) 45%, transparent); border-radius: var(--r-md); display: grid; gap: var(--sp-1); }
+.love-theirs__title, .love-theirs__kinds, .love-theirs__used { margin: 0; }
+.love-theirs__kinds { font-size: var(--fs-lg, 1.1rem); }
+.love-theirs__clear { justify-self: start; margin-top: var(--sp-1); }
+.love-theirs__observed { margin: var(--sp-2) 0 0; }

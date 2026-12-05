@@ -34,15 +34,15 @@ test('ответ хранится на телефоне; снять — пуст
   assert.equal(read('anketa').sent, true);
 });
 
-test('без повторов: два языка любви — из «Пяти языков любви», интим — отметки «Карты желаний»', () => {
+test('без повторов: интим — отметки «Карты желаний»; языков любви в анкете нет (владелец 05.12.2026: «перегружена»)', () => {
   write('love', { me: 'touch', me2: 'time' });
   map.setMark('touch.kiss', 'yes');
   map.setMark('open.swing', 'maybe');
   const p = data.payload();
-  assert.deepEqual(p.answers['life.love'], ['touch', 'time']);
+  assert.equal(p.answers['life.love'], undefined, 'языки любви в анкету больше не уходят');
   assert.deepEqual(p.intim, { 'touch.kiss': 'yes', 'open.swing': 'maybe' });
   assert.equal(data.intimCount(), 2);
-  assert.deepEqual(data.loveAuto(), ['touch', 'time']);
+  assert.equal(data.loveAuto, undefined);
 });
 
 test('карты желаний на телефоне ещё нет — отметки не шлём (сервер оставит прежние)', () => {

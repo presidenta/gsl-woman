@@ -2,7 +2,6 @@ import { sameData } from '../circles/circles.js';
 import { read, writeQuiet } from '../core/store.js';
 import { request } from '../account/session.js';
 import { langData } from '../program/source.js';
-import { choices as loveChoices } from '../love/love.js';
 import { myMarks, KEY_NAME as INTIM_KEY } from '../intim/map.js';
 import { anketaLang } from './texts.js';
 
@@ -11,8 +10,9 @@ import { anketaLang } from './texts.js';
    (writeQuiet): анкета не перерисовывает экран на каждое нажатие. Без сети ответы ждут на телефоне (sent: false) и
    уходят при следующем открытии анкеты.
 
-   Без повторов (владелец 26.11.2026): языки любви — два главных из «Пяти языков любви» (love/), интим — отметки «Карты
-   желаний» (intim/map.js). На сервер они уходят вместе с ответами. */
+   Без повторов (владелец 26.11.2026): интим — отметки «Карты желаний» (intim/map.js), на сервер уходят вместе с
+   ответами. Языки любви из анкеты убраны (владелец 05.12.2026: «там она и так перегружена») — их итог пары живёт в
+   «Мы → Пара → Анкеты» (together/). */
 
 const KEY = 'anketa';
 const SEND_DELAY = 1500;
@@ -28,20 +28,12 @@ const saveLocal = (next) => writeQuiet(KEY, next);
 
 export const get = (key) => local().answers[key];
 
-/** Два главных языка любви из «Пяти языков любви» или null. */
-export function loveAuto() {
-  const c = loveChoices();
-  const list = [c.me, c.me2].filter(Boolean);
-  return list.length ? list : null;
-}
 
 export const intimCount = () => Object.keys(myMarks()).length;
 
-/** Что уходит на сервер: свои ответы + языки любви + отметки карты. */
+/** Что уходит на сервер: свои ответы + отметки карты. */
 export function payload() {
   const answers = { ...local().answers };
-  const love = loveAuto();
-  if (love) answers['life.love'] = love;
   // Карты на этом телефоне ещё нет (новый телефон, копия не пришла) — отметки не шлём: сервер оставит прежние
   return read(INTIM_KEY, null) === null ? { answers } : { answers, intim: myMarks() };
 }
@@ -79,12 +71,12 @@ export async function pull() {
     saveLocal({ ...local(), answers: theirs, sent: true });
     return true;
   }
-  // Карта и языки любви могли измениться в своих разделах — сервер должен видеть свежие
+  // Карта могла измениться в своём разделе — сервер должен видеть свежие отметки
   // Карты на телефоне ещё нет (не пришла из копии, sync/) — не шлём: иначе стёрли бы отметки на сервере
   const marks = myMarks();
   // Сравнение без учёта порядка полей: сервер (jsonb) возвращает их переставленными — иначе слали бы каждый раз
   const intimDiffers = read(INTIM_KEY, null) !== null && !sameData(remote?.answers?.intim || {}, marks);
-  if (intimDiffers || (loveAuto() && !sameData(theirs['life.love'], loveAuto()))) await send(true);
+  if (intimDiffers) await send(true);
   return false;
 }
 

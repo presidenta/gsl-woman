@@ -2,6 +2,7 @@ import { read, write } from '../core/store.js';
 import { langData } from '../program/source.js';
 import * as settings from '../settings/settings.js';
 import { touchDeed } from '../tender/tender.js';
+import * as circles from '../circles/circles.js';
 
 /* ПЯТЬ ЯЗЫКОВ ЛЮБВИ (Гэри Чепмен) — данные и выбор. Тексты (языки, дела, я-сообщения) — на сервере
    вместе с программой: langs.<язык>.love. Здесь только то, что выбрала сама женщина (ключ love в хранилище):
@@ -148,10 +149,41 @@ export function pickFor(list, day, salt = 0) {
   return list[(((day + salt) % n) + n) % n];
 }
 
+/* ЯЗЫК ЛЮБИМОГО ДЛЯ ПРОГРАММЫ (владелец 05.12.2026: «когда женщина заполнила свою анкету, она будет более правдивая…
+   все подсказки надо перестраивать под её анкету»). Два источника:
+     его собственная — пара связана, и партнёр прошёл анкету «о себе» (22 вопроса): его «Мой язык» приходит в контур
+                       пары («Общие анкеты», together/share.js → запись lovelang, поле me / me2);
+     моё наблюдение  — анкета «Мой мужчина / Моя женщина» (17 вопросов) или выбор вручную (him / him2).
+   Есть собственная — подсказки, дело дня, напоминания и ритуал прикосновений идут по ней; нет — по наблюдению. */
+
+/** Языки любимого по его собственной анкете (пара связана и он её прошёл) — { kind, kind2 } или null. */
+export function partnerSelf() {
+  const p = circles.pair();
+  if (!p || !circles.isComplete(p)) return null;
+  const x = circles.items(p.id, 'lovelang').find((i) => i.author !== p.me)?.data;
+  const kind = kindOrNull(x?.me);
+  return kind ? { kind, kind2: secondOrNull(kind, x.me2) } : null;
+}
+
+/** Языки любимого для программы: { kind, kind2, source: 'theirs' | 'mine' } или null — см. выше. */
+export function partnerKinds() {
+  const own = partnerSelf();
+  if (own) return { ...own, source: 'theirs' };
+  const c = choices();
+  return c.him ? { kind: c.him, kind2: c.him2, source: 'mine' } : null;
+}
+
 /** У партнёра язык «Прикосновения» — главный или второй. */
 export function partnerTouch() {
+  const k = partnerKinds();
+  return k?.kind === 'touch' || k?.kind2 === 'touch';
+}
+
+/** Убрать своё наблюдение о любимом (анкету «Мой мужчина / Моя женщина» и выбор): владелец 05.12.2026 — когда есть
+    его собственная анкета, наблюдение можно удалить. */
+export function clearObserved() {
   const c = choices();
-  return c.him === 'touch' || c.him2 === 'touch';
+  save({ ...c, him: null, him2: null, results: { ...c.results, him: null } });
 }
 
 /** Дело дня на языке партнёра: { kind, name, text } или null. При двух языках — по очереди. Язык «Прикосновения» —
@@ -159,11 +191,11 @@ export function partnerTouch() {
     хотя бы раз в неделю; гладить — это минимум»). */
 export function ideaFor(who, day, lang) {
   const c = content(lang);
-  const mine = choices();
-  if (!c || !mine[who] || who !== 'him') return null;
+  const pk = who === 'him' ? partnerKinds() : null;
+  if (!c || !pk) return null;
   const ritual = partnerTouch() ? touchDeed(day, lang) : null;
   if (ritual) return { kind: 'touch', name: ritual.title, text: ritual.text };
-  const kind = dayKind(mine.him, mine.him2, day);
+  const kind = dayKind(pk.kind, pk.kind2, day);
   const k = c.kinds[kind];
   return { kind, name: k.name, text: pickFor(k.him, day) };
 }

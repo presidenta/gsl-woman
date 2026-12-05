@@ -173,7 +173,6 @@ export function render(view, ctx) {
       save: async () => {
         try { await data.send(true); toast({ title: at('saved') }); } catch { toast({ title: at('savedLocal') }); }
       },
-      love: { auto: data.loveAuto(), href: '#/love' },
     }),
   );
   if (location.hash.includes('?result')) requestAnimationFrame(() => view.querySelector('#anketa-results')?.scrollIntoView({ block: 'start' }));

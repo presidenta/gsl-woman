@@ -165,7 +165,6 @@ function drawForm() {
       // Подсказки города рождения — тот же адрес сервера, без входа
       geo: async (q) => (await api(`/api/geo/places?q=${encodeURIComponent(q)}&lang=${lang}`)).places || [],
       lang,
-      love: { auto: null, href: null },
     }) : null,
     state.gender && !state.joined ? joinBox() : null,
     state.gender ? btn : null,

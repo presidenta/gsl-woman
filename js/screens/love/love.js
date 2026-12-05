@@ -2,7 +2,9 @@ import { h, svg, add } from '../../core/dom.js';
 import { t, list } from '../../core/i18n.js';
 import { icons } from '../../ui/icons.js';
 import { toast } from '../../ui/toast.js';
-import { KINDS, GROUPS, MAX_PEOPLE, choices, choose, chooseBoth, setCount, setPerson, content, resultOf, setResult } from '../../love/love.js';
+import { KINDS, GROUPS, MAX_PEOPLE, choices, choose, chooseBoth, setCount, setPerson, content, resultOf, setResult, partnerSelf, clearObserved } from '../../love/love.js';
+import * as circles from '../../circles/circles.js';
+import { loveMatch } from '../../together/share.js';
 import * as quiz from '../../love-quiz/quiz.js';
 import { GROUP_TEXT, personLabel } from '../../love/cards.js';
 import { KIND_ICON } from '../../love/kind-icons.js';
@@ -98,9 +100,36 @@ function resultLine(c, r) {
       .flatMap((el, i) => (i ? [' · ', el] : [el])));
 }
 
+/* Два результата любимого рядом (владелец 05.12.2026: «показать две анкеты… её собственная, 22 вопроса, точнее»):
+   сверху — его собственная анкета «о себе» (пара связана и он её прошёл), ниже — твоё наблюдение. Дела дня и
+   подсказки идут по его собственной (love/love.js → partnerKinds). Наблюдение можно удалить. */
+function theirsBlock(view, ctx, c, current, second) {
+  const own = partnerSelf();
+  if (!own) return null;
+  const name = circles.partnerOf(circles.pair())?.name || '';
+  const kinds = [own.kind, own.kind2].filter(Boolean).map((k) => c.kinds[k].name).join(' · ');
+  const m = current ? loveMatch([own.kind, own.kind2], [current, second]) : null;
+  const key = { same: 'matchSame', near: 'matchNear', apart: 'matchApart' }[m];
+  return h('div', { class: 'love-theirs' },
+    h('p', { class: 'caps love-theirs__title' }, t('love.theirsTitle', { name })),
+    h('p', { class: 'love-theirs__kinds' }, h('b', {}, kinds)),
+    h('p', { class: 'faint love-theirs__used' }, t('love.theirsUsed')),
+    key ? h('p', { class: `together__verdict is-${m}` }, t(`love.${key}`)) : null,
+    current ? h('button', {
+      type: 'button', class: 'btn btn--ghost btn--small love-theirs__clear',
+      onclick: () => {
+        if (!confirm(t('love.clearAsk'))) return;
+        clearObserved();
+        toast({ title: t('love.cleared') });
+        rerender(view, ctx);
+      },
+    }, t('love.clearObserved')) : null);
+}
+
 // «Мой мужчина» и «Мой язык» — по отдельной карточке: заголовок, подсказка, язык и анкета
 function oneSection(view, ctx, c, who, current, second) {
   const id = `love-${who}`;
+  const theirs = who === 'him' ? theirsBlock(view, ctx, c, current, second) : null;
   return h('section', { class: 'card settings__section love-section' },
     h('h2', { class: 'love-section__title' }, t(`love.${who}Section`)),
     h('p', { class: 'card__text faint' }, t(`love.${who}Hint`)),
@@ -111,6 +140,9 @@ function oneSection(view, ctx, c, who, current, second) {
         h('ul', { class: 'love-why__list' }, ...list('love.meWhyList').map((x) => h('li', {}, x))),
       )
       : null,
+    theirs,
+    // Есть его собственная анкета — ниже твоё наблюдение, подписанное как наблюдение
+    theirs ? h('p', { class: 'field__label love-theirs__observed' }, t('love.observed')) : null,
     h('div', { class: 'love-who__row' },
       kindSelect(id, c, current, (k) => choose(who, k), t(`love.who.${who}`)),
       quizButton(() => openQuiz(view, ctx, c, who), resultOf(who)),

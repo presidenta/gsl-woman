@@ -70,8 +70,11 @@ function loveBlock(name) {
   /* Итог пары по Чепмену (владелец 05.12.2026: «подумай логически, нужен ли…»): языки у партнёров и не обязаны
      совпадать — итог в том, знает ли каждый язык второго (совпало ли «как видит» с «по анкете») и что делать: любить
      второго на ЕГО языке. Поэтому вверху — зачем, внизу — подсказка, как радовать второго. */
+  // Общие языки — свой «о себе» с его «о себе» (раньше было в итоге «Единой анкеты», оттуда убрано 05.12.2026)
+  const shared = meSelf.filter(Boolean).filter((k) => themSelf.includes(k));
   return block(icons.heart, gt('love.title'),
     h('p', { class: 'faint together__why' }, gt('love.why')),
+    h('p', { class: 'together__sum' }, shared.length ? gt('love.shared', { list: names(shared) }) : gt('love.sharedApart')),
     h('div', { class: 'together__pair' },
       h('p', { class: 'caps together__sub' }, gt('love.mine')),
       row(gt('love.selfMine'), meSelf),

@@ -51,7 +51,6 @@
 .anketa-chip[aria-pressed='true'] { background: var(--g-gold-smooth); color: var(--c-on-gold); border-color: transparent; font-weight: 700; }
 .anketa-input { width: 100%; }
 .anketa-link { justify-self: start; }
-.anketa-love-auto { margin: 0; }
 .anketa-private { margin: 0; }
 
 /* Матрица «Запрос ⇄ вклад» */
