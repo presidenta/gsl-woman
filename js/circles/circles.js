@@ -236,21 +236,42 @@ export async function refresh() {
       const s = slot(c.id);
       if (c.version > s.cursor || Object.keys(s.pending).length) fresh.push(...await pull(c.id));
     }
-    /* Плашка — одна на контур за сверку, а не на каждое сообщение: утром после ночной переписки или на новом
-       телефоне (там прочитанного ещё нет) их приходят десятки, и стопка плашек закрывала экран (проверка 04.12.2026).
-       Показываем «Срочно», если оно есть, иначе самое свежее; сколько всего новых — видно на карточке «Сегодня». */
-    const seen = (read(SEEN, {}) || {});
-    const atOf = (f) => f.msg.data?.at || f.msg.updatedAt;
-    const urgent = (f) => f.msg.data?.signal === 'urgent';
-    const top = new Map();
-    for (const f of fresh) {
-      if (atOf(f) <= (seen[f.circle.id] || '')) continue;
-      const was = top.get(f.circle.id);
-      if (!was || urgent(f) > urgent(was) || (urgent(f) === urgent(was) && atOf(f) > atOf(was))) top.set(f.circle.id, f);
-    }
-    for (const f of top.values()) for (const fn of listeners) fn(f);
+    tellFresh(fresh);
   })().finally(() => { running = null; });
   return running;
+}
+
+/* Плашка — одна на контур за сверку, а не на каждое сообщение: утром после ночной переписки или на новом
+   телефоне (там прочитанного ещё нет) их приходят десятки, и стопка плашек закрывала экран (проверка 04.12.2026).
+   Показываем «Срочно», если оно есть, иначе самое свежее; сколько всего новых — видно на карточке «Сегодня». */
+function tellFresh(fresh) {
+  const seen = (read(SEEN, {}) || {});
+  const atOf = (f) => f.msg.data?.at || f.msg.updatedAt;
+  const urgent = (f) => f.msg.data?.signal === 'urgent';
+  const top = new Map();
+  for (const f of fresh) {
+    if (atOf(f) <= (seen[f.circle.id] || '')) continue;
+    const was = top.get(f.circle.id);
+    if (!was || urgent(f) > urgent(was) || (urgent(f) === urgent(was) && atOf(f) > atOf(was))) top.set(f.circle.id, f);
+  }
+  for (const f of top.values()) for (const fn of listeners) fn(f);
+}
+
+/* Дочитать один контур по событию живого канала (js/live/): «в контуре c новое до номера v» — без списка контуров,
+   только его записи с того номера, на котором телефон остановился. Уже дочитано — ничего. Идёт сверка — после неё. */
+const pulling = new Map(); // circleId → обещание
+export function pullOne(circleId, version = 0) {
+  if (!ready() || !byId(circleId)) return Promise.resolve();
+  if (version && version <= slot(circleId).cursor && !Object.keys(slot(circleId).pending).length) return Promise.resolve();
+  if (pulling.has(circleId)) return pulling.get(circleId);
+  const job = (async () => {
+    if (running) await running.catch(() => {});
+    const s = slot(circleId);
+    if (version && version <= s.cursor && !Object.keys(s.pending).length) return;
+    tellFresh(await pull(circleId));
+  })().catch(() => {}).finally(() => pulling.delete(circleId));
+  pulling.set(circleId, job);
+  return job;
 }
 
 /* Действия со связкой — сразу на сервер (нужен интернет). Ответ — свежий список контуров. */
@@ -268,16 +289,29 @@ export const renameChild = (id, child, name) => act(`${BASE}/${id}/children/${ch
 export const invite = (id) => requestFn(`${BASE}/${id}/invite`, { body: {} });
 
 let pollTimer = null;
+let live = false;
 const chatOpen = () => /^#\/us(\?|$)/.test(globalThis.location?.hash || '');
 const visible = () => globalThis.document?.visibilityState !== 'hidden';
+// Живой канал открыт (js/live/) — сервер сам скажет о новом; опрос остаётся только запасным, раз в 5 минут
+const SAFETY_MS = 5 * 60_000;
 
-/** Сверить сейчас и назначить следующую сверку: чат на экране — через 5 секунд, иначе через 30; свёрнуто — не назначать. */
+/** Живой канал открылся или закрылся (js/live/live.js): опрос — запасной или обычный. */
+export function setLive(on) {
+  if (live === !!on) return;
+  live = !!on;
+  if (!started) return;
+  clearTimeout(pollTimer);
+  pollTimer = visible() ? setTimeout(wake, live ? SAFETY_MS : chatOpen() ? FAST_MS : POLL_MS) : null;
+}
+
+/** Сверить сейчас и назначить следующую: канал открыт — запасная через 5 минут; нет — чат на экране через 5 секунд,
+    иначе через 30; свёрнуто — не назначать. */
 export function wake() {
   clearTimeout(pollTimer);
   pollTimer = null;
   if (!visible()) return;
   refresh().catch(() => {});
-  pollTimer = setTimeout(wake, chatOpen() ? FAST_MS : POLL_MS);
+  pollTimer = setTimeout(wake, live ? SAFETY_MS : chatOpen() ? FAST_MS : POLL_MS);
 }
 
 /** Включить обмен: при старте, при возврате в приложение, при переходе в «Мы», при появлении сети и по пушу. */
@@ -287,8 +321,8 @@ export function start() {
   wake();
   globalThis.document?.addEventListener('visibilitychange', wake);
   globalThis.addEventListener?.('online', wake);
-  // Зашли в «Мы» — сразу свежее и частый шаг; ушли — шаг станет редким на следующем круге
-  globalThis.addEventListener?.('hashchange', () => { if (chatOpen()) wake(); });
+  // Зашли в «Мы» без живого канала — сразу свежее и частый шаг; с каналом новое и так приходит само
+  globalThis.addEventListener?.('hashchange', () => { if (chatOpen() && !live) wake(); });
 }
 
 /** Подписка на правки хранилища — для привязки счётчиков целей к привычкам (goals-model.js). */

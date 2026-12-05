@@ -54,6 +54,7 @@ import * as anketaScreen from './screens/anketa/anketa.js'; // «Единая а
 import * as honestScreen from './honest-test/honest.js'; // «Честный тест» (js/honest-test/, 01.12.2026)
 import * as aboutScreen from './share/screen.js'; // «Карты рождения и языки любви» по ссылке (js/share/, 01.12.2026)
 import * as circles from './circles/circles.js';
+import * as live from './live/live.js';
 import * as shortcut from './shortcut/shortcut.js'; // своя кнопка на панели (239)
 import * as listen from './listen/listen.js'; // «Слушать»: телефон читает книги вслух (250)
 import * as foldEnd from './fold-end/fold-end.js'; // конец раздела: черта и «Свернуть» внизу раскрытого (254)
@@ -254,7 +255,7 @@ function takeKvantLink() {
   if (!pass || account.current()) return;
   gate = { mode: 'loading', message: '' };
   account.redeem(pass)
-    .then(() => { loadProgram(); sync.now(); })
+    .then(() => { loadProgram(); sync.now(); live.restart(); })
     .catch((err) => {
       const key = `login.err.${err?.code}`;
       const text = t(key);
@@ -265,6 +266,7 @@ function takeKvantLink() {
 
 async function onLogin(loginName, password) {
   await account.login(loginName, password);
+  live.restart();
   side.follow(account.current());
   loadProgram();
   // Вошла — сразу забрать с сервера всё, что она вводила на других устройствах (sync/)
@@ -291,6 +293,7 @@ async function logout() {
   program.forget();
   gate = { mode: 'form', message: '' };
   await account.logout();
+  live.restart();
   draw();
 }
 
@@ -544,6 +547,8 @@ setTimeout(() => { if (router.currentRoute() === 'today') backup.maybeAsk().catc
 
 // «Пара» и «Семья» (circles/): обмен при открытии, возврате и раз в 30 секунд на экране; новое сообщение — плашка
 circles.start();
+// Живой канал (js/live/): сервер сам говорит «в паре новое» — опрос остаётся запасным
+live.start();
 // Пуш о новом сообщении пришёл, а приложение открыто — сверка сразу (sw.js: gsl-push), без ожидания круга опроса
 navigator.serviceWorker?.addEventListener('message', (e) => {
   if (e.data?.type !== 'gsl-push') return;
