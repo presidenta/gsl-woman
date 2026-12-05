@@ -11,6 +11,9 @@
 .together__verdict.is-same { color: var(--c-score, #7fd18b); }
 .together__verdict.is-apart { color: var(--c-accent, currentColor); }
 .together__sum { margin: 0; font-weight: 600; }
+/* «Пять языков любви»: зачем (вверху) и как радовать второго (внизу) — 05.12.2026 */
+.together__why { margin: 0 0 var(--sp-2); }
+.together__tip { margin: var(--sp-2) 0 0; padding: var(--sp-2) var(--sp-3); border-left: 2px solid var(--c-gold); font-weight: 600; }
 .together__list { display: grid; gap: var(--sp-2); padding-left: 0; list-style: none; }
 .together__list li { display: flex; gap: var(--sp-2); line-height: 1.4; }
 .together__mark { flex: none; width: 1.2em; font-weight: 700; }

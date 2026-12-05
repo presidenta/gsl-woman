@@ -5,14 +5,18 @@ import * as help from '../help/help.js';
 import { content as loveContent } from '../love/love.js';
 import * as anketa from '../anketa/data.js';
 import { resultView } from '../anketa/result.js';
-import { at } from '../anketa/texts.js';
 import * as data from './share.js';
 import { gt } from './texts.js';
 
 /* ВКЛАДКА «АНКЕТЫ» В ПАРЕ (#/us → Пара → «Анкеты»; владелец 04.12.2026). Сверху вниз: «Единая анкета» — наш итог,
    «Пять языков любви» — как каждый видит себя и как его видит второй, чек-лист «7 чакр в паре» (у вас дома) —
    совпало / по-разному, «Карты рождения пары». Интим — внутри итога «Единой анкеты» (один итог, владелец 04.12.2026:
-   «анкета — она и в Африке анкета», отдельным блоком не дублируем). Сами анкеты проходят на своих экранах. */
+   «анкета — она и в Африке анкета», отдельным блоком не дублируем). Сами анкеты проходят на своих экранах.
+
+   Только итоги пары (владелец 05.12.2026: «ссылки выводят в личную анкету… чтобы действительно выводили итоги анкет,
+   которые заполнили два разных участника»): готово — итог прямо здесь, без ссылки в личную анкету; нет итога — ясно,
+   чья часть пустая; ссылка — одна, «заполнить свою», и только когда пустая твоя. Карты пары — ссылка на сами карты
+   пары (это итог). */
 
 let anketaRes = { at: 0, pair: undefined, busy: false };
 const ANKETA_FRESH_MS = 30_000;
@@ -39,11 +43,12 @@ function anketaBlock(ctx) {
     }).catch(() => { anketaRes = { ...anketaRes, at: Date.now(), busy: false }; });
   }
   const p = anketaRes.pair;
-  let body;
-  if (p?.result) body = resultView(p.result, p.name);
-  else if (p) body = h('p', { class: 'faint' }, p.filled ? at('resultsMineFirst') : at('pairWait', { name: p.name }));
-  else body = anketaRes.pair === undefined ? h('p', { class: 'faint' }, '…') : null;
-  return block(icons.check, gt('anketa.title'), body, link('#/anketa', gt('anketa.open')));
+  const title = gt('anketa.title');
+  if (p?.result) return block(icons.check, title, resultView(p.result, p.name));
+  if (p === undefined) return block(icons.check, title, h('p', { class: 'faint' }, '…'));
+  // p.filled — заполнена ли своя часть (сервер); пары у сервера ещё нет — ждём, что скажет
+  if (!p || !p.filled) return block(icons.check, title, h('p', { class: 'faint' }, gt('anketa.waitMine')), link('#/anketa', gt('anketa.fill')));
+  return block(icons.check, title, h('p', { class: 'faint' }, gt('anketa.waitTheirs', { name: p.name || data.partnerName() })));
 }
 
 /* ---------- «Пять языков любви» ---------- */
@@ -55,13 +60,18 @@ function loveBlock(name) {
   const names = (list) => list.filter(Boolean).map((k) => c?.kinds?.[k]?.name || k).join(' · ');
   const row = (label, list) => h('p', { class: 'together__row' }, h('span', { class: 'faint' }, label), h('b', {}, names(list) || '—'));
   const verdict = (m) => (m ? h('p', { class: `together__verdict is-${m}` }, gt(`love.${m}`)) : null);
-  const ready = mine && theirs;
-  if (!ready) return block(icons.heart, gt('love.title'), h('p', { class: 'faint' }, gt('love.wait')), link('#/love', gt('love.open')));
+  // Нет итога — чья часть пустая; ссылка — только на свою
+  if (!mine) return block(icons.heart, gt('love.title'), h('p', { class: 'faint' }, gt('love.waitMine')), link('#/love', gt('love.fill')));
+  if (!theirs) return block(icons.heart, gt('love.title'), h('p', { class: 'faint' }, gt('love.waitTheirs', { name })));
   const meSelf = [mine.me, mine.me2];
   const meSeen = [theirs.him, theirs.him2];
   const themSelf = [theirs.me, theirs.me2];
   const themSeen = [mine.him, mine.him2];
+  /* Итог пары по Чепмену (владелец 05.12.2026: «подумай логически, нужен ли…»): языки у партнёров и не обязаны
+     совпадать — итог в том, знает ли каждый язык второго (совпало ли «как видит» с «по анкете») и что делать: любить
+     второго на ЕГО языке. Поэтому вверху — зачем, внизу — подсказка, как радовать второго. */
   return block(icons.heart, gt('love.title'),
+    h('p', { class: 'faint together__why' }, gt('love.why')),
     h('div', { class: 'together__pair' },
       h('p', { class: 'caps together__sub' }, gt('love.mine')),
       row(gt('love.selfMine'), meSelf),
@@ -72,7 +82,7 @@ function loveBlock(name) {
       row(gt('love.selfTheirs'), themSelf),
       row(gt('love.seenTheirs'), themSeen),
       verdict(data.loveMatch(themSelf, themSeen))),
-    link('#/love', gt('love.open')));
+    names(themSelf) ? h('p', { class: 'together__tip' }, gt('love.tip', { list: names(themSelf), name })) : null);
 }
 
 /* ---------- Чек-лист «7 чакр в паре» ---------- */
@@ -85,8 +95,9 @@ function chakraGroup() {
 function chakraBlock(name) {
   const g = chakraGroup();
   const list = g ? data.chakraPairs(g.sections, data.mine().chakra, data.theirs('chakra')) : [];
-  const open = link('#/goals', gt('chakra.open'));
-  if (!list.length) return block(icons.sparkle, gt('chakra.title'), h('p', { class: 'faint' }, gt('chakra.wait')), open);
+  // Нет итога — чья часть пустая; ссылка — только на свою (чек-лист живёт в «Артефактах» → «Анкеты»)
+  if (!data.mine().chakra) return block(icons.sparkle, gt('chakra.title'), h('p', { class: 'faint' }, gt('chakra.waitMine')), link('#/goals', gt('chakra.fill')));
+  if (!list.length) return block(icons.sparkle, gt('chakra.title'), h('p', { class: 'faint' }, gt('chakra.waitTheirs', { name })));
   const L = g.labels;
   const answer = (x, v) => {
     if (x.part === 'p2') return v ? L.ans.yes : L.ans.no;
@@ -108,7 +119,7 @@ function chakraBlock(name) {
           : [h('b', {}, `${gt('chakra.you')}: ${answer(x, x.mine)}`), ' · ', h('b', {}, `${name}: ${answer(x, x.theirs)}`)]))))));
   return block(icons.sparkle, gt('chakra.title'),
     h('p', { class: 'together__sum' }, gt('chakra.sum', { n: all.length, a: same, b: all.length - same })),
-    ...folders, open);
+    ...folders);
 }
 
 /* ---------- Карты рождения ---------- */
@@ -116,11 +127,11 @@ function chakraBlock(name) {
 function chartsBlock(name) {
   const mine = data.mine().birth;
   const theirs = data.theirs('birth');
-  let body;
-  if (!mine) body = h('p', { class: 'faint' }, gt('charts.waitMine'));
-  else if (!theirs) body = h('p', { class: 'faint' }, gt('charts.waitTheirs', { name }));
-  else body = h('p', { class: 'card__text' }, gt('charts.lead'));
-  return block(icons.natal || icons.sparkle, gt('charts.title'), body, mine && theirs ? link('#/charts?pair', gt('charts.open')) : link('#/anketa', gt('anketa.open')));
+  const icon = icons.natal || icons.sparkle;
+  if (!mine) return block(icon, gt('charts.title'), h('p', { class: 'faint' }, gt('charts.waitMine')), link('#/anketa', gt('charts.fill')));
+  if (!theirs) return block(icon, gt('charts.title'), h('p', { class: 'faint' }, gt('charts.waitTheirs', { name })));
+  // Готово — ссылка на сами карты пары: это и есть итог
+  return block(icon, gt('charts.title'), h('p', { class: 'card__text' }, gt('charts.lead')), link('#/charts?pair', gt('charts.open')));
 }
 
 /** Вкладка целиком; пары нет — null. */

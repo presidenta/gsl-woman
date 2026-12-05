@@ -9,7 +9,9 @@ const RU = {
   intro: 'Каждый проходит анкеты сам — здесь ваш общий итог: что вы выбрали вместе и где видите по-разному. Разное — тема для спокойного разговора.',
   anketa: {
     title: 'Единая анкета партнёра — наш итог',
-    open: 'Открыть анкету',
+    waitMine: 'Заполни свою «Единую анкету» — и здесь появится ваш общий итог.',
+    waitTheirs: 'Общий итог появится, когда {name} заполнит свою анкету.',
+    fill: 'Заполнить свою анкету',
   },
   love: {
     title: 'Пять языков любви',
@@ -22,8 +24,11 @@ const RU = {
     same: 'Совпало ✓',
     near: 'Близко: один язык общий',
     apart: 'Видите по-разному — обсудите',
-    wait: 'Появится, когда вы оба пройдёте анкету «Пять языков любви».',
-    open: 'Открыть «Пять языков любви»',
+    why: 'Языки любви у партнёров часто разные — это нормально. Важно другое: знает ли каждый язык второго и говорит ли на нём.',
+    tip: '{list} — так {name} лучше всего чувствует твою любовь.',
+    waitMine: 'Пройди анкету «Пять языков любви» — и здесь появится, как вы знаете языки друг друга.',
+    waitTheirs: 'Итог появится, когда {name} пройдёт анкету «Пять языков любви».',
+    fill: 'Пройти свою анкету',
   },
   chakra: {
     title: 'Чек-лист «7 чакр в паре» — у вас дома',
@@ -31,8 +36,9 @@ const RU = {
     same: 'Совпало',
     apart: 'По-разному',
     you: 'Ты',
-    wait: 'Появится, когда вы оба ответите на блок «У вас дома»: «Артефакты» → «Анкеты».',
-    open: 'Открыть чек-лист',
+    waitMine: 'Ответь на блок «У вас дома» в чек-листе «7 чакр в паре» — и здесь появится, где вы совпали.',
+    waitTheirs: 'Итог появится, когда {name} ответит на блок «У вас дома».',
+    fill: 'Ответить в чек-листе',
   },
   charts: {
     title: 'Карты рождения пары',
@@ -41,6 +47,7 @@ const RU = {
     waitMine: 'Впиши свою дату рождения в «Единой анкете» — и карты пары посчитаются.',
     waitTheirs: 'Карты пары посчитаются, когда {name} впишет дату рождения в «Единой анкете».',
     fromPair: 'из «Совместных квестов»',
+    fill: 'Вписать дату рождения',
   },
   family: {
     woman: 'Вы в паре: {name} сразу станет вторым родителем — общий чат, дети и их задания у вас обоих.',
@@ -53,7 +60,9 @@ const UA = {
   intro: 'Кожен проходить анкети сам — тут ваш спільний підсумок: що ви обрали разом і де бачите по-різному. Різне — тема для спокійної розмови.',
   anketa: {
     title: 'Єдина анкета партнера — наш підсумок',
-    open: 'Відкрити анкету',
+    waitMine: 'Заповни свою «Єдину анкету» — і тут з’явиться ваш спільний підсумок.',
+    waitTheirs: 'Спільний підсумок з’явиться, коли {name} заповнить свою анкету.',
+    fill: 'Заповнити свою анкету',
   },
   love: {
     title: 'П’ять мов любові',
@@ -66,8 +75,11 @@ const UA = {
     same: 'Збіглося ✓',
     near: 'Близько: одна мова спільна',
     apart: 'Бачите по-різному — обговоріть',
-    wait: 'З’явиться, коли ви обоє пройдете анкету «П’ять мов любові».',
-    open: 'Відкрити «П’ять мов любові»',
+    why: 'Мови любові в партнерів часто різні — це нормально. Важливо інше: чи знає кожен мову другого й чи говорить нею.',
+    tip: '{list} — так {name} найкраще відчуває твою любов.',
+    waitMine: 'Пройди анкету «П’ять мов любові» — і тут з’явиться, як ви знаєте мови одне одного.',
+    waitTheirs: 'Підсумок з’явиться, коли {name} пройде анкету «П’ять мов любові».',
+    fill: 'Пройти свою анкету',
   },
   chakra: {
     title: 'Чек-лист «7 чакр у парі» — у вас вдома',
@@ -75,8 +87,9 @@ const UA = {
     same: 'Збіглося',
     apart: 'По-різному',
     you: 'Ти',
-    wait: 'З’явиться, коли ви обоє відповісте на блок «У вас вдома»: «Артефакти» → «Анкети».',
-    open: 'Відкрити чек-лист',
+    waitMine: 'Відповідай на блок «У вас вдома» в чек-листі «7 чакр у парі» — і тут з’явиться, де ви збіглися.',
+    waitTheirs: 'Підсумок з’явиться, коли {name} відповість на блок «У вас вдома».',
+    fill: 'Відповісти в чек-листі',
   },
   charts: {
     title: 'Карти народження пари',
@@ -85,6 +98,7 @@ const UA = {
     waitMine: 'Впиши свою дату народження в «Єдиній анкеті» — і карти пари порахуються.',
     waitTheirs: 'Карти пари порахуються, коли {name} впише дату народження в «Єдиній анкеті».',
     fromPair: 'зі «Спільних квестів»',
+    fill: 'Вписати дату народження',
   },
   family: {
     woman: 'Ви в парі: {name} одразу стане другим із батьків — спільний чат, діти та їхні завдання у вас обох.',
@@ -97,7 +111,9 @@ const EN = {
   intro: 'Each of you fills in the questionnaires on your own — here is your shared result: what you chose together and where you see things differently. Differences are a topic for a calm talk.',
   anketa: {
     title: 'Unified Partner Questionnaire — our result',
-    open: 'Open the questionnaire',
+    waitMine: 'Fill in your “Unified Questionnaire” — and your shared result will appear here.',
+    waitTheirs: 'Your shared result appears once {name} fills in their questionnaire.',
+    fill: 'Fill in my questionnaire',
   },
   love: {
     title: 'The Five Love Languages',
@@ -110,8 +126,11 @@ const EN = {
     same: 'A match ✓',
     near: 'Close: one language in common',
     apart: 'You see it differently — talk it over',
-    wait: 'Appears once you both complete “The Five Love Languages”.',
-    open: 'Open “The Five Love Languages”',
+    why: 'Partners often have different love languages — that is normal. What matters is whether each knows the other’s language and speaks it.',
+    tip: '{list} — this is how {name} feels your love best.',
+    waitMine: 'Take “The Five Love Languages” — and here you will see how well you know each other’s languages.',
+    waitTheirs: 'The result appears once {name} takes “The Five Love Languages”.',
+    fill: 'Take my questionnaire',
   },
   chakra: {
     title: 'Checklist “7 chakras in a couple” — at your home',
@@ -119,8 +138,9 @@ const EN = {
     same: 'Matched',
     apart: 'Different',
     you: 'You',
-    wait: 'Appears once you both answer the “At your home” block: “Artifacts” → “Questionnaires”.',
-    open: 'Open the checklist',
+    waitMine: 'Answer the “At your home” block of the “7 chakras in a couple” checklist — and here you will see where you match.',
+    waitTheirs: 'The result appears once {name} answers the “At your home” block.',
+    fill: 'Answer the checklist',
   },
   charts: {
     title: 'Birth charts of the couple',
@@ -129,6 +149,7 @@ const EN = {
     waitMine: 'Enter your date of birth in the “Unified Questionnaire” — and the couple’s charts will be calculated.',
     waitTheirs: 'The couple’s charts will be calculated once {name} enters a date of birth in the “Unified Questionnaire”.',
     fromPair: 'from “Joint quests”',
+    fill: 'Enter my date of birth',
   },
   family: {
     woman: 'You are a couple: {name} becomes the second parent right away — a shared chat, the children and their tasks for you both.',

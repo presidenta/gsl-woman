@@ -150,3 +150,14 @@ test('сервер вернул запись с переставленными �
   assert.ok(circles.sameData({ a: 1, b: { c: 2, d: [1, { e: 3, f: 4 }] } }, { b: { d: [1, { f: 4, e: 3 }], c: 2 }, a: 1 }));
   assert.ok(!circles.sameData({ a: [1, 2] }, { a: [2, 1] }), 'порядок в списке — важен');
 });
+
+test('вкладка «Анкеты» (05.12.2026): только итоги пары — ссылка в личную анкету только «заполнить свою», когда своя пустая', async () => {
+  const { readFileSync } = await import('node:fs');
+  const view = readFileSync(new URL('../js/together/view.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(view, /gt\('(anketa|love|chakra)\.open'\)/, 'ссылок «Открыть анкету» больше нет');
+  for (const k of ['anketa.fill', 'love.fill', 'chakra.fill', 'charts.fill', 'love.waitTheirs', 'chakra.waitTheirs', 'anketa.waitTheirs', 'love.tip']) assert.match(view, new RegExp(k.replace('.', '\.')), k);
+  for (const l of ['ru', 'ua', 'en']) for (const k of ['open', 'wait']) {
+    assert.equal(PACKS[l].love[k], undefined, `${l}: love.${k} убран`);
+    assert.equal(PACKS[l].chakra[k], undefined, `${l}: chakra.${k} убран`);
+  }
+});

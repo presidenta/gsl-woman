@@ -77,5 +77,7 @@ test('стыковка: экран #/anketa, стиль, страница гос
   assert.match(src('js/screens/goals/goals.js'), /#\/anketa\?result/);
   assert.match(src('js/screens/search/search.js'), /anketaLink/);
   assert.match(src('js/screens/meet/meet.js'), /anketaLink/);
-  assert.match(src('js/screens/us/us.js'), /#\/anketa\?result/);
+  // «Мы»: итог «Единой анкеты» — во вкладке «Анкеты» (together/view.js), отдельная строка-дубль убрана (владелец 05.12.2026)
+  assert.doesNotMatch(src('js/screens/us/us.js'), /#\/anketa\?result/);
+  assert.match(src('js/together/view.js'), /resultView\(p\.result/);
 });
