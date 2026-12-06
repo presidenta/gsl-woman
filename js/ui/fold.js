@@ -67,11 +67,19 @@ export function foldCard({ id, cls = '', icon, title, teaser = '', lead = '', ke
   );
   const node = h('section', { class: `card fold ${cls}${points > 0 ? ' is-done' : ''}`.trim() }, head, panel);
 
-  function apply() {
+  /* Вид (класс, подписи, inert) — СРАЗУ при создании, а не в микрозадаче. Раньше карточка строилась закрытой, а
+     раскрывалась после отрисовки: при каждой перерисовке экрана (сообщение партнёра, запись с сервера) все открытые
+     карточки схлопывались и заново плавно раскрывались полсекунды, прокрутка прыгала 1616 → 1127 → 1778 — экран
+     «переписывался» на глазах (владелец 06.12.2026: «экран опять дёргается»). Создана уже раскрытой — перехода нет. */
+  function paint() {
     node.classList.toggle('is-open', open);
     head.setAttribute('aria-expanded', String(open));
     head.setAttribute('aria-label', `${title}: ${open ? t('fold.close') : t('fold.open')}`);
     inner.inert = !open;
+  }
+
+  function apply() {
+    paint();
     onToggle?.(open);
   }
 
@@ -80,6 +88,8 @@ export function foldCard({ id, cls = '', icon, title, teaser = '', lead = '', ke
     remember(id, open);
     apply();
   });
-  queueMicrotask(apply);
+  paint();
+  // onToggle «сразу при создании» — по-прежнему после возврата карточки: вызывающий ещё должен получить thumb
+  queueMicrotask(() => onToggle?.(open));
   return { node, thumb, isOpen: () => open };
 }
