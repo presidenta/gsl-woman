@@ -10,7 +10,9 @@ import * as media from '../../media/photos.js';
 import { usedPhotoIds } from '../../media/used.js';
 
 /* ФОРМА ЗАПИСИ — нижний лист. Одна форма на все случаи:
-   - задание дня: уровень + четыре вопроса (что получилось, с каким мужчиной, что произошло, как);
+   - задание дня: уровень + ДВА вопроса (владелец 06.12.2026: «пять разделов пугают, оставь максимум два, один — со
+     звёздочкой»): «Реакция» — обязательный, красная звёздочка; «Что у меня вышло» — свободный, в нём всё остальное
+     (что сделала, как было, что почувствовала). Кто он — в подсказке к реакции, отдельного поля нет;
    - свободный поток: то же плюс выбор, какое из упражнений недели делала;
    - седьмой день: «главное за неделю» и «что обсудить на созвоне», без уровня.
    Во всех — фото (до шести, камера или галерея: js/media/).
@@ -63,18 +65,26 @@ export function openEntry({ day, kind, exercises = [], levels = null, entry = nu
   const isCall = kind === 'call';
   const questions = isCall
     ? [['worked', 'callWorked', 'callWorkedPh'], ['happened', 'callHappened', 'callHappenedPh']]
-    : [['worked', 'worked', 'workedPh'], ['man', 'man', 'manPh'], ['reaction', 'reaction', 'reactionPh'], ['happened', 'happened', 'happenedPh'], ['how', 'how', 'howPh']];
+    : [['reaction', 'reaction', 'reactionPh'], ['worked', 'worked', 'workedPh']];
+
+  /* Старые записи были из пяти полей: «что произошло» и «как именно» переезжают в «Что у меня вышло» (одним текстом),
+     старые поля при сохранении очищаются. «С кем» (man) в форме больше нет — у старых записей остаётся как было. */
+  const oldText = (key) => {
+    if (!entry || isCall || key !== 'worked') return entry?.[key] || '';
+    return ['worked', 'happened', 'how'].map((k) => (entry[k] || '').trim()).filter(Boolean).join('\n\n');
+  };
 
   const controls = {};
   const nodes = {};
   for (const [key, label, ph] of questions) {
     const f = field({
-      label: t(`entry.${label}`),
+      label: key === 'reaction' ? [t(`entry.${label}`), h('span', { class: 'field__req', 'aria-hidden': 'true' }, ' *')] : t(`entry.${label}`),
+      required: key === 'reaction' || undefined,
       placeholder: t(`entry.${ph}`),
-      multiline: key !== 'man',
+      multiline: true,
       rows: 3,
-      maxlength: key === 'man' ? 120 : 2000,
-      value: entry?.[key] || '',
+      maxlength: 2000,
+      value: oldText(key),
     });
     controls[key] = f.control;
     nodes[key] = f.node;
@@ -98,6 +108,7 @@ export function openEntry({ day, kind, exercises = [], levels = null, entry = nu
     }
     const fields = {};
     for (const key of Object.keys(controls)) fields[key] = controls[key].value;
+    if (!isCall) { fields.happened = ''; fields.how = ''; } // уехали в «Что у меня вышло» (см. oldText)
     const level = isCall ? 'full' : draft.level;
     if (entry) journal.update(entry.id, { ...fields, level, exercise: draft.exercise, photos: draft.photos });
     else journal.add({ day, kind, exercise: kind === 'flow' ? draft.exercise : null, level, photos: draft.photos, ...fields });

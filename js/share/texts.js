@@ -43,6 +43,10 @@ const RU = {
   retakeQuiz: 'Пройти «Пять языков любви» ещё раз',
   edit: 'Изменить данные рождения',
   joinSend: 'Отправить заявку',
+  myTitle: 'Моя анкета',
+  myLead: 'То же, что увидит гость: дата, время и город рождения — как в «Про меня», — и анкета «Пять языков любви» о себе. По дате приложение считает мои карты.',
+  myQuiz: 'Пройти «Пять языков любви» о себе',
+  toAnswers: 'Смотреть ответы',
 };
 
 const UA = {
@@ -84,6 +88,10 @@ const UA = {
   retakeQuiz: 'Пройти «П’ять мов любові» ще раз',
   edit: 'Змінити дані народження',
   joinSend: 'Надіслати заявку',
+  myTitle: 'Моя анкета',
+  myLead: 'Те саме, що побачить гість: дата, час і місто народження — як у «Про мене», — і анкета «П’ять мов любові» про себе. За датою застосунок рахує мої карти.',
+  myQuiz: 'Пройти «П’ять мов любові» про себе',
+  toAnswers: 'Дивитися відповіді',
 };
 
 const EN = {
@@ -125,6 +133,10 @@ const EN = {
   retakeQuiz: 'Take “The Five Love Languages” again',
   edit: 'Change birth data',
   joinSend: 'Send the request',
+  myTitle: 'My questionnaire',
+  myLead: 'The same as your guest will see: date, time and city of birth — as in “About me” — and “The Five Love Languages” about yourself. From the date the app calculates my charts.',
+  myQuiz: 'Take “The Five Love Languages” about myself',
+  toAnswers: 'See the answers',
 };
 
 export const PACKS = { ru: RU, ua: UA, en: EN };

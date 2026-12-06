@@ -5,17 +5,27 @@ import * as router from '../core/router.js';
 import * as people from '../charts/people.js';
 import { at } from '../anketa/texts.js';
 import * as data from './data.js';
+import * as anketaData from '../anketa/data.js';
+import { formView } from '../anketa/form.js';
+import { request } from '../account/session.js';
 import { st } from './texts.js';
 
-/* ЭКРАН «КАРТЫ РОЖДЕНИЯ И ЯЗЫКИ ЛЮБВИ» (#/about; #/about?result — сразу к ответам). Тот же порядок, что у «Единой
-   анкеты партнёра» (screens/anketa/): «Отправить анкету» ссылкой → ответы по разделам с переносом и «Убрать из
-   списка». У человека в ответах — данные рождения и языки любви; «Открыть карты рождения» кладёт его в «Карты
+/* ЭКРАН «КАРТЫ РОЖДЕНИЯ И ЯЗЫКИ ЛЮБВИ». Два разных экрана, по двум плашкам «Анкет» (владелец 06.12.2026: «в двух плашках
+   одно и то же, а анкеты нет»):
+     #/about          — сама анкета: «Отправить анкету» ссылкой и «Моя анкета» (данные рождения как в «Про меня» +
+                        «Пять языков любви» о себе);
+     #/about?result   — только ответы по разделам с переносом и «Убрать из списка».
+   У человека в ответах — данные рождения и языки любви; «Открыть карты рождения» кладёт его в «Карты
    рождения» в тот же раздел — там приложение само считает Пифагора, Матрицу Ладини и Human Design. */
 
 let results = null; // последний ответ сервера — без мигания при перерисовке
 let loading = false;
 let pulledAt = 0;
+let mineAt = 0;
 const openPeople = new Set();
+const openMine = new Set(['birth']); // «Моя анкета»: данные рождения раскрыты
+
+const isResult = () => location.hash.includes('?result');
 
 async function share() {
   try {
@@ -129,16 +139,38 @@ function answersCard(ctx) {
     }
   }
   return h('section', { class: 'card anketa-results', id: 'share-results' },
-    h('h2', { class: 'card__title' }, st('answersTitle')),
     h('p', { class: 'card__text' }, st('answersLead')),
     ...body);
 }
 
+/** «Моя анкета» — то, что заполняет гость: данные рождения (те же поля и хранилище, что в «Про меня») и языки любви о себе. */
+function mineCard(ctx) {
+  const form = anketaData.formOf(ctx.lang);
+  return h('section', { class: 'card anketa-mine' },
+    h('h2', { class: 'card__title' }, st('myTitle')),
+    h('p', { class: 'card__text' }, st('myLead')),
+    form ? formView(form, {
+      only: ['birth'], get: anketaData.get, set: anketaData.set, open: openMine, lang: ctx.lang,
+      geo: async (q) => (await request(`/api/geo/places?q=${encodeURIComponent(q)}&lang=${ctx.lang}`)).places || [],
+      save: async () => { try { await anketaData.send(true); } catch { /* без сети — уйдёт позже */ } },
+    }) : null,
+    h('a', { class: 'btn btn--ghost btn--block', href: '#/love' }, st('myQuiz')));
+}
+
 export function render(view, ctx) {
+  // «Моя анкета»: данные рождения — с сервера, раз в заход
+  if (!isResult() && Date.now() - mineAt > 30000) {
+    mineAt = Date.now();
+    anketaData.pull().then((changed) => { if (changed) ctx.rerender(); }).catch(() => {});
+  }
   // Раз в заход на экран — свериться с сервером
-  if (Date.now() - pulledAt > 30000) {
+  if (isResult() && Date.now() - pulledAt > 30000) {
     pulledAt = Date.now();
     load(ctx);
+  }
+  if (isResult()) {
+    add(view, h('h1', { class: 'screen-title' }, st('answersTitle')), answersCard(ctx));
+    return;
   }
   add(view,
     h('h1', { class: 'screen-title' }, st('title')),
@@ -149,6 +181,6 @@ export function render(view, ctx) {
       h('div', { class: 'card__actions' },
         h('button', { type: 'button', class: 'btn btn--gold', onclick: share }, st('sendBtn')),
         h('button', { type: 'button', class: 'btn btn--ghost', onclick: copy }, st('copyBtn')))),
-    answersCard(ctx));
-  if (location.hash.includes('?result')) requestAnimationFrame(() => view.querySelector('#share-results')?.scrollIntoView({ block: 'start' }));
+    mineCard(ctx),
+    h('a', { class: 'btn btn--ghost btn--block share-to-answers', href: '#/about?result' }, st('toAnswers')));
 }

@@ -31,3 +31,12 @@ test('«Карты рождения и языки любви»: стыковка
   // в «Карты рождения» — один раз: человек помнит, по какой ссылке пришёл
   assert.match(src('js/charts/people.js'), /shareId/);
 });
+
+test('«Карты рождения и языки любви»: анкета и ответы — два разных экрана, а не одно и то же в двух плашках (06.12.2026)', () => {
+  const screen = src('js/share/screen.js');
+  assert.match(screen, /const isResult = \(\) => location\.hash\.includes\('\?result'\)/);
+  // в режиме ответов — только ответы, без отправки и «Моей анкеты»
+  assert.match(screen, /if \(isResult\(\)\) \{\s*add\(view, h\('h1'[^;]*answersCard\(ctx\)\);\s*return;/);
+  assert.match(screen, /mineCard\(ctx\)/);
+  for (const pack of Object.values(PACKS)) for (const k of ['myTitle', 'myLead', 'myQuiz', 'toAnswers']) assert.ok(pack[k], k);
+});

@@ -1,6 +1,7 @@
 // Тексты интерфейса двух частей GSL (W+M)⁺: во всех трёх языках обеих частей одни и те же ключи, ничего не забыто.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import ru from '../js/texts/woman/ru.js';
 import ua from '../js/texts/woman/ua.js';
 import en from '../js/texts/woman/en.js';
@@ -119,6 +120,18 @@ test('тексты интерфейса обеих частей — только
   for (const [name, data] of Object.entries(SETS)) {
     for (const [where, text] of allStrings(data)) {
       assert.ok(!NEGATIVE[langOf(name)].test(text), `${name}: ${where}: «${text}»`);
+    }
+  }
+});
+
+test('форма записи (06.12.2026): два поля — «Реакция» (обязательное, со звёздочкой) и «Что у меня вышло»; подсказки есть у всех шести частей', async () => {
+  const src = readFileSync(new URL('../js/screens/entry/entry-sheet.js', import.meta.url), 'utf8');
+  assert.match(src, /\[\['reaction', 'reaction', 'reactionPh'\], \['worked', 'worked', 'workedPh'\]\]/);
+  assert.match(src, /field__req/);
+  for (const side of ['woman', 'man']) {
+    for (const lang of ['ru', 'ua', 'en']) {
+      const e = (await import(`../js/texts/${side}/${lang}.js`)).default.entry;
+      for (const k of ['worked', 'workedPh', 'reaction', 'reactionPh', 'reactionNeeded']) assert.ok(e[k] && e[k].trim(), `${side}/${lang} ${k}`);
     }
   }
 });

@@ -141,6 +141,13 @@
   color: var(--c-gold);
 }
 
+/* Красная звёздочка «обязательно» у подписи (владелец 06.12.2026); сам цвет — тот же красный, что у флагов */
+.field__req {
+  display: inline-block;
+  color: var(--c-red-flag);
+  font-weight: 700;
+}
+
 .field--key.is-invalid .textarea {
   border-color: var(--c-rose);
   box-shadow: 0 0 0 3px rgba(var(--rgb-rose), 0.18);

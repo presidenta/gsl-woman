@@ -3,3 +3,8 @@
 .share-cap { margin: var(--sp-3) 0 2px; font-size: var(--fs-xs); }
 .share-love .card__text { margin: 0; }
 .share-open { margin-top: var(--sp-3); }
+
+/* «Моя анкета» и переход к ответам (06.12.2026): отступы кнопок от текста и друг от друга */
+.anketa-mine { display: grid; gap: var(--sp-3); }
+.anketa-mine .card__text { margin: 0; }
+.share-to-answers { margin-top: var(--sp-4); }
