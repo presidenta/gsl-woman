@@ -39,3 +39,6 @@
 .womanplus__input { flex: 1; min-width: 0; }
 .womanplus__add { min-width: 44px; padding: 0; display: grid; place-items: center; }
 .womanplus__add svg { width: 18px; height: 18px; }
+
+/* Раздел дня без единой карточки (карточки — живые блоки, ui/live.js: пустой раздел может наполниться позже) не виден */
+.day-section:not(:has(> :not(.day-section__title))) { display: none; }

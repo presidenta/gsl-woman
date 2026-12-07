@@ -180,7 +180,9 @@ function schedulePush() {
 function setList(list) {
   const me = current()?.userId || null;
   const prev = read(LIST, null);
-  const next = { userId: me, list };
+  // Номер версии контура растёт с каждым сообщением, а читается только при сверке — по свежему ответу сервера (refresh).
+  // В хранилище его не кладём: иначе «список контуров» менялся бы на каждое сообщение и будил всё, что показывает участников.
+  const next = { userId: me, list: list.map(({ version, ...circle }) => circle) };
   if (JSON.stringify(prev) !== JSON.stringify(next)) write(LIST, next);
   // Контура больше нет (вышли из пары) — его записи с телефона уходят
   const data = dataState();

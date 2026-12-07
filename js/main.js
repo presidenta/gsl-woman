@@ -1,6 +1,8 @@
 import { h, svg, mount } from './core/dom.js';
 import { t, setLang } from './core/i18n.js';
-import { subscribe } from './core/store.js';
+import { subscribe, track, untracked } from './core/store.js';
+import { live as liveBlock, watching } from './ui/live.js'; // кусок экрана, который обновляется сам, когда меняются его данные
+import { busy } from './core/busy.js'; // занят ли человек экраном: печатает, листает, выделяет (core/busy.js)
 import * as backup from './backup/index.js';
 import { isoDate, programDay } from './core/dates.js';
 import * as photos from './photos/photos.js';
@@ -124,11 +126,15 @@ let gate = { mode: 'form', message: '' };
 
 function context() {
   // Пара идёт день в день: вошедший в пару берёт дату старта того, кто её создал (js/pace/)
-  pace.apply();
-  // Календарь цикла (js/cycle/): у женщины в паре — копия её дней в паре; кружок в шапке — сегодняшнее число
-  cycle.share();
-  together.share();
-  cycle.paint();
+  // Это действия, а не чтение для экрана: они сами пишут в хранилище (и тем будят экран, если что-то изменилось),
+  // поэтому их чтение не записывается в список того, что показывает экран (core/store.js: untracked)
+  untracked(() => {
+    pace.apply();
+    // Календарь цикла (js/cycle/): у женщины в паре — копия её дней в паре; кружок в шапке — сегодняшнее число
+    cycle.share();
+    together.share();
+    cycle.paint();
+  });
   const s = settings.get();
   const todayIso = isoDate();
   // Листаемый стрелками день (js/preview/): у администратора — любой, у человека — 7 дней назад, на «Сегодня»
@@ -181,7 +187,7 @@ function buildShell() {
     )),
   );
   const app = h('div', { class: 'app' },
-    h('header', { class: 'app-header' }, back, who, h('span', { class: 'spacer' }), brand, news.decorate(cycle.headerButton()), keysButton(settings.get().profile), us, gear),
+    h('header', { class: 'app-header' }, back, who, h('span', { class: 'spacer' }), brand, liveBlock(() => news.decorate(cycle.headerButton())), keysButton(settings.get().profile), us, gear),
     view,
     nav,
   );
@@ -319,11 +325,18 @@ function drawGate() {
   });
 }
 
+/* Что экран читал из хранилища при последней отрисовке (кроме живых блоков — у них свой список, ui/live.js).
+   null — неизвестно (экран входа, «Кто ты?», первая настройка): тогда на любую запись с сервера перерисовка, как раньше.
+   Запись с сервера в ключ, которого здесь нет, экран не трогает вовсе (см. subscribe ниже). */
+let bodyKeys = null;
+
 function draw() {
   // Рисуем сейчас — отложенная перерисовка с сервера уже не нужна
   clearTimeout(quietTimer);
   quietTimer = null;
-  const ctx = context();
+  bodyKeys = null;
+  const read = track(context);
+  const ctx = read.value;
   // Часть по полу из сессии: цвет и тексты — до всего остального. Сменилась — своя программа и свои данные
   if (side.follow(ctx.account) && ctx.account && !side.needsChoice(ctx.account)) {
     loadProgram();
@@ -370,6 +383,27 @@ function draw() {
   const keep = keepOpen.snapshot(shell?.view);
   // Перед заменой экрана — модули с собственной прокруткой (лента чата) запоминают, где человек (circles/chat-view.js)
   dispatchEvent(new Event('gsl:before-draw'));
+  // Всё, что читается при сборке каркаса и экрана, записывается: от этого зависит, будить ли экран записью с сервера
+  const built = track(() => drawView(ctx, keep));
+  bodyKeys = new Set([...read.keys, ...built.keys]);
+  // Пришли из «Кванта» за значком — лист с кнопкой, как только вход и первая настройка позади
+  install.offerIfRequested();
+}
+
+/* Кружок «Мы» (пара, семья, дети) — красная точка у кнопки в шапке. Обновляется на месте и отдельно от экрана: новое
+   сообщение должно зажечь точку, а не пересобирать страницу. Её чтение никому не записывается — точка сама следит. */
+function paintChrome() {
+  if (!shell?.us.isConnected) return;
+  untracked(() => {
+    const unread = circles.unread();
+    const kids = kidAlerts();
+    const dot = shell.us.querySelector('.us-btn__dot');
+    dot.hidden = !unread.length && !kids.total;
+    dot.classList.toggle('is-urgent', !!kids.total || unread.some((u) => u.msg.data?.signal === 'urgent'));
+  });
+}
+
+function drawView(ctx, keep) {
   shell = buildShell();
   const name = router.currentRoute() || router.routeName();
   const screen = { today, journal: journalScreen, path, goals: goalsScreen, settings: settingsScreen, love: loveScreen, meet: meetScreen, search: searchScreen, help: helpScreen, archive: archiveScreen, redflag: redflagScreen, sos: sosScreen, intim: intimScreen, us: usScreen, anketa: anketaScreen, honest: honestScreen, about: aboutScreen, charts: chartsScreen }[name] || today;
@@ -383,11 +417,7 @@ function draw() {
   if (shell.who) shell.who.hidden = sub;
   shell.gear.hidden = name === 'settings';
   shell.us.hidden = name === 'us';
-  const unread = circles.unread();
-  const kids = kidAlerts();
-  const dot = shell.us.querySelector('.us-btn__dot');
-  dot.hidden = !unread.length && !kids.total;
-  dot.classList.toggle('is-urgent', !!kids.total || unread.some((u) => u.msg.data?.signal === 'urgent'));
+  paintChrome();
   for (const a of shell.nav.querySelectorAll('.app-nav__item')) {
     if (a.dataset.route === name) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
@@ -401,8 +431,6 @@ function draw() {
   listen.decorate(name, shell.view); // там же — кнопки «Слушать» у книг и глав; ушли с экрана — чтение стоп
   foldEnd.decorate(shell.view); // и конец у каждого раздела: золотая черта и «Свернуть» внизу (js/fold-end/)
   keepOpen.restore(shell.view, keep);
-  // Пришли из «Кванта» за значком — лист с кнопкой, как только вход и первая настройка позади
-  install.offerIfRequested();
 }
 
 /* Перерисовка после изменений в хранилище. Пока открыт лист записи — откладываем: под ним
@@ -439,7 +467,14 @@ subscribe((key, meta) => {
   // Раскрыта ли карточка (ui/fold.js) — вид, его карточка меняет сама, плавно; перерисовка оборвала бы движение
   // Черновик новой цели (goals/draft.js) пишется на каждую букву — строку ввода перерисовка оборвала бы
   if (key === 'reminders-sent' || key === 'sync' || key === 'photo-sync' || key === 'fold' || key === 'goal-draft') return;
-  // Пришло с сервера (сообщение, правка с другого телефона) — подождать, пока человек не занят (ниже)
+  /* Кто читает этот ключ? Само приложение целиком — сообщение партнёра, правка с другого телефона, своё нажатие: правило
+     одно для всех записей (ui/live.js). Экран читал ключ сам — перерисовка. Ключ читает только живой блок — блок
+     обновит себя сам, экран не трогается (ни шапка, ни поле ввода, ни анимации). Ключ не читает никто из тех, кого мы
+     знаем, — перерисовка, как раньше: вдруг запись служит сигналом, а читает её память модуля. */
+  paintChrome(); // кружок «Мы» — на месте, без перерисовки
+  const screenReads = bodyKeys === null || key === '*' || bodyKeys.has(key);
+  if (!screenReads && watching(key)) return;
+  // Свои нажатия рисуются сразу; пришедшее с сервера ждёт, пока человек не занят (ниже)
   if (meta?.server) scheduleQuietDraw();
   else scheduleDraw();
 });
@@ -448,25 +483,12 @@ subscribe((key, meta) => {
    кнопки с большим опозданием»). Свои нажатия рисуются сразу. А новое с сервера ждёт, пока человек: печатает в поле
    (кроме поля чата — там новое сообщение видно сразу), выбирает в списке, держит палец или кнопку мыши, листает
    (секунду после последней прокрутки) или выделяет текст. Отпустил — экран обновится один раз. */
-let pointerDown = false;
-let lastScrollAt = 0;
 let quietTimer = null;
-addEventListener('pointerdown', () => { pointerDown = true; }, true);
-for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => { pointerDown = false; }, true);
-for (const ev of ['scroll', 'wheel', 'touchmove']) addEventListener(ev, () => { lastScrollAt = Date.now(); }, { capture: true, passive: true });
-
-function userBusy() {
-  const a = document.activeElement;
-  if (a && a !== document.body && a.matches('input, textarea, select, [contenteditable="true"]') && !a.closest('[data-live]')) return true;
-  if (pointerDown || Date.now() - lastScrollAt < 1000) return true;
-  const sel = globalThis.getSelection?.();
-  return !!(sel && !sel.isCollapsed && String(sel).trim());
-}
 
 function scheduleQuietDraw() {
   if (quietTimer) return;
   const attempt = () => {
-    if (userBusy()) { quietTimer = setTimeout(attempt, 400); return; }
+    if (busy()) { quietTimer = setTimeout(attempt, 400); return; }
     quietTimer = null;
     scheduleDraw();
   };

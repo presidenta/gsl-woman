@@ -27,8 +27,36 @@ function storage() {
 
 let backend = storage();
 
+/* УЧЁТ ПРОЧИТАННОГО. Блок экрана, пока строится, читает ключи — и хранилище запоминает какие. Так экран узнаёт, что
+   именно показывает: запись в ключ, которого блок не читал, блока не касается (js/ui/live.js, main.js). Учёт
+   автоматический — никто не перечисляет зависимости руками и не может забыть одну из них. Вложенный блок собирает
+   ключи в свой набор, а не во внешний. */
+const scopes = [];
+
+/** Выполнить fn и вернуть { value, keys }: что вернула и какие ключи при этом прочитала. */
+export function track(fn) {
+  const keys = new Set();
+  scopes.push(keys);
+  try {
+    return { value: fn(), keys };
+  } finally {
+    scopes.pop();
+  }
+}
+
+/** Выполнить fn, не записывая прочитанное ни в чей набор: действие само следит за своими изменениями. */
+export function untracked(fn) {
+  scopes.push(null);
+  try {
+    return fn();
+  } finally {
+    scopes.pop();
+  }
+}
+
 /** Прочитать значение; нет или испорчено — fallback. */
 export function read(key, fallback = null) {
+  scopes[scopes.length - 1]?.add(key);
   const full = STORAGE_PREFIX + key;
   let raw = null;
   if (backend) {

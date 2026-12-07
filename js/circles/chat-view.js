@@ -8,6 +8,7 @@ import { awardCard } from '../kids/family-dream.js';
 import { kt } from '../kids/texts.js';
 import { canRecord, startRecording, preparePhoto, newMediaId, MAX_RECORD_MS } from './media.js';
 import { reactionsRow, quickReplies, thanksMeter, councilCard } from './chat-extras.js';
+import { live, liveList } from '../ui/live.js';
 
 /* ЧАТ ПАРЫ И СЕМЕЙНЫЙ ЧАТ (владелец 13.11.2026: «отдельный чат, где люди понимают, что это написал их самый близкий
    человек или ребёнок; всё по делу»; ТЗ раздел 4). Сверху — быстрые сигналы (помощь, поддержка, срочно, спасибо,
@@ -18,8 +19,10 @@ import { reactionsRow, quickReplies, thanksMeter, councilCard } from './chat-ext
    файл уходит на сервер семьи (circles/media.js), сообщение ссылается на него. Микрофон: нажал — пошла запись
    (до 2 минут), «Отправить» или «Отмена». Фото: выбрал из галереи или снял — ужимается и уходит.
 
-   Экран перерисовывается, когда приходит новое: набранный текст, фокус поля, идущая запись и играющее голосовое
-   переживают перерисовку (состояние — здесь, вне отрисовки). */
+   Лента — живой список (ui/live.js: liveList): приходит новое сообщение — в ленту добавляется ОДНА строка; шапка,
+   поле ввода, фокус, набранный текст, идущая запись, играющее голосовое и загруженные картинки не трогаются вовсе (владелец
+   06.12.2026: «экран дёргается и переписывается»). Состояние, которое переживает перерисовку экрана целиком (смена
+   вкладки, языка), по-прежнему хранится здесь, вне отрисовки. */
 
 export const SIGNALS = ['help', 'support', 'urgent', 'thanks', 'idea'];
 const SIGNAL_ICON = { help: icons.bell, support: icons.heart, urgent: icons.bell, thanks: icons.sparkle, idea: icons.sun };
@@ -243,7 +246,6 @@ async function finishRecording(api, rerender) {
    В семейном чате вместе с сообщениями идут дела семьи (kids/tasks-view.js): «＋ Дело», «Беру», звёзды. */
 export function chatView(circle, api = familyApi(circle)) {
   const family = circle.kind === 'family';
-  const list = [...api.items('msg'), ...(family ? [...api.items('task'), ...api.items('award')] : [])].sort((a, b) => atOf(a).localeCompare(atOf(b)));
   // Прочитано — после отрисовки: запись в хранилище посреди отрисовки перерисовала бы экран ещё раз
   queueMicrotask(() => api.markSeen?.());
 
@@ -254,16 +256,44 @@ export function chatView(circle, api = familyApi(circle)) {
   const wasTop = was ? was.top : 0;
   const feed = h('ol', { class: 'chat__feed', 'data-circle': circle.id });
   feed.addEventListener('scroll', () => rememberFeed(feed), { passive: true });
-  let day = null;
-  for (const m of list.slice(-200)) {
-    const d = (m.data?.at || m.updatedAt).slice(0, 10);
-    if (d !== day) {
-      day = d;
-      feed.append(h('li', { class: 'chat__day caps' }, formatDate(d)));
+  // Подпись строки — всё, от чего она зависит: данные сообщения, чьё оно, реакции под ним. Не изменилась — узел остаётся
+  // (играет голосовое, загружена картинка, открыто поле правки). «Правится ли сейчас» в подпись не входит: поле правки
+  // строка открывает и закрывает на месте (editBox).
+  // Дело семьи зависит ещё от «сделано» и дел детей (ok, deed), награда — от имён (кто и кому): всё это в подписи
+  const slim = (list) => list.map((x) => [x.id, x.author, x.updatedAt, x.deletedAt, x.data]);
+  const sigOf = (m) => JSON.stringify([m.kind, m.id, m.author, m.updatedAt, m.deletedAt, m.data, api.name?.(m.author),
+    m.kind === 'task' ? [slim(api.items('ok')), slim(api.items('deed'))] : null,
+    m.kind === 'award' ? [api.name?.(m.data?.by), api.name?.(m.data?.to)] : null,
+    m.kind === 'msg' ? api.items('react').filter((r) => r.data.msg === m.id).map((r) => [r.id, r.author, r.data.emoji]) : null]);
+  const rowsOf = () => {
+    const all = [...api.items('msg'), ...(family ? [...api.items('task'), ...api.items('award')] : [])].sort((a, b) => atOf(a).localeCompare(atOf(b)));
+    const rows = [];
+    let day = null;
+    for (const m of all.slice(-200)) {
+      const d = (m.data?.at || m.updatedAt).slice(0, 10);
+      if (d !== day) {
+        day = d;
+        rows.push({ key: `day:${d}`, sig: d, make: () => h('li', { class: 'chat__day caps' }, formatDate(d)) });
+      }
+      rows.push({
+        key: `${m.kind || 'msg'}:${m.id}`,
+        sig: sigOf(m),
+        make: () => (m.kind === 'task' ? taskCard(api, m) : m.kind === 'award' ? awardCard(api, m) : bubble(circle, m, api)),
+      });
     }
-    feed.append(m.kind === 'task' ? taskCard(api, m) : m.kind === 'award' ? awardCard(api, m) : bubble(circle, m, api));
-  }
-  if (!list.length) feed.append(h('li', { class: 'chat__empty faint' }, t('us.chat.empty')));
+    if (!all.length) rows.push({ key: 'empty', sig: '', make: () => h('li', { class: 'chat__empty faint' }, t('us.chat.empty')) });
+    return rows;
+  };
+  // Новое пришло, пока человек читал ленту: он останется на месте; был внизу (или только что отправил своё) — увидит новое
+  let built = false;
+  liveList(feed, rowsOf, (apply) => {
+    const bottom = built && feed.scrollHeight - feed.scrollTop - feed.clientHeight < 60;
+    const top = feed.scrollTop;
+    apply();
+    if (!built) { built = true; return; } // первая сборка: прокрутку ставит код ниже, когда лента уже на экране
+    feed.scrollTop = bottom || stickNext ? feed.scrollHeight : top;
+    stickNext = false;
+  });
 
   const input = h('textarea', { class: 'textarea chat__input', rows: '2', maxlength: String(MAX), placeholder: t('us.chat.ph'), 'aria-label': t('us.chat.ph') });
   input.value = drafts[circle.id] || '';
@@ -349,9 +379,9 @@ export function chatView(circle, api = familyApi(circle)) {
       quick),
     composer,
     // Семейный совет недели — только в семье (chat-extras.js)
-    family && api.role !== 'child' ? councilCard(api) : null,
+    family && api.role !== 'child' ? live(() => councilCard(api)) : null,
     feed,
-    api.role === 'child' ? null : thanksMeter(api),
+    api.role === 'child' ? null : live(() => thanksMeter(api)),
     quickReplies((text) => send(api, text)),
     api.role === 'child' ? null : h('div', { class: 'chat__starters', role: 'group', 'aria-label': t('us.chat.startersTitle') },
       ...STARTERS.map((k) => h('button', {

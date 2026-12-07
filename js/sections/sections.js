@@ -5,6 +5,7 @@ import * as settings from '../settings/settings.js';
 import * as side from '../side/side.js';
 import { icons } from '../ui/icons.js';
 import { foldCard } from '../ui/fold.js';
+import { live } from '../ui/live.js';
 import { bizFor } from '../profile/profile.js';
 import { KEGEL_KEY, STEPS_KEY } from '../habits/logs.js';
 import { NIGHT_KEY_NAME } from '../water/water-log.js';
@@ -107,7 +108,10 @@ export function sectionButtons(ctx, available) {
     entries — [{ id, build }]: build() отдаёт карточку или null, если сегодня её нет. Невыбранное даже не строится. */
 export function sectionBlock(ctx, key, entries) {
   if (!state(ctx.settings)[key]) return null;
-  const cards = entries.filter((e) => picked(key, e.id, ctx.settings)).map((e) => e.build()).filter(Boolean);
+  // Каждая карточка — живой блок (ui/live.js): пришло новое от партнёра — обновляется она одна, соседи и анимации не
+  // трогаются. Раздел без карточек не пропадает из разметки, а прячется стилем (sections.css): карточка может
+  // появиться позже, когда придут данные, и ей нужно место.
+  const cards = entries.filter((e) => picked(key, e.id, ctx.settings)).map((e) => live(e.build));
   if (!cards.length) return null;
   return h('div', { class: `stack day-section day-section--${key}` },
     h('p', { class: 'caps day-section__title' }, svg(ICON[key], 'day-section__icon'), t(`sections.${key}`)),

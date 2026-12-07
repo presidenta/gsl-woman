@@ -26,6 +26,7 @@ import { voiceCheck } from '../../voice-check/voice-check.js';
 import { remindNudge } from '../../reminders/nudge.js';
 import * as settingsStore from '../../settings/settings.js';
 import { usCard } from '../../circles/today-card.js';
+import { live } from '../../ui/live.js';
 import { talkCard, talkDone } from '../../circles/talk.js';
 import { thanksCard, thanksDone } from '../../thanks/thanks.js';
 import { weekendCard, intimDone } from '../../intim/weekend.js';
@@ -592,7 +593,7 @@ export function render(view, ctx) {
       // Напоминания выключены, а включить их можно — красная плашка сразу под шапкой (js/reminders/nudge.js, 25.11.2026)
       remindNudge(ctx),
       // Новое от близкого (пара, семья) — сразу на виду; «Срочно» — красным
-      usCard(),
+      live(usCard),
       catchUp(ctx, summary),
       // Стакан тёплой воды — сразу после пробуждения (js/water/README.md)
       waterCard(ctx),
