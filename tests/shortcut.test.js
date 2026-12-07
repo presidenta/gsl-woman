@@ -49,3 +49,12 @@ test('закладки: у раздела — свой адрес без «от�
   for (const r of ['archive', 'help', 'goals', 'anketa', 'love', 'intim', 'charts', 'sos']) assert.ok(isReading(r), r);
   assert.ok(!isReading('today') && !isReading('settings'));
 });
+
+test('закладки (317): в книге их много — ключ с местом; свежая золотая, прежние прозрачные; копирование не запрещено', () => {
+  const src = readFileSync(new URL('../js/shortcut/bookmarks.js', import.meta.url), 'utf8');
+  assert.match(src, /const key = `\$\{id \? `\$\{hash\}#\$\{id\}` : hash\}@\$\{at\}`/); // книга + место, а не одна на книгу
+  assert.match(src, /classList\.toggle\('is-old'/);
+  const css = readFileSync(new URL('../js/shortcut/shortcut.css', import.meta.url), 'utf8');
+  assert.match(css, /\.bm-ribbon\.is-old::before/);
+  assert.doesNotMatch(css, /user-select:\s*none/); // выделить и скопировать текст можно
+});

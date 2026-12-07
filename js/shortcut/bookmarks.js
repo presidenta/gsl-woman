@@ -7,14 +7,14 @@ import { ST } from './texts.js';
 /* ЗАКЛАДКИ (владелец 28.11.2026: «в разделах, где книжки и анкеты, кнопка постоянно на экране: надо прерваться —
    нажал, закрыл, потом открываешь на этом же месте»; «у каждой книги и анкеты своя закладка — практично и понятно»).
    - В разделах для чтения и анкетах справа внизу — золотая ленточка. Нажал, затем коснулся места в тексте — место
-     сохранено: раздел, книга, открытые в ней главы и сам абзац. У каждой книги — своя закладка: новая закладка в той
-     же книге заменяет прежнюю.
+     сохранено: раздел, книга, открытые в ней главы и сам абзац. Закладок в книге сколько угодно, пока их не снимут
+     (07.12.2026): самая свежая на экране — золотая, прежние остаются на своих местах прозрачными.
    - Открыл раздел снова — сверху «Продолжить с закладки»: нажал — там же, где остановился.
    - «Моя кнопка» → «Мои закладки»: список всех сохранённых мест.
    - Снять закладку: золотой крестик на самой ленте, крестик у строки «Продолжить с закладки» или в «Моих закладках».
    Хранится на этом телефоне, тихо (writeQuiet) — без перерисовки экрана. */
 const KEY = 'bookmarks';
-const MAX = 30;
+const MAX = 60;
 // Разделы, где можно читать или заполнять анкеты: ленточка, «Продолжить с закладки» и «Слушать» (js/listen/).
 // Список от обратного (владелец 29.11.2026: «кнопка должна появляться автоматически в каждом разделе, который мы будем
 // добавлять»): новый раздел для чтения получает их сам; здесь — только экраны, где читать нечего.
@@ -75,19 +75,29 @@ function save(spot) {
   const top = plate ? plate.getBoundingClientRect().top + scrollY : 0;
   const id = plate ? plateId(plate) : null;
   const hash = place();
-  const key = id ? `${hash}#${id}` : hash;
+  // Закладок в книге может быть сколько угодно (владелец 07.12.2026: «поставил ещё одну ниже — прежняя не исчезает»):
+  // ключ — книга + место в ней. Повторное касание того же места заменяет его же закладку.
+  const at = blocksOf(scope).indexOf(spot);
+  const key = `${id ? `${hash}#${id}` : hash}@${at}`;
   const bm = {
     key, hash, plate: id, open,
     // Запас, если место не найдётся: экран — туда же (место в верхней трети, как при возврате)
     offset: Math.round(spot.getBoundingClientRect().top + scrollY - innerHeight * 0.3 - top),
     title: text(plate ? plate.querySelector('.plate__title') : v.querySelector('.screen-title')),
     chapter: chapter ? text(chapter.querySelector(':scope > summary')) : '', at: new Date().toISOString(),
-    mark: chapter ? inner.indexOf(chapter) : -1, spot: blocksOf(scope).indexOf(spot), spotText: text(spot),
+    mark: chapter ? inner.indexOf(chapter) : -1, spot: at, spotText: text(spot),
   };
-  const list = { ...all(), [key]: bm };
+  // То же место, отмеченное раньше (в том числе закладкой прежнего вида — одна на книгу), заменяется новой
+  const was = Object.values(all()).filter((o) => o.hash === hash && (o.plate || null) === id && o.spotText === bm.spotText).map((o) => o.key);
+  const list = { ...all() };
+  was.forEach((k) => delete list[k]);
+  list[key] = bm;
+  was.forEach((k) => document.querySelectorAll(`.bm-ribbon[data-key="${CSS.escape(k)}"]`).forEach((r) => r.remove()));
+  document.querySelectorAll(`.bm-here .bm-row[data-key="${CSS.escape(key)}"]`).forEach((r) => r.remove());
   const keys = Object.keys(list).sort((a, b) => list[b].at.localeCompare(list[a].at)).slice(0, MAX);
   writeQuiet(KEY, Object.fromEntries(keys.map((k) => [k, list[k]])));
-  hang(bm, true); // золотая ленточка опускается на это место и остаётся на нём
+  hang(bm, true); // золотая ленточка опускается на это место и остаётся на нём; прежние становятся прозрачными
+  paintAge();
   navigator.vibrate?.(12);
 }
 
@@ -125,7 +135,14 @@ function hang(bm, fresh = false) {
   if (note) setTimeout(() => note.remove(), 3200);
 }
 
-const hangAll = () => Object.values(all()).filter((bm) => bm.hash === place()).forEach((bm) => hang(bm));
+const hangAll = () => { Object.values(all()).filter((bm) => bm.hash === place()).forEach((bm) => hang(bm)); paintAge(); };
+
+/** Золотая — самая свежая закладка на экране (последняя хорошая мысль); прежние — прозрачные, но остаются на местах. */
+function paintAge() {
+  const mine = Object.values(all()).filter((bm) => bm.hash === place()).sort((a, b) => b.at.localeCompare(a.at));
+  const newest = mine[0]?.key;
+  document.querySelectorAll('.bm-ribbon:not(.is-gone)').forEach((r) => r.classList.toggle('is-old', r.dataset.key !== newest));
+}
 
 /** Лента уходит вверх, как вынутая из книги (без анимации в телефоне — сразу). */
 function lift(r) {
@@ -147,6 +164,7 @@ export function remove(key) {
     r.remove();
     if (!box.children.length) box.remove();
   });
+  paintAge(); // снята самая свежая — золотой становится следующая
 }
 
 const label = (bm) => [bm.title, bm.chapter].filter(Boolean).join(' · ');
@@ -198,7 +216,9 @@ function row(bm, onPick, onDrop) {
   return h('div', { class: 'bm-row', dataset: { key: bm.key } },
     h('button', { type: 'button', class: 'bm-row__open', onclick: onPick },
       svg(icons.bookmark, 'bm-row__icon'),
-      h('span', { class: 'bm-row__text' }, h('span', { class: 'caps bm-row__cap' }, T.continue), h('span', { class: 'bm-row__title' }, label(bm)))),
+      // Закладок в книге много — строки различаются первыми словами места, на котором лента
+      h('span', { class: 'bm-row__text' }, h('span', { class: 'caps bm-row__cap' }, T.continue), h('span', { class: 'bm-row__title' }, label(bm)),
+        bm.spotText ? h('span', { class: 'bm-row__snippet' }, `«${bm.spotText}»`) : null)),
     h('button', { type: 'button', class: 'bm-row__drop', 'aria-label': T.drop, onclick: onDrop }, svg(icons.close)));
 }
 
