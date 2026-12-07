@@ -99,3 +99,19 @@ test('Лента чата — живой список, а не пересбор�
   assert.ok(src.includes('liveList(feed, rowsOf'), 'лента строится построчно');
   assert.ok(!/for \(const m of list\.slice/.test(src), 'старой цикл-пересборки нет');
 });
+
+test('Данные пары на экранах — в живых блоках, а не в перерисовке экрана', () => {
+  const src = (f) => readFileSync(new URL(`../js/${f}`, import.meta.url), 'utf8');
+  assert.ok(src('screens/love/love.js').includes('live(() => theirsBlock('), 'любовь: его анкета');
+  assert.ok(src('screens/intim/intim.js').includes('live(() => mapView('), 'интим: карта желаний');
+  assert.ok(src('screens/charts/charts.js').includes('liveInto(view'), 'карты рождения: экран целиком');
+  const us = src('screens/us/us.js');
+  assert.ok(us.includes('live(tabBody)') && us.includes('live(() => teamCard(') && us.includes('live(() => childrenBlock('), 'мы: вкладки и семья');
+  const kid = src('kids/kid-app.js');
+  assert.ok(kid.includes('live(() => [screens[tab](api)]') && kid.includes('watching(key)'), 'детский кабинет: вкладка и правило записи');
+});
+
+test('Номер версии семьи не хранится ни у родителя, ни у ребёнка: растёт с каждым сообщением', () => {
+  const kid = readFileSync(new URL('../js/kids/kid-store.js', import.meta.url), 'utf8');
+  assert.ok(/const \{ version, \.\.\.stable \} = me\.family/.test(kid));
+});

@@ -6,6 +6,7 @@ import { toast } from '../../ui/toast.js';
 import { ApiError } from '../../account/session.js';
 import * as circles from '../../circles/circles.js';
 import { chatView } from '../../circles/chat-view.js';
+import { live } from '../../ui/live.js';
 import { wishesView } from '../../circles/wishes-view.js';
 import { childrenBlock, dreamsView } from '../../circles/family-view.js';
 // Детский кабинет глазами родителя — вкладка «Дети» (kids/, 14.11.2026)
@@ -206,7 +207,8 @@ function pairView(view, ctx, circle) {
     // Фото пары (js/photos/: us.pair) — меняется по дням
     h('section', { class: 'card us-head has-photo' }, photoOf('us.pair'), memberList(circle)),
     segmented({ label: t('us.pair'), options: tabs.map((k) => ({ value: k, label: tabText(k) })), value: pairTab, onChange: (v) => { pairTab = v; ctx.rerender(); } }),
-    tabBody(),
+    // Вкладка — живой блок: желания, общие анкеты и чат обновляются на месте, когда меняются данные пары (ui/live.js)
+    live(tabBody),
     h('a', { class: 'love-card__link us-goals-link', href: '#/goals' }, t('us.goalsLink'), svg(icons.chevronRight, 'love-card__chevron')),
     leaveButton(ctx, circle),
   ];
@@ -215,18 +217,21 @@ function pairView(view, ctx, circle) {
 function familyView(view, ctx, circle) {
   const parents = circle.members.filter((m) => m.role === 'parent');
   const tabs = ['chat', 'kids', 'dreams'];
-  const alerts = kidAlerts(circle).total;
-  const tabLabel = (k) => (k === 'kids' ? `${kt('parent.tab')}${alerts ? ` · ${alerts} 🔴` : ''}` : t(`us.tabs.${k}`));
+  const tabLabel = (k, alerts) => (k === 'kids' ? `${kt('parent.tab')}${alerts ? ` · ${alerts} 🔴` : ''}` : t(`us.tabs.${k}`));
+  // Каждый кусок семьи — живой блок: дети, звёзды, мечта и сообщения приходят сами, экран вокруг не трогается (ui/live.js)
   return [
     h('section', { class: 'card us-head has-photo' }, photoOf('us.family'), memberList(circle)),
     // Командная цель семьи — 10 звёзд за день, доля каждого ребёнка, неделя (team/, владелец 21.11.2026)
-    teamCard(familyApi(circle), { rerender: ctx.rerender }),
+    live(() => teamCard(familyApi(circle), { rerender: ctx.rerender })),
     // Мечта нашей семьи — общий котёл звёзд (kids/family-dream.js)
-    familyDreamCard(familyApi(circle), { rerender: ctx.rerender }),
-    childrenBlock(circle, fail),
+    live(() => familyDreamCard(familyApi(circle), { rerender: ctx.rerender })),
+    live(() => childrenBlock(circle, fail)),
     parents.length < 2 && circle.role === 'parent' ? codeCard(ctx, circle) : null,
-    segmented({ label: t('us.family'), options: tabs.map((k) => ({ value: k, label: tabLabel(k) })), value: familyTab, onChange: (v) => { familyTab = v; ctx.rerender(); } }),
-    familyTab === 'dreams' ? dreamsView(circle) : familyTab === 'kids' ? kidsView(ctx, circle) : chatView(circle),
+    live(() => {
+      const alerts = kidAlerts(circle).total;
+      return segmented({ label: t('us.family'), options: tabs.map((k) => ({ value: k, label: tabLabel(k, alerts) })), value: familyTab, onChange: (v) => { familyTab = v; ctx.rerender(); } });
+    }),
+    live(() => (familyTab === 'dreams' ? dreamsView(circle) : familyTab === 'kids' ? kidsView(ctx, circle) : chatView(circle))),
     h('a', { class: 'love-card__link us-goals-link', href: '#/goals' }, t('us.goalsLink'), svg(icons.chevronRight, 'love-card__chevron')),
     leaveButton(ctx, circle),
   ];

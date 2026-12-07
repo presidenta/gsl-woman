@@ -1,6 +1,7 @@
 import { h, svg, mount } from '../core/dom.js';
 import { icons } from '../ui/icons.js';
-import { subscribe } from '../core/store.js';
+import { subscribe, track } from '../core/store.js';
+import { live, watching } from '../ui/live.js'; // обновляется только то, что изменилось (владелец 06.12.2026)
 import { setLang, setSide, detectLang } from '../core/i18n.js';
 // Каталоги детского кабинета на языке приложения (kids/l10n.js, 17.11.2026)
 import './l10n.js';
@@ -43,6 +44,8 @@ let starting = null; // id игры, для которой выбираем др
 let chosen = new Set();
 let result = null; // итог последней живой игры
 let pending = false;
+// Что каркас читал из хранилища вне живых блоков (null — неизвестно): запись в другой ключ его не перерисовывает
+let shellKeys = null;
 let gameFormOpen = false; // «＋ Добавить игру» открыта
 let dreamTab = 'mine'; // «Мечты»: мои мечты · кем стать · письма
 
@@ -462,11 +465,11 @@ function myDreams(api) {
 /* ---------- Каркас ---------- */
 
 function shellView(api) {
-  const total = starsOf(api.me, data(api));
-  const { level } = levelOf(total);
   const view = h('div', { class: 'app-view kid-view' });
   const screens = { today: todayView, deeds: (a) => [h('h1', { class: 'screen-title' }, kt('nav.deeds')), chatView(a.circle, a)], skills: skillsView, games: gamesView, dreams: dreamsView };
-  view.append(...[screens[tab](api)].flat().filter(Boolean));
+  // Вкладка — живой блок: дела, звёзды и сообщения приходят от родителя сами и обновляют только её (шапка, панель,
+  // прокрутка и поле ввода не трогаются)
+  view.append(live(() => [screens[tab](api)].flat().filter(Boolean)));
   if (tab === 'today') {
     view.append(h('button', {
       type: 'button', class: 'btn btn--ghost btn--block kid-logout',
@@ -490,10 +493,10 @@ function shellView(api) {
   return h('div', { class: 'app kid-app' },
     h('header', { class: 'app-header kid-header' },
       back,
-      h('span', { class: 'kid-header__level', 'aria-hidden': 'true' }, level.icon),
+      live(() => h('span', { class: 'kid-header__level', 'aria-hidden': 'true' }, levelOf(starsOf(api.me, data(api))).level.icon)),
       h('span', { class: 'kid-header__name' }, store.session()?.name || ''),
       h('span', { class: 'spacer' }),
-      h('span', { class: 'kid-header__stars gold-text' }, `${total} ⭐`),
+      live(() => h('span', { class: 'kid-header__stars gold-text' }, `${starsOf(api.me, data(api))} ⭐`)),
       h('span', { class: 'kid-header__brand gold-text' }, kt('app.brand'))),
     view,
     nav,
@@ -502,6 +505,7 @@ function shellView(api) {
 
 export function draw() {
   pending = false;
+  shellKeys = null;
   if (play.current()) {
     play.render(root, (r) => gameEnded(store.adapter(), r));
     return;
@@ -510,7 +514,9 @@ export function draw() {
   if (!s) return mount(root, loginScreen());
   if (s.closed) return mount(root, closedScreen());
   if (s.status !== 'active' || !store.family()) return mount(root, waitScreen(s));
-  mount(root, shellView(store.adapter()));
+  const built = track(() => shellView(store.adapter()));
+  shellKeys = built.keys;
+  mount(root, built.value);
 }
 
 function scheduleDraw() {
@@ -538,7 +544,10 @@ export function start(el, linkCode = '') {
   subscribe((key) => {
     // Игра пишет своё состояние сама; экран игры обновляет таймер без перерисовки
     if (key === 'kid-play' && play.current()) return;
-    if (key.startsWith('kid')) scheduleDraw();
+    if (!key.startsWith('kid')) return;
+    // Ключ читает только живой блок — он обновится сам; каркас не трогаем. Не читает никто из известных — как раньше.
+    if (shellKeys && !shellKeys.has(key) && watching(key)) return;
+    scheduleDraw();
   });
   store.start();
   // Телефон ждёт родителя — спрашивать чаще, чтобы кабинет открылся сам

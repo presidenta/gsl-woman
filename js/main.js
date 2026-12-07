@@ -390,6 +390,14 @@ function draw() {
   install.offerIfRequested();
 }
 
+/* Живой блок поменял своё содержимое (ui/live.js): украшения экрана, которые добавляются после отрисовки, — кнопки
+   «Слушать», конец раздела — достаются и новому. Оба украшения не повторяются, если уже есть (проверка внутри). */
+addEventListener('gsl:live-swapped', () => {
+  if (!shell?.view.isConnected) return;
+  listen.decorate(router.currentRoute() || router.routeName(), shell.view);
+  foldEnd.decorate(shell.view);
+});
+
 /* Кружок «Мы» (пара, семья, дети) — красная точка у кнопки в шапке. Обновляется на месте и отдельно от экрана: новое
    сообщение должно зажечь точку, а не пересобирать страницу. Её чтение никому не записывается — точка сама следит. */
 function paintChrome() {

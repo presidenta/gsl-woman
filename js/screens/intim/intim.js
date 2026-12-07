@@ -6,6 +6,7 @@ import { platePanel } from '../../ui/plate.js';
 import { folder } from '../help/help.js';
 import { intimOf, withPlus } from '../../intim/content.js';
 import { mapView } from '../../intim/map-view.js';
+import { live } from '../../ui/live.js';
 import { it } from '../../intim/texts.js';
 
 /* ЭКРАН «ИНТИМ 18⁺» (#/intim, владелец 21.11.2026): красный флаг (договор, стоп-слово), своя плашка части
@@ -54,7 +55,7 @@ export function render(view, ctx) {
     // Своя плашка части (22.11.2026): «Женщине / Мужчине: верность и близость» — слова авторов дословно
     x.side ? plate('side', icons.rings, x.side.title, [h('p', { class: 'card__text' }, x.side.lead), ...folders(x.side.folders, 'side', true)]) : null,
     gate('intim.why', () => plate('why', icons.journal, x.sections.why, folders(x.why, 'why')), x.sections.why),
-    gate('intim.map', () => plate('map', icons.heart, x.sections.map, [mapView(x.map)]), x.sections.map),
+    gate('intim.map', () => plate('map', icons.heart, x.sections.map, [live(() => mapView(x.map))]), x.sections.map),
     plate('massage', icons.sparkle, x.sections.massage, folders(x.massage, 'massage', true)),
     plate('games', icons.crown, x.sections.games, folders(x.games, 'games', true)),
     gate('intim.weekend', () => plate('weekend', icons.calendar, x.sections.weekend, [h('p', { class: 'card__text' }, x.weekend.lead), ...weekendFolders(x.weekend)]), x.sections.weekend),

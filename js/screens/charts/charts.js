@@ -11,6 +11,7 @@ import { gate } from '../../locks/gate.js';
 // Партнёр из связанной пары — сам в разделе «Пара», его данные — из его анкеты (js/together/, владелец 04.12.2026)
 import { chartsPartner } from '../../together/share.js';
 import { gt } from '../../together/texts.js';
+import { liveInto } from '../../ui/live.js';
 
 /* Каждая карта — плашкой со стрелкой (владелец 27.11.2026: «три раздела, каждый открыть по потребности»): заголовок карточки
    становится названием плашки, остальное — внутри. Раскрытые помнятся между перерисовками. */
@@ -128,12 +129,16 @@ function personView(view, ctx, S, mine, cur) {
     ] : []));
 }
 
+/* Экран целиком — живой блок: данные партнёра (дата рождения из его анкеты) приходят из пары сами, а сообщения пары
+   приходят каждую минуту. Ничего видимого не изменилось — экран не трогается; изменилось — меняется содержимое на месте. */
 export function render(view, ctx) {
-  const S = STX();
-  const mine = me(S);
-  const cur = selected === 'me' ? mine : everyone().find((p) => p.id === selected);
-  if (!cur) { selected = null; listView(view, ctx, S, mine); return; }
-  personView(view, ctx, S, mine, cur);
+  liveInto(view, (box) => {
+    const S = STX();
+    const mine = me(S);
+    const cur = selected === 'me' ? mine : everyone().find((p) => p.id === selected);
+    if (!cur) { selected = null; listView(box, ctx, S, mine); return; }
+    personView(box, ctx, S, mine, cur);
+  });
 }
 
 /** Вход на экран: #/charts?pair — сразу разбор партнёра из пары (вкладка «Анкеты» в «Мы», js/together/); иначе —

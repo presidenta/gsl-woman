@@ -6,6 +6,7 @@ import { KINDS, GROUPS, MAX_PEOPLE, choices, choose, chooseBoth, setCount, setPe
 import * as circles from '../../circles/circles.js';
 import { loveMatch } from '../../together/share.js';
 import * as quiz from '../../love-quiz/quiz.js';
+import { live } from '../../ui/live.js';
 import { GROUP_TEXT, personLabel } from '../../love/cards.js';
 import { KIND_ICON } from '../../love/kind-icons.js';
 
@@ -129,7 +130,8 @@ function theirsBlock(view, ctx, c, current, second) {
 // «Мой мужчина» и «Мой язык» — по отдельной карточке: заголовок, подсказка, язык и анкета
 function oneSection(view, ctx, c, who, current, second) {
   const id = `love-${who}`;
-  const theirs = who === 'him' ? theirsBlock(view, ctx, c, current, second) : null;
+  // Его собственная анкета приходит из пары сама — блок обновляется один, экран не перерисовывается (ui/live.js)
+  const theirs = who === 'him' ? live(() => theirsBlock(view, ctx, c, current, second)) : null;
   return h('section', { class: 'card settings__section love-section' },
     h('h2', { class: 'love-section__title' }, t(`love.${who}Section`)),
     h('p', { class: 'card__text faint' }, t(`love.${who}Hint`)),

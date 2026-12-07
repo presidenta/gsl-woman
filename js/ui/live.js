@@ -103,8 +103,19 @@ export function live(build) {
     for (const n of nodes) n.remove();
     end.before(...out.next);
     nodes = out.next;
+    globalThis.dispatchEvent?.(new Event('gsl:live-swapped')); // экран доукрашивает новое («Слушать», конец раздела) — main.js
   });
   return frag;
+}
+
+/** Длинная часть экрана целиком как один живой блок: fill(box) наполняет её так же, как раньше наполнял экран
+    (box принимает add/append). Пришло новое, а то, что видно, то же самое — экран не трогается. */
+export function liveInto(view, fill) {
+  view.append(live(() => {
+    const box = document.createDocumentFragment();
+    fill(box);
+    return box;
+  }));
 }
 
 /**

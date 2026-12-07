@@ -89,8 +89,11 @@ export async function checkMe() {
     const next = { ...s, name: me.name || s.name, status: me.status, closed: false };
     if (JSON.stringify(next) !== JSON.stringify(s)) write(KEY, next);
     if (me.family) {
+      // Номер версии семьи растёт с каждым сообщением и читается только из свежего ответа (sync ниже). В хранилище его
+      // не кладём: иначе «семья» менялась бы на каждое сообщение и будила всё, что показывает участников.
+      const { version, ...stable } = me.family;
       const prev = family();
-      if (JSON.stringify(prev) !== JSON.stringify(me.family)) write(FAMILY, me.family);
+      if (JSON.stringify(prev) !== JSON.stringify(stable)) write(FAMILY, stable);
     }
     return me;
   } catch (err) {
