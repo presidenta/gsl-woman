@@ -64,3 +64,41 @@ test('новости: «Очистить» обнуляет экран, «Ист
   assert.match(src('js/ui/sheet.js'), /sheet__actions/, 'кнопки — в шапке листа рядом с крестиком');
   assert.match(src('js/cycle/cycle.js'), /actions: head\.actions/);
 });
+
+test('«Очистить» прячет только то, что было на экране: новость приложения с одной датой после очистки — на экране (08.12.2026)', async () => {
+  const { write, remove } = await import('../js/core/store.js');
+  // Как было у владельца: прежняя очистка по времени сегодня, а новость приложения — с одной датой того же дня
+  remove('news-hidden');
+  const today = new Date().toISOString().slice(0, 10);
+  write('news-cleared', `${today}T08:00:00.000Z`);
+  const { APP_NEWS } = await import('../js/news/items.js');
+  APP_NEWS.unshift({ id: 'test-today', at: today, text: { ru: 'Новинка сегодня', ua: 'Новинка сьогодні', en: 'New today' } });
+  try {
+    assert.ok(news.fresh().some((n) => n.id === 'test-today'), 'новость дня очистки видна сразу, без «Истории»');
+    // Очистили по-новому — запомнено, что было на экране
+    news.clearScreen();
+    assert.equal(news.fresh().length, 0);
+    // Пришла новость администратора — сразу на экране, сверху
+    write('news-server', [{ id: 'abc', at: new Date().toISOString(), title: 'Встреча в субботу', body: 'Онлайн в 19:00', link: 'https://example.com', media: [{ id: 'm1', kind: 'photo', w: 1200, h: 800 }, { id: 'm2', kind: 'video', w: 1280, h: 720 }] }]);
+    const top = news.fresh();
+    assert.deepEqual(top.map((n) => n.id), ['s-abc']);
+    assert.equal(top[0].title, 'Встреча в субботу');
+    assert.equal(top[0].media.length, 2);
+    assert.ok(news.all().some((n) => n.id === 'test-today'), 'в «Истории» — всё');
+  } finally {
+    APP_NEWS.shift();
+    remove('news-server');
+  }
+});
+
+test('новости администратора: сервер, адрес файлов, стыковка и показ фото и видео', async () => {
+  const server = await import('../js/news/server.js');
+  assert.match(server.mediaUrl('x-1'), /\/api\/gsl\/news\/media\/x-1$/);
+  assert.match(src('js/news/server.js'), /request\('\/api\/gsl\/news'\)/);
+  assert.match(src('js/main.js'), /news\.startServer\(\)/);
+  assert.match(src('js/news/news.js'), /h\('video', \{ class: 'news__video'/);
+  assert.match(src('js/news/news.js'), /h\('img', \{ class: 'news__photo'/);
+  // Политика страницы пускает фото и видео с сервера
+  assert.match(src('index.html'), /img-src [^;]*https:\/\/game\.coreviaflow\.com/);
+  assert.match(src('index.html'), /media-src [^;]*https:\/\/game\.coreviaflow\.com/);
+});

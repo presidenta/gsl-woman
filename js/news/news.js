@@ -4,6 +4,7 @@ import { toast } from '../ui/toast.js';
 import { BELL_ICON, BELL_QUIET_ICON } from './bell.js';
 import { anketaLang } from '../anketa/texts.js';
 import { APP_NEWS } from './items.js';
+import * as server from './server.js';
 import { nt } from './texts.js';
 
 /* НОВОСТИ (владелец 02.12.2026: «раздел новости или уведомления: что разблокировано у человека, новинки — чтобы
@@ -16,8 +17,11 @@ import { nt } from './texts.js';
 const KEY = 'news';
 const SEEN = 'news-seen'; // id прочитанных
 // «Очистить» (владелец 05.12.2026: «чтобы новости обнулялись… кнопка „История“, где история всех новостей… очистить
-// экран и история — отдельно»): время очистки; на экране — только новее него, в «Истории» — все
-const CLEARED = 'news-cleared';
+// экран и история — отдельно»). С 328 запоминается, КАКИЕ новости были на экране (news-hidden), а не время: у новостей
+// приложения только дата («2026-12-08»), и любая из них в день очистки или раньше пряталась в «Историю» навсегда
+// (владелец 08.12.2026: «новые новости после очистки не появляются — только в „Истории“»).
+const HIDDEN = 'news-hidden';
+const CLEARED = 'news-cleared'; // прежняя очистка по времени (до 328) — читается, пока человек не очистит заново
 const MAX = 60;
 
 /* Подключаемое снаружи (main.js), чтобы новости не зависели от чата и замков:
@@ -33,11 +37,12 @@ export const setAction = (name, fn) => { actions[name] = fn; };
 const own = () => (Array.isArray(read(KEY, [])) ? read(KEY, []) : []);
 const seen = () => new Set(Array.isArray(read(SEEN, [])) ? read(SEEN, []) : []);
 
-/** Вся лента: свои события и новости приложения, новые сверху. */
+/** Вся лента: свои события, новости приложения и новости администратора (server.js), новые сверху. */
 export function all() {
   const lang = anketaLang();
   const app = APP_NEWS.map((n) => ({ id: n.id, at: n.at, text: n.text[lang] || n.text.ru }));
-  return [...own(), ...app].sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  const admin = server.items().map((n) => ({ id: `s-${n.id}`, at: n.at, title: n.title, text: n.body, link: n.link, media: n.media }));
+  return [...own(), ...app, ...admin].sort((a, b) => String(b.at).localeCompare(String(a.at)));
 }
 
 export const unread = () => { const s = seen(); return all().filter((n) => !s.has(n.id)).length; };
@@ -87,7 +92,11 @@ export function block() {
 
   const row = (n) => h('li', { class: 'news__item' },
     h('p', { class: 'faint news__at' }, new Date(n.at).toLocaleDateString()),
-    h('p', { class: 'card__text news__text' }, n.text),
+    // Новость администратора: заголовок, текст, фото и видео, ссылка (server.js)
+    n.title ? h('p', { class: 'news__title' }, n.title) : null,
+    n.text ? h('p', { class: 'card__text news__text' }, n.text) : null,
+    n.media?.length ? h('div', { class: 'news__media' }, ...n.media.map(mediaNode)) : null,
+    n.link ? h('a', { class: 'news__link', href: n.link, target: '_blank', rel: 'noopener' }, nt('link')) : null,
     n.act && actions[n.act] ? h('button', { type: 'button', class: 'btn btn--small news__act', onclick: () => actions[n.act]() }, nt(`act.${n.act}`)) : null);
 
   const paint = () => {
@@ -111,20 +120,50 @@ export function block() {
     toast({ title: nt('clearedToast') });
   });
   paint();
+  // Открыл новости — спросить сервер сразу: пришло новое — на экран и прочитано
+  server.refresh({ force: true }).then((ids) => {
+    if (!ids.length || !wrap.isConnected) return;
+    writeQuiet(SEEN, all().map((n) => n.id));
+    paint();
+  });
   return { title: nt('title'), node: wrap, actions: [historyBtn, clearBtn] };
 }
 
-const cleared = () => read(CLEARED, null);
-
-/** Что на экране новостей: новее последней очистки (без очистки — всё). «История» — all(). */
-export function fresh() {
-  const at = cleared();
-  return at ? all().filter((n) => String(n.at) > at) : all();
+/** Фото — во всю ширину, видео — с кнопками, играет внутри страницы. w и h — чтобы место было до загрузки. */
+function mediaNode(m) {
+  const size = m.w && m.h ? { width: String(m.w), height: String(m.h) } : {};
+  return m.kind === 'video'
+    ? h('video', { class: 'news__video', src: server.mediaUrl(m.id), controls: '', preload: 'metadata', playsinline: '', ...size })
+    : h('img', { class: 'news__photo', src: server.mediaUrl(m.id), alt: '', loading: 'lazy', decoding: 'async', ...size });
 }
 
-/** Очистить экран новостей: история остаётся. Тихо — экран приложения перерисовывать незачем. */
-export function clearScreen(now = new Date()) {
-  writeQuiet(CLEARED, now.toISOString());
+const hidden = () => (Array.isArray(read(HIDDEN, null)) ? new Set(read(HIDDEN, null)) : null);
+const cleared = () => Boolean(hidden() || read(CLEARED, null));
+// Новость приложения с одной датой при прежней очистке по времени считается пришедшей в конце своего дня
+const stamp = (at) => (String(at).includes('T') ? String(at) : `${at}T23:59:59.999Z`);
+
+/** Что на экране новостей: всё, кроме того, что было на экране при последней очистке (без очистки — всё). «История» —
+    all(). Новое, пришедшее после очистки, — всегда на экране, сверху. */
+export function fresh() {
+  const gone = hidden();
+  if (gone) return all().filter((n) => !gone.has(n.id));
+  const at = read(CLEARED, null);
+  return at ? all().filter((n) => stamp(n.at) > at) : all();
+}
+
+/** Очистить экран новостей: запомнить, что сейчас в ленте; история остаётся. Тихо — экран перерисовывать незачем. */
+export function clearScreen() {
+  writeQuiet(HIDDEN, all().map((n) => n.id).slice(0, 500));
+}
+
+/** Стыковка (main.js): новости администратора — спросить сервер сейчас и при возврате; свежая новость всплывает. */
+export function startServer() {
+  server.start((ids) => {
+    if (!globalThis.document) return;
+    const fresh3 = Date.now() - 3 * 24 * 3600 * 1000;
+    const top = server.items().find((n) => ids.includes(n.id) && Date.parse(n.at) > fresh3);
+    if (top) toast({ title: top.title || top.body.slice(0, 90) });
+  });
 }
 
 /** Колокольчик на кружке календаря. Владелец 04.12.2026: спокойно — золотой контур, внутри тёмная пустота; есть

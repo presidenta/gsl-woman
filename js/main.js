@@ -539,6 +539,7 @@ locks.onEvent(news.fromLocks(account.current()?.gender, () => recommended(settin
 news.setAction('keys', () => openKeys(settings.get().profile));
 news.setChat(() => circles.unread().length); // сообщения в чате — колокольчик тоже красный
 cycle.setTop(news.block); // календарь открывается новостями (js/news/)
+news.startServer(); // новости администратора: текст, фото, видео (js/news/server.js, 08.12.2026)
 locks.start(); // ключи и замки: состояние с сервера, день квеста — по отметке задания (js/locks/)
 
 router.start((name, screen) => {

@@ -28,7 +28,12 @@
 .news__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); }
 .news__item { padding-bottom: var(--sp-3); border-bottom: 1px solid color-mix(in srgb, var(--c-gold) 20%, transparent); }
 .news__at { margin: 0; font-size: var(--fs-xs); }
-.news__text { margin: 2px 0 0; }
+.news__text { margin: 2px 0 0; white-space: pre-wrap; }
+/* Новость администратора (server.js): заголовок, фото во всю ширину, видео с кнопками, ссылка */
+.news__title { margin: 2px 0 0; font-weight: 700; color: var(--c-gold); }
+.news__media { display: grid; gap: var(--sp-2); margin-top: var(--sp-2); }
+.news__photo, .news__video { display: block; width: 100%; height: auto; max-height: 70vh; object-fit: contain; border-radius: var(--r-md); background: #000; }
+.news__link { display: inline-block; margin-top: var(--sp-2); color: var(--c-gold); }
 
 /* Шапка на узком телефоне: с колокольчиком (и ключом, когда замки включены) значков стало больше — на экранах
    уже 400 точек они чуть меньше и ближе, чтобы шестерёнка не уезжала за край (проверено на 360, 02.12.2026) */

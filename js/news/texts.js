@@ -17,6 +17,7 @@ const RU = {
   keyMan: 'Ты заработал ключ! Открой им любой замок — нажми на ключ.',
   opened: 'Тебе открыто: {title}',
   open: 'Новости — есть новое',
+  link: 'Открыть ссылку',
 };
 const UA = {
   clear: 'Очистити',
@@ -34,6 +35,7 @@ const UA = {
   keyMan: 'Ти заробив ключ! Відкрий ним будь-який замок — натисни на ключ.',
   opened: 'Тобі відкрито: {title}',
   open: 'Новини — є нове',
+  link: 'Відкрити посилання',
 };
 const EN = {
   clear: 'Clear',
@@ -51,6 +53,7 @@ const EN = {
   keyMan: 'You have earned a key! Open any lock with it — tap the key.',
   opened: 'Opened for you: {title}',
   open: 'News — something new',
+  link: 'Open the link',
 };
 
 export const PACKS = { ru: RU, ua: UA, en: EN };
