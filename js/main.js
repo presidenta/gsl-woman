@@ -173,7 +173,7 @@ function buildShell() {
   const back = h('button', { type: 'button', class: 'icon-btn', 'aria-label': t('common.back'), onclick: goBack }, svg(icons.back));
   const gear = h('a', { class: 'icon-btn', href: '#/settings', 'aria-label': t('common.settings') }, svg(icons.gear));
   // «Мы» — пара и семья (circles/): красная точка — есть новое сообщение
-  const us = h('a', { class: 'icon-btn us-btn', href: '#/us', 'aria-label': t('us.open') }, svg(icons.rings), h('span', { class: 'us-btn__dot', hidden: true }));
+  const us = h('a', { class: 'icon-btn us-btn', href: '#/us', 'aria-label': t('us.open') }, svg(icons.hearts), h('span', { class: 'us-btn__dot', hidden: true }));
   // Под названием — мелкая метка квеста «Я⁺ • Любовь» (владелец 18.11.2026)
   const brand = h('div', { class: 'app-header__brand gold-text' }, brandMark(), h('span', { class: 'app-header__quest' }, questMark()));
   const who = identity();

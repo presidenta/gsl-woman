@@ -155,7 +155,7 @@ export function render(view, ctx) {
     anketaLink({ lead: at('searchLead') }),
     ...data.blocks.map(blockCard),
     h('a', { class: 'card settings__link search__meet', href: '#/meet' },
-      h('span', { class: 'card__icon' }, svg(icons.rings)),
+      h('span', { class: 'card__icon' }, svg(icons.hearts)),
       h('span', { class: 'settings__link-text' }, data.meet),
       svg(icons.chevronRight, 'settings__link-chevron'),
     ),

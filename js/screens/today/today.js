@@ -487,7 +487,7 @@ function meetLink(plan, ctx) {
   const search = meet.content(ctx.lang)?.search;
   if (!search?.steps) {
     return h('a', { class: 'card settings__link today__search', href: '#/meet' },
-      h('span', { class: 'card__icon' }, svg(icons.rings)),
+      h('span', { class: 'card__icon' }, svg(icons.hearts)),
       h('span', { class: 'settings__link-text' }, t('meet.title')),
       svg(icons.chevronRight, 'settings__link-chevron'),
     );
@@ -495,7 +495,7 @@ function meetLink(plan, ctx) {
   return foldCard({
     id: 'search',
     cls: 'today__search-card',
-    icon: icons.rings,
+    icon: icons.hearts,
     title: search.title,
     lead: search.card,
     points: searchSteps.today(ctx.todayIso) > 0 ? 1 : 0,
@@ -507,14 +507,14 @@ function meetLink(plan, ctx) {
   }).node;
 }
 
-function recordedToday(ctx, plan) {
+function achievementsCard(ctx, plan) {
   const own = ctx.entries.filter((e) => e.day === plan.day);
   if (!own.length) return null;
   return foldCard({
     id: 'recorded',
     icon: icons.journal,
-    title: t('today.recordedToday'),
-    lead: t('today.recordedLead', { n: own.length }),
+    title: t('today.achievements'),
+    lead: t('today.achievementsLead', { n: own.length }),
     body: [
     h('div', { class: 'choice-list' },
       ...own.map((e) => h('button', {
@@ -641,7 +641,7 @@ export function render(view, ctx) {
         // Практики «Мужчина⁺»: йога, тантра, массажи — в разработке, со своим списком (владелец 17.11.2026)
         { id: 'soon', build: () => womanPlusCard(ctx) },
       ] : [{ id: 'soon', build: () => womanPlusCard(ctx) }]) : null,
-      recordedToday(ctx, plan),
+      achievementsCard(ctx, plan),
       // Итог дня — сколько баллов набрано (score/)
       totalCard(ctx, plan),
     ),

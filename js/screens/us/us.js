@@ -96,7 +96,7 @@ function joinForm(view, ctx) {
 function emptyState(view, ctx, which) {
   const base = which === 'pair' ? 'us.pairEmpty' : 'us.familyEmpty';
   return h('section', { class: 'card card--hero us-empty' },
-    h('div', { class: 'goals__emblem' }, svg(icons.rings)),
+    h('div', { class: 'goals__emblem' }, svg(icons.hearts)),
     h('h2', { class: 'card__title' }, t(`${base}.title`)),
     h('p', { class: 'card__text' }, t(`${base}.text`)),
     which === 'family' ? familyHint() : null,

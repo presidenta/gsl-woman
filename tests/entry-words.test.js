@@ -53,8 +53,16 @@ test('кубки 1–2–3: Квест дня — золото, Я-сообще�
 test('319: кубок с цифрой — в кружке вместо значка, в названии «1 · НАЗВАНИЕ»; «В поиске» — под «Отношениями»', () => {
   const fold = src('../js/ui/fold.js');
   assert.match(fold, /rank \? cup\(rank\) : svg\(icon, 'fold__icon'\)/);
-  assert.match(fold, /class: 'fold__rank'/);
+  assert.match(fold, /rank \? h\('span', \{ class: 'fold__name' \}, title\) : title/); // 320: цифры в названии нет
+  assert.doesNotMatch(fold, /fold__rank/);
   const today = src('../js/screens/today/today.js');
   assert.ok(today.indexOf('meetLink(plan, ctx),') > today.indexOf("repeatCard(plan) },"), '«В поиске» — после раздела «Отношения»');
   assert.equal(today.split('meetLink(plan, ctx),').length, 2); // ровно одна карточка
+});
+
+test('320: «Мы» — два сердца вместо двух колец везде; нижняя карточка — «Мои достижения»', () => {
+  assert.doesNotMatch(src('../js/ui/icons.js'), /rings:/);
+  for (const f of ['../js/main.js', '../js/screens/today/today.js', '../js/circles/today-card.js', '../js/screens/us/us.js']) assert.match(src(f), /icons\.hearts/, f);
+  assert.match(src('../js/texts/woman/ua.js'), /achievements: 'Мої досягнення'/);
+  assert.match(src('../js/texts/woman/ua.js'), /achievementsLead: 'Скарбничка успіхів за сьогодні: \{n\}'/);
 });

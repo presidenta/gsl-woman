@@ -16,11 +16,11 @@ export const GROUPS = [
     { id: 'wishes', icon: icons.sparkle, hash: '#/us?pair=wishes', route: 'us' },
     { id: 'chatFamily', icon: icons.chats, hash: '#/us?family', route: 'us' },
     { id: 'dreams', icon: icons.moon, hash: '#/us?family=dreams', route: 'us' },
-    { id: 'goalsPair', icon: icons.rings, hash: '#/goals?tab=pair', route: 'goals' },
+    { id: 'goalsPair', icon: icons.hearts, hash: '#/goals?tab=pair', route: 'goals' },
     { id: 'goalsFamily', icon: icons.home, hash: '#/goals?tab=family', route: 'goals' },
   ] },
   { id: 'date', items: [
-    { id: 'meet', icon: icons.rings, hash: '#/meet', route: 'meet' },
+    { id: 'meet', icon: icons.hearts, hash: '#/meet', route: 'meet' },
     { id: 'questionsDate', icon: icons.chatAsk, hash: '#/help?date', route: 'help' },
     { id: 'questionsPair', icon: icons.chats, hash: '#/help?pair', route: 'help' },
     { id: 'surveys', icon: icons.check, hash: '#/goals?open=surveys', route: 'goals' },

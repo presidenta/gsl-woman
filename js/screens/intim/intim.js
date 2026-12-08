@@ -53,7 +53,7 @@ export function render(view, ctx) {
     // Красный флаг — первым и раскрытым: договор и стоп-слово читают до всего остального
     gate('intim.safety', () => plate('safety', icons.flag, x.safety.title, [h('p', { class: 'card__text' }, x.safety.lead), ...folders(x.safety.groups, 'safety')], 'plate--red'), x.safety.title),
     // Своя плашка части (22.11.2026): «Женщине / Мужчине: верность и близость» — слова авторов дословно
-    x.side ? plate('side', icons.rings, x.side.title, [h('p', { class: 'card__text' }, x.side.lead), ...folders(x.side.folders, 'side', true)]) : null,
+    x.side ? plate('side', icons.hearts, x.side.title, [h('p', { class: 'card__text' }, x.side.lead), ...folders(x.side.folders, 'side', true)]) : null,
     gate('intim.why', () => plate('why', icons.journal, x.sections.why, folders(x.why, 'why')), x.sections.why),
     gate('intim.map', () => plate('map', icons.heart, x.sections.map, [live(() => mapView(x.map))]), x.sections.map),
     plate('massage', icons.sparkle, x.sections.massage, folders(x.massage, 'massage', true)),

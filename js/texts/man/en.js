@@ -46,7 +46,7 @@ export default {
   today: {
     markTitle: 'How it went today — mark it',
     marked: 'Marked: {points}',
-    recordedLead: 'Entries today: {n}',
+    achievementsLead: 'Today’s piggy bank of wins: {n}',
     // Профиль, дети, дела (js/profile/, 14.11.2026)
     swapTitle: 'We replace:',
     kidsTitle: 'For the children',
@@ -67,7 +67,7 @@ export default {
     exercisesLabel: 'This week’s exercises',
     record: 'Record the result',
     recordMore: 'Add another entry',
-    recordedToday: 'Recorded today',
+    achievements: 'My achievements',
     restTitle: "Today is a day off",
     restText: "A day to rest and be together: a walk, a talk, something you both enjoy. Today is free.",
     callMove: "Move the call to day {day}",

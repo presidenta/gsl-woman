@@ -295,7 +295,7 @@ function redFlagPlate() {
 }
 
 function meetPlate(ctx) {
-  return plateLink({ href: '#/meet', icon: icons.rings, title: t('help.meetTitle'), lead: help.content(ctx.lang)?.meetLead });
+  return plateLink({ href: '#/meet', icon: icons.hearts, title: t('help.meetTitle'), lead: help.content(ctx.lang)?.meetLead });
 }
 
 function helpPlate(scene) {

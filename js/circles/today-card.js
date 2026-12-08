@@ -15,7 +15,7 @@ export function usCard() {
   const d = shown.msg.data || {};
   return h('a', { class: `card us-card${urgent ? ' is-urgent' : ''}`, href: '#/us' },
     h('div', { class: 'card__eyebrow' },
-      h('span', { class: 'card__icon' }, svg(urgent ? icons.bell : icons.rings)),
+      h('span', { class: 'card__icon' }, svg(urgent ? icons.bell : icons.hearts)),
       h('span', { class: 'caps' }, t(urgent ? 'us.chat.urgentFrom' : 'us.chat.newFrom', { name })),
       h('span', { class: 'spacer' }),
       h('span', { class: 'us-card__count' }, String(list.length)),

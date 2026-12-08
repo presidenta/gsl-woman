@@ -120,7 +120,7 @@ export function circleGoals(kind) {
   const circle = kind === 'pair' ? circles.pair() : circles.family();
   if (!circle || !circles.isComplete(circle)) {
     return h('div', { class: 'card empty' },
-      h('div', { class: 'goals__emblem' }, svg(icons.rings)),
+      h('div', { class: 'goals__emblem' }, svg(icons.hearts)),
       h('p', {}, t('us.goals.needCircle')),
       h('a', { class: 'btn btn--gold btn--quiet btn--block', href: '#/us' }, t('us.open')),
     );

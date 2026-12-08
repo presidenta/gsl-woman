@@ -50,7 +50,7 @@ export default {
   today: {
     markTitle: 'Как выполнено сегодня — отметь',
     marked: 'Отмечено: {points}',
-    recordedLead: 'Записей за сегодня: {n}',
+    achievementsLead: 'Копилка успехов за сегодня: {n}',
     // Профиль, дети, дела (js/profile/, 14.11.2026)
     swapTitle: 'Заменяем:',
     kidsTitle: 'Детям',
@@ -71,7 +71,7 @@ export default {
     exercisesLabel: 'Упражнения недели',
     record: 'Записать результат',
     recordMore: 'Добавить ещё запись',
-    recordedToday: 'Записано сегодня',
+    achievements: 'Мои достижения',
     restTitle: 'Сегодня выходной',
     restText: 'День отдыха и время для двоих: прогулка, разговор, общее дело. Сегодня свободный день — набирайся сил.',
     callMove: 'Перенести созвон на {day}-й день',

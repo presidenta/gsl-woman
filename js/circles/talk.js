@@ -53,7 +53,7 @@ export function talkCard(ctx, plan) {
   return foldCard({
     id: 'talk',
     cls: 'talk has-photo',
-    icon: icons.rings,
+    icon: icons.hearts,
     title: t('us.talk.title'),
     lead: plan.talk.title,
     points: s.mine ? 1 : 0,
