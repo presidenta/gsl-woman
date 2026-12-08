@@ -49,3 +49,12 @@ test('кубки 1–2–3: Квест дня — золото, Я-сообще�
   assert.doesNotMatch(cupCss, /animation|@keyframes/);
   assert.doesNotMatch(cupCss, /is-done[^{]*fold__(cup|name)/); // после выполнения не гаснет
 });
+
+test('319: кубок с цифрой — в кружке вместо значка, в названии «1 · НАЗВАНИЕ»; «В поиске» — под «Отношениями»', () => {
+  const fold = src('../js/ui/fold.js');
+  assert.match(fold, /rank \? cup\(rank\) : svg\(icon, 'fold__icon'\)/);
+  assert.match(fold, /class: 'fold__rank'/);
+  const today = src('../js/screens/today/today.js');
+  assert.ok(today.indexOf('meetLink(plan, ctx),') > today.indexOf("repeatCard(plan) },"), '«В поиске» — после раздела «Отношения»');
+  assert.equal(today.split('meetLink(plan, ctx),').length, 2); // ровно одна карточка
+});

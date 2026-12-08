@@ -206,24 +206,36 @@
   grid-template-columns: minmax(0, 1fr) auto;
 }
 
-/* КУБОК ПРИОРИТЕТА (318, ТЗ владельца 08.12.2026): перед названием «Квест дня» — золотой кубок 1, «Я-сообщение» —
-   серебряный 2, «Пять языков любви» — бронзовый 3; название — цветом своего металла, остальное — как было. Кубок
-   крупнее строки подписи (цифра читается на телефоне без приближения): он стоит на строке и уходит вверх, в отступ
-   карточки, — строку не раздвигает и перенесённую фразу под собой не задевает. Не мигает и не гаснет после выполнения. */
-.fold--rank-1 { --cup: var(--c-cup-1); --cup-hi: var(--c-cup-1-hi); }
-.fold--rank-2 { --cup: var(--c-cup-2); --cup-hi: var(--c-cup-2-hi); }
-.fold--rank-3 { --cup: var(--c-cup-3); --cup-hi: var(--c-cup-3-hi); }
-.fold__cup {
-  display: inline-block; width: 28px; height: 30px; margin: -13px 7px 0 -2px; vertical-align: -5px;
-  filter: drop-shadow(0 1px 2px rgba(var(--rgb-ink), 0.6));
+/* КУБОК ПРИОРИТЕТА (318–319, по макету владельца 08.12.2026): «Квест дня» — золото 1, «Я-сообщение» — серебро 2,
+   «Пять языков любви» — бронза 3. Кубок с цифрой — в кружке вместо значка, кружок — в кольце своего металла; в названии
+   крупная цифра, точка и надпись цветом металла; фраза и строка под названием — как были. Рамки карточек стандартные,
+   только у золотой — лёгкий золотой отлив в самой плашке. Не мигает и не гаснет после выполнения. */
+.fold--rank-1 { --cup: var(--c-cup-1); --cup-hi: var(--c-cup-1-hi); --cup-rgb: var(--rgb-cup-1); }
+.fold--rank-2 { --cup: var(--c-cup-2); --cup-hi: var(--c-cup-2-hi); --cup-rgb: var(--rgb-cup-2); }
+.fold--rank-3 { --cup: var(--c-cup-3); --cup-hi: var(--c-cup-3-hi); --cup-rgb: var(--rgb-cup-3); }
+.fold--rank-1 {
+  border-color: rgba(var(--rgb-cup-1), 0.38);
+  background-image: linear-gradient(135deg, rgba(var(--rgb-cup-1), 0.11), rgba(var(--rgb-cup-1), 0.03) 55%, transparent 85%);
 }
-.fold__cup svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.fold__cup .cup__metal { fill: var(--cup); }
-.fold__cup .cup__line { fill: none; stroke: var(--cup); stroke-width: 1.6; stroke-linecap: round; }
-.fold__cup .cup__shine { fill: none; stroke: var(--cup-hi); stroke-width: 1.3; stroke-linecap: round; opacity: 0.85; }
-.fold__cup .cup__num {
-  fill: var(--c-cup-ink); font-family: var(--f-body); font-size: 13px; font-weight: 800; letter-spacing: 0;
+/* Медаль: кольцо металла, внутри — тёмное поле с отсветом металла и кубок */
+.fold--rank-1 .fold__badge, .fold--rank-2 .fold__badge, .fold--rank-3 .fold__badge {
+  border: 1.5px solid var(--cup); color: var(--cup);
+  background: radial-gradient(circle at 50% 32%, rgba(var(--cup-rgb), 0.22), rgba(var(--cup-rgb), 0.05) 68%);
+  box-shadow: inset 0 0 0 2px rgba(var(--rgb-ink), 0.35), 0 0 10px rgba(var(--cup-rgb), 0.18);
 }
+.fold--rank-1 .fold__badge { box-shadow: inset 0 0 0 2px rgba(var(--rgb-ink), 0.35), 0 0 16px rgba(var(--rgb-cup-1), 0.45); }
+.fold__medal { display: block; width: 27px; height: 29px; filter: drop-shadow(0 1px 1.5px rgba(var(--rgb-ink), 0.7)); }
+.fold__medal svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.fold__medal .cup__metal { fill: var(--cup); }
+.fold__medal .cup__line { fill: none; stroke: var(--cup); stroke-width: 1.7; stroke-linecap: round; }
+.fold__medal .cup__shine { fill: none; stroke: var(--cup-hi); stroke-width: 1.3; stroke-linecap: round; opacity: 0.85; }
+.fold__medal .cup__num { fill: var(--c-cup-ink); font-family: var(--f-body); font-size: 12.5px; font-weight: 800; }
+/* «1 · КВЕСТ ДНЯ»: цифра крупно, на одной линии с надписью; строку почти не раздвигает (line-height 1) */
+.fold__rank {
+  margin-right: 1px; color: var(--cup); font-family: var(--f-body); font-size: 1.6em; font-weight: 700; line-height: 1;
+  letter-spacing: 0; vertical-align: -0.12em;
+}
+.fold__dot { margin: 0 0.45em; color: var(--c-text-faint); }
 .fold__name { color: var(--cup); }
 /* Золото — с очень мягким свечением, буквы не размываются */
-.fold--rank-1 .fold__name { text-shadow: 0 0 12px rgba(var(--rgb-cup-1), 0.32); }
+.fold--rank-1 :is(.fold__name, .fold__rank) { text-shadow: 0 0 12px rgba(var(--rgb-cup-1), 0.35); }
