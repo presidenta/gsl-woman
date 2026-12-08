@@ -5,7 +5,7 @@ import { t } from '../../core/i18n.js';
 import * as help from '../../help/help.js';
 import * as meet from '../../meet/meet.js';
 import { itemPlate, openPlate } from '../help/help.js';
-import { photo, fixed } from '../../photos/photos.js';
+import { photo, fixed, byKey } from '../../photos/photos.js';
 import { chapmanItem } from '../../books/chapman/index.js'; // Чепмен «Четыре сезона брака» своими словами (29.11.2026)
 import * as side from '../../side/side.js';
 
@@ -43,8 +43,8 @@ export function render(view, ctx) {
     // У каждого пункта — своё постоянное фото (js/photos/catalog.js → FIXED.archive): пирамиды, «JSL», игры
     // Замки (этап 5, владелец 02.12.2026): книга — на каждые 2 главы (внутри itemPlate), короткий пункт — целиком (js/locks/ids.js)
     ...items.map((item, i) => {
-      const make = () => itemPlate(item, ctx, verdicts, { photo: photo(fixed('archive', i)), archive: true });
-      const id = itemLock(item.key, item.groups);
+      const make = () => itemPlate(item, ctx, verdicts, { photo: photo(byKey('archive', item.key) ?? fixed('archive', i)), archive: true });
+      const id = itemLock(item.key, item.groups, item.oneLock);
       return id ? gate(id, make, item.title) : make();
     }),
   );

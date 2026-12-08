@@ -86,3 +86,23 @@ test('этап 5: «Тайный архив» — книга по 2 главы, 
   assert.equal(itemLock('book-k6', book(6)), null);
   assert.match(src('js/screens/archive/archive.js'), /archive: true/);
 });
+
+test('«Прикосновения, которые держат близость» (08.12.2026): oneLock — один замок на всю статью, хоть папок и 11', async () => {
+  const { groupLock, itemLock } = await import('../js/locks/ids.js');
+  const plain = (n) => Array.from({ length: n }, (_, i) => ({ title: `Папка ${i + 1}` }));
+  assert.equal(itemLock('touch', plain(11), true), 'archive.touch', 'снаружи — один замок');
+  for (let i = 0; i < 11; i++) assert.equal(groupLock('touch', i, plain(11), true, true), null, `папка ${i + 1} — без своего замка`);
+  assert.equal(itemLock('touch', plain(11)), null, 'без признака — книга, как раньше');
+  // признак доходит из данных пункта до экрана
+  assert.match(src('js/screens/archive/archive.js'), /itemLock\(item\.key, item\.groups, item\.oneLock\)/);
+  assert.match(src('js/screens/help/help.js'), /groupLock\(item\.key, i, item\.groups, archive, item\.oneLock\)/);
+  // фото плашки — по ключу, не по месту в ряду: у неё — она обнимает его, у него — он её
+  const { BY_KEY } = await import('../js/photos/catalog.js');
+  assert.equal(BY_KEY['archive.touch.woman'], 159);
+  assert.equal(BY_KEY['archive.touch.man'], 52);
+  assert.match(src('js/screens/archive/archive.js'), /byKey\('archive', item\.key\) \?\? fixed\('archive', i\)/);
+  // новость о новинке — для всех
+  const { APP_NEWS } = await import('../js/news/items.js');
+  const n = APP_NEWS.find((x) => x.id === 'app-325-touch');
+  assert.ok(n && n.text.ru.includes('Прикосновения, которые держат близость') && n.text.ua && n.text.en);
+});

@@ -29,7 +29,7 @@ const entriesOf = (g) => [...(g.entries || []), ...(g.sections || []).flatMap((s
 const count = (n, unit) => (unit && n ? `${n} ${plural(n, `plural.${unit}`)}` : null);
 
 // Значок каждого пункта — свой, вид один
-const ITEM_ICON = { redline: 'flag', questions: 'chat', surveys: 'check', her: 'heart', words: 'heart', kpk: 'crown', shake: 'pulse', give: 'heart', gifts: 'sparkle', man: 'hearts', leader: 'goals', power: 'sun', kids: 'heart', authors: 'journal', energy: 'journal', gestalt: 'journal', chapman: 'journal', kidsheart: 'journal', types: 'hearts', topics: 'hearts', rules: 'home', dates: 'calendar', compliments: 'wink', notfit: 'flag' };
+const ITEM_ICON = { redline: 'flag', questions: 'chat', surveys: 'check', her: 'heart', words: 'heart', kpk: 'crown', shake: 'pulse', give: 'heart', gifts: 'sparkle', man: 'hearts', leader: 'goals', power: 'sun', kids: 'heart', authors: 'journal', energy: 'journal', gestalt: 'journal', touch: 'journal', chapman: 'journal', kidsheart: 'journal', types: 'hearts', topics: 'hearts', rules: 'home', dates: 'calendar', compliments: 'wink', notfit: 'flag' };
 
 /* Книжечка «Библиотеки» (energy, сервер gsl/energy/, 22.11.2026) — текст как в книге: list — вид списка ('ul' — точки,
    'plain' — абзацы; иначе номера), sub — вложенный список под пунктом, after — абзац после списка. */
@@ -246,7 +246,7 @@ export function itemPlate(item, ctx, verdicts, { photo = null, before = [], extr
       ...before, // «Анкеты»: «Единая анкета партнёра» — первой (screens/goals/, 26.11.2026)
       ...(rulesPart ? rulesPart.nodes : item.groups.map((g, i) => {
         const make = () => folder(g, { open: openAt(item, i), verdicts, photo: photoNode(chapter(item.key, i)) });
-        const id = groupLock(item.key, i, item.groups, archive); // замок папки — js/locks/ids.js (archive — книги по 2 главы)
+        const id = groupLock(item.key, i, item.groups, archive, item.oneLock); // замок папки — js/locks/ids.js (archive — книги по 2 главы)
         return id ? gate(id, make, g.title) : make();
       })),
       // «Правила нашего дома»: под списком — светофор границ, бланк «3 ⇄ 3», памятка (сервер gsl/help/agreements-ru.js, 26.11.2026)

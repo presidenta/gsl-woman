@@ -1,5 +1,5 @@
 import { h } from '../core/dom.js';
-import { POOLS, FIXED, CHAPTERS } from './catalog.js';
+import { POOLS, FIXED, CHAPTERS, BY_KEY } from './catalog.js';
 import { SIZES } from './sizes.js';
 import * as side from '../side/side.js';
 
@@ -51,6 +51,12 @@ export function pick(key, date, part) {
 export function fixed(kind, i, part) {
   const list = listOf(FIXED, kind, part);
   return list?.length ? list[i % list.length] : null;
+}
+
+/** Постоянное фото плашки по её ключу (BY_KEY: 'archive.touch'), а не по месту в ряду: новые пункты встают в конец
+    «Тайного архива», а ряд FIXED по кругу дал бы им чужой кадр. Нет своего — null (тогда — по месту, fixed). */
+export function byKey(kind, key, part) {
+  return listOf(BY_KEY, `${kind}.${key}`, part);
 }
 
 /** Фото главы книжечки «Библиотеки»: номер кадра главы i (с 0) пункта key или null — у главы без фото и у пунктов
