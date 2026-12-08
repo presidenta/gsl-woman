@@ -6,8 +6,9 @@ import { at } from './texts.js';
 
    formView(form, opts):
      get(key) / set(key, value) — ответы (value undefined — снять);
-     intim: { inline: true, marks(), setMark(key, mark) } — карта прямо в анкете (страница гостя) или
-            { inline: false, count, href } — в приложении: карта «Интим 18⁺» уже есть, её отметки и есть ответы;
+     intim: { inline: true, marks(), setMark(key, mark), own?(section), addOwn?(section, text), removeOwn?(w) } — карта
+            прямо в анкете (в приложении — те же отметки, что в «Интим 18⁺»; own/addOwn — свои пункты, есть только там) или
+            { inline: false, count, href } — ссылка на карту;
      open:  Set ключей раскрытых блоков (переживает перерисовку). */
 
 const TRI = [['+', '+'], ['-', '−'], ['?', '?']];
@@ -179,22 +180,47 @@ function itemView(item, key, opts, changed) {
   }
 }
 
-/** Карта желаний прямо в анкете (страница гостя): «Да / Может быть», как в «Интим 18⁺». */
+/* ИНТИМ 18⁺ В АНКЕТЕ — как все блоки: «+ / − / ?» (владелец 08.12.2026: «анкета в одном стиле — плюс, минус и знак
+   вопроса»). Отметки те же, что в «Карте желаний»: «+» — да, «?» — может быть (обсудить), «−» — не моё (видно только
+   себе). Внизу раздела — свои пункты и поле «Своё желание…», где есть карта (в приложении). */
+const TRI_MARK = { '+': 'yes', '?': 'maybe', '-': 'no' };
+const MARK_TRI = { yes: '+', maybe: '?', no: '-' };
+
+function intimRow(key, text, intim, changed, extra = null) {
+  return h('div', { class: 'anketa-q anketa-q--row' },
+    h('p', { class: 'anketa-q__label' }, text, extra),
+    toggles(TRI, MARK_TRI[intim.marks()[key]], (x) => { intim.setMark(key, x ? TRI_MARK[x] : undefined); changed(); }, 'anketa-seg--tri'));
+}
+
+function intimAdd(section, intim) {
+  const field = h('input', { class: 'input anketa-input', maxlength: '120', placeholder: at('intimAddPh'), 'aria-label': at('intimAdd') });
+  const form = h('form', { class: 'anketa-intim__add' }, field, h('button', { type: 'submit', class: 'btn btn--ghost btn--small' }, at('intimAdd')));
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (intim.addOwn(section, field.value)) field.value = '';
+  });
+  return form;
+}
+
 function intimInline(block, intim, changed) {
-  return block.sections.map((s) => h('div', { class: 'anketa-intim' },
-    h('p', { class: 'caps anketa-intim__title' }, s.title),
-    ...s.items.map(([k, text]) => {
-      const key = `${s.key}.${k}`;
-      return h('div', { class: 'anketa-q anketa-q--row' }, h('p', { class: 'anketa-q__label' }, text),
-        toggles([['yes', at('yes')], ['maybe', at('maybe')]], intim.marks()[key], (m) => { intim.setMark(key, m); changed(); }, 'anketa-seg--two'));
-    })));
+  return block.sections.map((s) => {
+    const own = intim.own ? intim.own(s.key) : [];
+    return h('div', { class: 'anketa-intim' },
+      h('p', { class: 'caps anketa-intim__title' }, s.title),
+      ...s.items.map(([k, text]) => intimRow(`${s.key}.${k}`, text, intim, changed)),
+      ...own.map((w) => intimRow(`${s.key}.${w.id}`, w.text, intim, changed, w.mine && intim.removeOwn
+        ? h('button', { type: 'button', class: 'anketa-intim__x', 'aria-label': at('intimRemove'), title: at('intimRemove'), onclick: () => intim.removeOwn(w) }, '×')
+        : null)),
+      intim.addOwn ? intimAdd(s.key, intim) : null);
+  });
 }
 
 /** Сколько отвечено в блоке: [отвечено, всего]. */
 function progress(block, opts) {
   if (block.intim) {
     const n = opts.intim.inline ? Object.keys(opts.intim.marks()).length : opts.intim.count || 0;
-    return [n, block.sections.reduce((s, x) => s + x.items.length, 0)];
+    const own = (x) => (opts.intim.own ? opts.intim.own(x.key).length : 0);
+    return [n, block.sections.reduce((s, x) => s + x.items.length + own(x), 0)];
   }
   const items = block.items.filter((i) => COUNTED.has(i.type));
   const done = items.filter((i) => opts.get(`${block.key}.${i.key}`) !== undefined).length;

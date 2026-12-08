@@ -11,6 +11,10 @@ import * as circles from '../circles/circles.js';
 
 const KEY = 'intimmap';
 export const MARKS = ['yes', 'maybe'];
+/* «−» — не моё (с 324, владелец 08.12.2026: «интимная анкета — как все: плюс, минус, знак вопроса»). Это отметка только
+   для себя: на телефоне и в своей копии (sync/), в контур пары и в анкету на сервер не уходит, совпадений не даёт —
+   «нет» второй человек не видит никогда. В карте раздела «Интим 18⁺» она выглядит как «не отмечено». */
+export const NO = 'no';
 export const MARK_KIND = 'imark';
 export const WISH_KIND = 'iwish';
 const MAX_TEXT = 120;
@@ -65,10 +69,14 @@ export function setMark(rawKey, mark) {
   saveLocal({ ...s, marks });
   const p = pairNow();
   if (!p) return;
-  if (off) {
+  // Снято или «−» — из контура пары убрать: второй видит только «да» и «может быть»
+  if (off || !MARKS.includes(mark)) {
     if (circles.item(p.id, MARK_KIND, markId(p, key))) circles.drop(p.id, MARK_KIND, markId(p, key));
   } else circles.put(p.id, MARK_KIND, markId(p, key), { key, mark });
 }
+
+/** Отметки, которые видит пара и анкета на сервере: только «да» и «может быть» (без «−»). */
+export const sharedMarks = () => Object.fromEntries(Object.entries(myMarks()).filter(([, m]) => MARKS.includes(m)));
 
 /** Свои желания раздела: свои с телефона и (в паре) желания обоих из контура. */
 export function ownList(section) {
@@ -114,7 +122,7 @@ function partnerMarks(p) {
 
 /** Совпадение двух отметок: both — оба «да», soft — остальные пары отметок; одной отметки мало — null. */
 export function matchOf(a, b) {
-  if (!a || !b) return null;
+  if (!MARKS.includes(a) || !MARKS.includes(b)) return null; // «−» и пусто — не совпадение
   return a === 'yes' && b === 'yes' ? 'both' : 'soft';
 }
 
@@ -136,7 +144,9 @@ export function mirrorToPair(p = pairNow()) {
   // Свои отметки под старым ключом раздела (до 161: sense.*) — убрать из контура; ниже они пишутся под новым
   for (const m of circles.items(p.id, MARK_KIND)) if (m.author === p.me && m.data?.key && keyOf(m.data.key) !== m.data.key) circles.drop(p.id, MARK_KIND, m.id);
   for (const [key, mark] of Object.entries(s.marks)) {
-    if (circles.item(p.id, MARK_KIND, markId(p, key))?.data?.mark !== mark) circles.put(p.id, MARK_KIND, markId(p, key), { key, mark });
+    const there = circles.item(p.id, MARK_KIND, markId(p, key));
+    if (!MARKS.includes(mark)) { if (there) circles.drop(p.id, MARK_KIND, markId(p, key)); continue; } // «−» — только своё
+    if (there?.data?.mark !== mark) circles.put(p.id, MARK_KIND, markId(p, key), { key, mark });
   }
   for (const w of s.own) if (!circles.item(p.id, WISH_KIND, w.id)) circles.put(p.id, WISH_KIND, w.id, { section: w.section, text: w.text });
 }

@@ -63,6 +63,13 @@
 /* Интим в анкете гостя — разделы карты */
 .anketa-intim { display: grid; gap: var(--sp-2); }
 .anketa-intim__title { margin: var(--sp-2) 0 0; color: var(--c-gold); }
+/* Своё желание внизу раздела (324): поле и «Добавить» в строку; своё — с крестиком «убрать» после текста */
+.anketa-intim__add { display: flex; gap: var(--sp-2); align-items: center; }
+.anketa-intim__add .anketa-input { flex: 1; min-width: 0; margin: 0; }
+.anketa-intim__x {
+  display: inline-grid; place-items: center; width: 22px; height: 22px; margin-left: 6px; padding: 0; vertical-align: middle;
+  border: 1px solid var(--c-line-strong); border-radius: 50%; background: none; color: var(--c-text-dim); font-size: 14px; line-height: 1; cursor: pointer;
+}
 
 /* Статусы: баланс — зелёный, внимание — золото, перекос — роза */
 [data-status='balance'], [data-status='together'] { color: #7fd6a4; }

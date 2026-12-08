@@ -2,7 +2,7 @@ import { sameData } from '../circles/circles.js';
 import { read, writeQuiet } from '../core/store.js';
 import { request } from '../account/session.js';
 import { langData } from '../program/source.js';
-import { myMarks, KEY_NAME as INTIM_KEY } from '../intim/map.js';
+import { sharedMarks, KEY_NAME as INTIM_KEY } from '../intim/map.js';
 import { anketaLang } from './texts.js';
 
 /* ДАННЫЕ «ЕДИНОЙ АНКЕТЫ ПАРТНЁРА» в приложении (README.md). Ответы — на телефоне (ключ anketa: { answers, at }) и
@@ -29,13 +29,14 @@ const saveLocal = (next) => writeQuiet(KEY, next);
 export const get = (key) => local().answers[key];
 
 
-export const intimCount = () => Object.keys(myMarks()).length;
+export const intimCount = () => Object.keys(sharedMarks()).length;
 
 /** Что уходит на сервер: свои ответы + отметки карты. */
 export function payload() {
   const answers = { ...local().answers };
   // Карты на этом телефоне ещё нет (новый телефон, копия не пришла) — отметки не шлём: сервер оставит прежние
-  return read(INTIM_KEY, null) === null ? { answers } : { answers, intim: myMarks() };
+  // «−» не уходит: оно только для себя (сервер его и не примет — compare.js: MARKS)
+  return read(INTIM_KEY, null) === null ? { answers } : { answers, intim: sharedMarks() };
 }
 
 let timer = null;
@@ -73,7 +74,7 @@ export async function pull() {
   }
   // Карта могла измениться в своём разделе — сервер должен видеть свежие отметки
   // Карты на телефоне ещё нет (не пришла из копии, sync/) — не шлём: иначе стёрли бы отметки на сервере
-  const marks = myMarks();
+  const marks = sharedMarks();
   // Сравнение без учёта порядка полей: сервер (jsonb) возвращает их переставленными — иначе слали бы каждый раз
   const intimDiffers = read(INTIM_KEY, null) !== null && !sameData(remote?.answers?.intim || {}, marks);
   if (intimDiffers) await send(true);

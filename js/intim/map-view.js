@@ -78,7 +78,7 @@ export function mapView(data) {
     ...data.sections.map((s) => {
       const ready = s.items.map(([k, text]) => ({ key: `${s.key}.${k}`, text }));
       const own = map.ownList(s.key).map((w) => ({ key: `${s.key}.${w.id}`, text: w.text, w }));
-      const count = [...ready, ...own].filter((x) => mine[x.key]).length;
+      const count = [...ready, ...own].filter((x) => map.MARKS.includes(mine[x.key])).length; // «−» из анкеты — не отметка карты
       const box = h('details', { class: 'wish-section' },
         h('summary', { class: 'wish-section__head' },
           h('span', { class: 'wish-section__title' }, s.title),

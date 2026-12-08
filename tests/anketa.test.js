@@ -81,3 +81,27 @@ test('стыковка: экран #/anketa, стиль, страница гос
   assert.doesNotMatch(src('js/screens/us/us.js'), /#\/anketa\?result/);
   assert.match(src('js/together/view.js'), /resultView\(p\.result/);
 });
+
+test('324: «Интим 18⁺» в анкете — «+ / − / ?», как все блоки, и свои пункты; «−» только для себя', () => {
+  const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
+  const form = read('../js/anketa/form.js');
+  assert.match(form, /const TRI_MARK = \{ '\+': 'yes', '\?': 'maybe', '-': 'no' \}/);
+  assert.match(form, /toggles\(TRI, MARK_TRI\[intim\.marks\(\)\[key\]\]/);
+  assert.doesNotMatch(form, /anketa-seg--two/);
+  assert.match(form, /intim\.addOwn \? intimAdd\(s\.key, intim\) : null/);
+  const map = read('../js/intim/map.js');
+  assert.match(map, /if \(!MARKS\.includes\(a\) \|\| !MARKS\.includes\(b\)\) return null/); // «−» не совпадение
+  assert.match(map, /if \(off \|\| !MARKS\.includes\(mark\)\)/); // «−» не уходит в пару
+  assert.match(read('../js/anketa/data.js'), /intim: sharedMarks\(\)/); // и не уходит на сервер
+  assert.match(read('../js/screens/anketa/anketa.js'), /own: ownList,\s*addOwn,/);
+});
+
+test('324: отметка «−» хранится, но не совпадение и не уходит на сервер', () => {
+  assert.equal(map.matchOf('no', 'yes'), null);
+  assert.equal(map.matchOf('maybe', 'yes'), 'soft');
+  map.setMark('tender.kiss', 'yes');
+  map.setMark('tender.hug', 'no');
+  assert.equal(map.myMarks()['tender.hug'], 'no');
+  assert.deepEqual(map.sharedMarks(), { 'tender.kiss': 'yes' });
+  assert.deepEqual(data.payload().intim, { 'tender.kiss': 'yes' });
+});

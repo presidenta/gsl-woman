@@ -24,6 +24,7 @@ const RU = {
   saved: 'Сохранено',
   savedLocal: 'Сохранено на телефоне — на сервер уйдёт, когда будет сеть',
   yes: 'Да', maybe: 'Может быть',
+  intimAddPh: 'Своё желание…', intimAdd: 'Добавить', intimRemove: 'Убрать', intimRemoveAsk: 'Убрать «{text}»?',
   list3: ['1', '2', '3'],
   privateNote: 'Видишь только ты',
   // Отправка
@@ -110,6 +111,7 @@ const UA = {
   saved: 'Збережено',
   savedLocal: 'Збережено на телефоні — на сервер піде, коли буде мережа',
   yes: 'Так', maybe: 'Може бути',
+  intimAddPh: 'Своє бажання…', intimAdd: 'Додати', intimRemove: 'Прибрати', intimRemoveAsk: 'Прибрати «{text}»?',
   list3: ['1', '2', '3'],
   privateNote: 'Бачиш лише ти',
   sendTitle: 'Надіслати анкету',
@@ -190,6 +192,7 @@ const EN = {
   saved: 'Saved',
   savedLocal: 'Saved on the phone — it will reach the server when there is a connection',
   yes: 'Yes', maybe: 'Maybe',
+  intimAddPh: 'Your own wish…', intimAdd: 'Add', intimRemove: 'Remove', intimRemoveAsk: 'Remove “{text}”?',
   list3: ['1', '2', '3'],
   privateNote: 'Only you see this',
   sendTitle: 'Send the questionnaire',

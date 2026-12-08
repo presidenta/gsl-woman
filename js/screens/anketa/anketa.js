@@ -2,12 +2,13 @@ import { h, add, svg } from '../../core/dom.js';
 import { icons } from '../../ui/icons.js';
 import { t } from '../../core/i18n.js';
 import { toast } from '../../ui/toast.js';
+import { ask } from '../../ui/ask.js';
 import * as data from '../../anketa/data.js';
 import { request } from '../../account/session.js';
 import { formView } from '../../anketa/form.js';
 import { resultView } from '../../anketa/result.js';
 import { at } from '../../anketa/texts.js';
-import { myMarks, setMark, keyOf } from '../../intim/map.js';
+import { myMarks, setMark, keyOf, ownList, addOwn, removeOwn } from '../../intim/map.js';
 
 /* ЭКРАН «ЕДИНАЯ АНКЕТА ПАРТНЁРА» (#/anketa; #/anketa?result — сразу к «Нашему итогу»). Владелец 26.11.2026: анкета — в
    «Артефактах» → «Анкеты»; «Наш итог» — с парой и с каждым, кому отправилась анкета, «даже если пара не создана»;
@@ -166,6 +167,10 @@ export function render(view, ctx) {
           if (mark === undefined) { if (cur) setMark(key, cur); } // то же ещё раз — снять
           else if (cur !== mark) setMark(key, mark);
         },
+        // Свои пункты — те же, что в «Карте желаний» (владелец 08.12.2026: «возможность добавлять свои пункты»)
+        own: ownList,
+        addOwn,
+        removeOwn: async (w) => { if (await ask({ title: at('intimRemoveAsk', { text: w.text }), yes: at('intimRemove') })) removeOwn(w.id); },
       },
       // Подсказки города рождения — с сервера (planner src/geo/)
       geo: async (q) => (await request(`/api/geo/places?q=${encodeURIComponent(q)}&lang=${ctx.lang}`)).places || [],
