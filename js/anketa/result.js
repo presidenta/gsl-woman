@@ -2,7 +2,8 @@ import { h } from '../core/dom.js';
 import { at } from './texts.js';
 
 /* «НАШ ИТОГ» — итог двух анкет (сервер считает его сам: planner gsl/anketa/compare.js). Без процентов (владелец
-   26.11.2026): по блокам «совпало · попробовать · обсудить»; интим — только совпадения; данные рождения сюда не
+   26.11.2026): по блокам «совпало · попробовать · обсудить»; интим — как все блоки (с 08.12.2026 видны все ответы, гостю —
+   с согласия участника, иначе «скрыто»); данные рождения сюда не
    приходят вовсе. resultView(result, them) — them — имя второго человека. Один вид в приложении и на странице гостя. */
 
 const KINDS = ['together', 'tryIt', 'talk', 'differ', 'info'];
@@ -31,9 +32,8 @@ function exchangeView(list) {
 
 function blockView(b, them) {
   const parts = [];
-  if (b.intim) {
-    if (b.both.length) parts.push(section(at('intimBoth'), 'together', h('p', {}, b.both.join(' · '))));
-    if (b.soft.length) parts.push(section(at('intimSoft'), 'tryIt', h('p', {}, b.soft.join(' · '))));
+  if (b.locked) {
+    parts.push(h('p', { class: 'faint anketa-res__locked' }, `🔒 ${at('intimLocked', { them })}`));
   } else {
     for (const kind of KINDS) if (b[kind]?.length) parts.push(section(at(kind), kind, rows(b[kind], kind, them)));
     if (b.support?.length) {
@@ -48,7 +48,7 @@ function blockView(b, them) {
   const c = b.counts || {};
   return h('details', { class: 'help__folder anketa-res__block' },
     h('summary', { class: 'help__folder-summary' }, h('span', { class: 'help__folder-title' }, b.title),
-      b.intim ? h('span', { class: 'help__count' }, String(c.together || 0))
+      b.locked ? h('span', { class: 'help__count' }, '🔒')
         : (c.together || c.tryIt || c.talk) ? h('span', { class: 'help__count' }, at('totals', { a: c.together || 0, b: c.tryIt || 0, c: c.talk || 0 })) : null),
     h('div', { class: 'help__folder-body' }, ...parts));
 }

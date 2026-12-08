@@ -5,7 +5,7 @@ export const IT = {
   ru: {
     name: 'Если постучишь в мою тайную дверь', // название раздела, пока программа не пришла (само — с сервера)
     yes: 'Да', maybe: 'Может быть',
-    matchesTitle: 'Совпадения', matchesLead: 'То, что хочется вам обоим. Видно только совпадения — остальное каждый держит при себе.',
+    matchesTitle: 'Совпадения', matchesLead: 'То, что хочется вам обоим. Все ответы друг друга, с чётким «нет», — в «Единой анкете» → «Ответы».',
     matchesNone: 'Пока совпадений нет — отметь свою карту, и когда партнёр отметит свою, здесь появится общее.',
     matchesSolo: 'Ты отмечаешь для себя. Когда будет пара (раздел «Мы»), здесь появятся совпадения.',
     both: 'вы оба — да', soft: 'совпало', mine: 'Отмечено: {n}',
@@ -18,7 +18,7 @@ export const IT = {
   ua: {
     name: 'Якщо постукаєш у мої таємні двері',
     yes: 'Так', maybe: 'Може бути',
-    matchesTitle: 'Збіги', matchesLead: 'Те, чого хочеться вам обом. Видно лише збіги — решту кожен тримає при собі.',
+    matchesTitle: 'Збіги', matchesLead: 'Те, чого хочеться вам обом. Усі відповіді одне одного, з чітким «ні», — у «Єдиній анкеті» → «Відповіді».',
     matchesNone: 'Поки збігів немає — познач свою карту, і коли партнер позначить свою, тут зʼявиться спільне.',
     matchesSolo: 'Ти позначаєш для себе. Коли буде пара (розділ «Ми»), тут зʼявляться збіги.',
     both: 'ви обоє — так', soft: 'збіглося', mine: 'Позначено: {n}',
@@ -31,7 +31,7 @@ export const IT = {
   en: {
     name: 'If you knock on my secret door',
     yes: 'Yes', maybe: 'Maybe',
-    matchesTitle: 'Matches', matchesLead: 'What you both want. Only matches are visible — the rest each of you keeps to yourself.',
+    matchesTitle: 'Matches', matchesLead: 'What you both want. All of each other’s answers, a clear “no” included, are in the Unified Questionnaire → Answers.',
     matchesNone: 'No matches yet — mark your map, and when your partner marks theirs, what you share will appear here.',
     matchesSolo: 'You are marking for yourself. Once you have a pair (the “Us” section), matches will appear here.',
     both: 'you both — yes', soft: 'a match', mine: 'Marked: {n}',

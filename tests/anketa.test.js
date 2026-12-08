@@ -41,7 +41,6 @@ test('без повторов: интим — отметки «Карты жел
   const p = data.payload();
   assert.equal(p.answers['life.love'], undefined, 'языки любви в анкету больше не уходят');
   assert.deepEqual(p.intim, { 'touch.kiss': 'yes', 'open.swing': 'maybe' });
-  assert.equal(data.intimCount(), 2);
   assert.equal(data.loveAuto, undefined);
 });
 
@@ -92,16 +91,20 @@ test('324: «Интим 18⁺» в анкете — «+ / − / ?», как вс
   const map = read('../js/intim/map.js');
   assert.match(map, /if \(!MARKS\.includes\(a\) \|\| !MARKS\.includes\(b\)\) return null/); // «−» не совпадение
   assert.match(map, /if \(off \|\| !MARKS\.includes\(mark\)\)/); // «−» не уходит в пару
-  assert.match(read('../js/anketa/data.js'), /intim: sharedMarks\(\)/); // и не уходит на сервер
+  assert.match(read('../js/anketa/data.js'), /intim: myMarks\(\), shareIntim/); // 327: все отметки, с «−», и согласие
   assert.match(read('../js/screens/anketa/anketa.js'), /own: ownList,\s*addOwn,/);
 });
 
-test('324: отметка «−» хранится, но не совпадение и не уходит на сервер', () => {
+test('327: отметка «−» хранится и уходит в анкету (её видит второй), но совпадением карты не считается', () => {
   assert.equal(map.matchOf('no', 'yes'), null);
   assert.equal(map.matchOf('maybe', 'yes'), 'soft');
   map.setMark('tender.kiss', 'yes');
   map.setMark('tender.hug', 'no');
   assert.equal(map.myMarks()['tender.hug'], 'no');
-  assert.deepEqual(map.sharedMarks(), { 'tender.kiss': 'yes' });
-  assert.deepEqual(data.payload().intim, { 'tender.kiss': 'yes' });
+  assert.deepEqual(data.payload().intim, { 'tender.kiss': 'yes', 'tender.hug': 'no' });
+  // согласие показывать интим тем, кто заполнил по ссылке: по умолчанию — нет
+  assert.equal(data.payload().shareIntim, false);
+  data.setShareIntim(true);
+  assert.equal(data.payload().shareIntim, true);
+  assert.equal(data.shareIntim(), true);
 });

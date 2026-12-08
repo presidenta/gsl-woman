@@ -2,7 +2,7 @@ import { sameData } from '../circles/circles.js';
 import { read, writeQuiet } from '../core/store.js';
 import { request } from '../account/session.js';
 import { langData } from '../program/source.js';
-import { sharedMarks, KEY_NAME as INTIM_KEY } from '../intim/map.js';
+import { myMarks, KEY_NAME as INTIM_KEY } from '../intim/map.js';
 import { anketaLang } from './texts.js';
 
 /* ДАННЫЕ «ЕДИНОЙ АНКЕТЫ ПАРТНЁРА» в приложении (README.md). Ответы — на телефоне (ключ anketa: { answers, at }) и
@@ -22,33 +22,45 @@ export const formOf = (lang) => langData(lang)?.anketa || null;
 
 function local() {
   const v = read(KEY, null);
-  return { answers: v?.answers && typeof v.answers === 'object' ? v.answers : {}, sent: v?.sent !== false, link: v?.link || null };
+  return {
+    answers: v?.answers && typeof v.answers === 'object' ? v.answers : {}, sent: v?.sent !== false, link: v?.link || null,
+    shareIntim: v?.shareIntim === true,
+  };
 }
 const saveLocal = (next) => writeQuiet(KEY, next);
 
 export const get = (key) => local().answers[key];
 
+let timer = null;
+const later = () => {
+  clearTimeout(timer);
+  timer = setTimeout(() => { send().catch(() => {}); }, SEND_DELAY);
+  timer?.unref?.(); // в проверках (node) таймер не держит процесс
+};
 
-export const intimCount = () => Object.keys(sharedMarks()).length;
-
-/** Что уходит на сервер: свои ответы + отметки карты. */
-export function payload() {
-  const answers = { ...local().answers };
-  // Карты на этом телефоне ещё нет (новый телефон, копия не пришла) — отметки не шлём: сервер оставит прежние
-  // «−» не уходит: оно только для себя (сервер его и не примет — compare.js: MARKS)
-  return read(INTIM_KEY, null) === null ? { answers } : { answers, intim: sharedMarks() };
+/* Показывать свои интимные ответы тем, кто заполнил анкету по моей ссылке (владелец 08.12.2026: «участник проекта —
+   только когда даёт согласие; не даёт — люди видят основные ответы, интимные под грифом»). Паре видно всегда. */
+export const shareIntim = () => local().shareIntim;
+export function setShareIntim(on) {
+  saveLocal({ ...local(), shareIntim: !!on, sent: false });
+  later();
 }
 
-let timer = null;
+/** Что уходит на сервер: свои ответы, отметки карты (все, с «−») и согласие показывать интим гостям. */
+export function payload() {
+  const s = local();
+  const answers = { ...s.answers };
+  // Карты на этом телефоне ещё нет (новый телефон, копия не пришла) — отметки не шлём: сервер оставит прежние
+  return read(INTIM_KEY, null) === null ? { answers, shareIntim: s.shareIntim } : { answers, intim: myMarks(), shareIntim: s.shareIntim };
+}
+
 export function set(key, value) {
   const s = local();
   const answers = { ...s.answers };
   if (value === undefined) delete answers[key];
   else answers[key] = value;
   saveLocal({ ...s, answers, sent: false });
-  clearTimeout(timer);
-  timer = setTimeout(() => { send().catch(() => {}); }, SEND_DELAY);
-  timer?.unref?.(); // в проверках (node) таймер не держит процесс
+  later();
 }
 
 /** Отправить ответы на сервер (если есть неотправленное или force). */
@@ -66,6 +78,8 @@ export async function pull() {
   const remote = await request('/api/gsl/anketa');
   if (remote?.link && remote.link !== s.link) saveLocal({ ...local(), link: remote.link });
   if (!s.sent) { await send(); return false; }
+  // Согласие на новом телефоне — с сервера (там оно уже есть, а здесь ещё «нет»)
+  if (remote?.answers?.shareIntim === true && !s.shareIntim) saveLocal({ ...local(), shareIntim: true });
   const mine = Object.keys(s.answers).length;
   const theirs = remote?.answers?.answers || {};
   if (!mine && Object.keys(theirs).length) {
@@ -74,7 +88,7 @@ export async function pull() {
   }
   // Карта могла измениться в своём разделе — сервер должен видеть свежие отметки
   // Карты на телефоне ещё нет (не пришла из копии, sync/) — не шлём: иначе стёрли бы отметки на сервере
-  const marks = sharedMarks();
+  const marks = myMarks();
   // Сравнение без учёта порядка полей: сервер (jsonb) возвращает их переставленными — иначе слали бы каждый раз
   const intimDiffers = read(INTIM_KEY, null) !== null && !sameData(remote?.answers?.intim || {}, marks);
   if (intimDiffers) await send(true);

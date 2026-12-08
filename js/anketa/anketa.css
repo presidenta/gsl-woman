@@ -64,6 +64,9 @@
 .anketa-intim { display: grid; gap: var(--sp-2); }
 .anketa-intim__title { margin: var(--sp-2) 0 0; color: var(--c-gold); }
 /* Своё желание внизу раздела (324): поле и «Добавить» в строку; своё — с крестиком «убрать» после текста */
+/* Согласие показывать интим тем, кто заполнил по ссылке (327): над разделами блока; гостю без согласия — «скрыто» */
+.anketa-intim__share { padding: var(--sp-3) 0; border-bottom: 1px solid var(--c-line); }
+.anketa-res__locked { margin: 0; }
 .anketa-intim__add { display: flex; gap: var(--sp-2); align-items: center; }
 .anketa-intim__add .anketa-input { flex: 1; min-width: 0; margin: 0; }
 .anketa-intim__x {

@@ -171,6 +171,7 @@ export function render(view, ctx) {
         own: ownList,
         addOwn,
         removeOwn: async (w) => { if (await ask({ title: at('intimRemoveAsk', { text: w.text }), yes: at('intimRemove') })) removeOwn(w.id); },
+        share: { get: data.shareIntim, set: data.setShareIntim },
       },
       // Подсказки города рождения — с сервера (planner src/geo/)
       geo: async (q) => (await request(`/api/geo/places?q=${encodeURIComponent(q)}&lang=${ctx.lang}`)).places || [],

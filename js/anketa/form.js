@@ -1,4 +1,5 @@
 import { h } from '../core/dom.js';
+import { switchRow } from '../ui/controls.js';
 import { at } from './texts.js';
 
 /* ФОРМА «ЕДИНОЙ АНКЕТЫ ПАРТНЁРА» — одна на приложение (screens/anketa/) и страницу гостя (anketa.html, public.js).
@@ -6,7 +7,8 @@ import { at } from './texts.js';
 
    formView(form, opts):
      get(key) / set(key, value) — ответы (value undefined — снять);
-     intim: { inline: true, marks(), setMark(key, mark), own?(section), addOwn?(section, text), removeOwn?(w) } — карта
+     intim: { inline: true, marks(), setMark(key, mark), own?(section), addOwn?(section, text), removeOwn?(w),
+            share?: { get(), set(on) } } — карта
             прямо в анкете (в приложении — те же отметки, что в «Интим 18⁺»; own/addOwn — свои пункты, есть только там) или
             { inline: false, count, href } — ссылка на карту;
      open:  Set ключей раскрытых блоков (переживает перерисовку). */
@@ -203,7 +205,11 @@ function intimAdd(section, intim) {
 }
 
 function intimInline(block, intim, changed) {
-  return block.sections.map((s) => {
+  // Согласие показывать интим гостям — только у участника (в приложении); паре видно всегда
+  const share = intim.share ? h('div', { class: 'anketa-intim__share' }, switchRow({
+    title: at('shareIntim'), hint: at('shareIntimHint'), checked: intim.share.get(), onChange: (on) => intim.share.set(on),
+  })) : null;
+  return [share, ...block.sections.map((s) => {
     const own = intim.own ? intim.own(s.key) : [];
     return h('div', { class: 'anketa-intim' },
       h('p', { class: 'caps anketa-intim__title' }, s.title),
@@ -212,7 +218,7 @@ function intimInline(block, intim, changed) {
         ? h('button', { type: 'button', class: 'anketa-intim__x', 'aria-label': at('intimRemove'), title: at('intimRemove'), onclick: () => intim.removeOwn(w) }, '×')
         : null)),
       intim.addOwn ? intimAdd(s.key, intim) : null);
-  });
+  })];
 }
 
 /** Сколько отвечено в блоке: [отвечено, всего]. */
