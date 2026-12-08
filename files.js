@@ -1187,7 +1187,7 @@ self.GSL_HASHES = {
   './js/meet/meet.js': '6b1a7053b9dd287f',
   './js/native/native.js': '77ab208f277d5ea5',
   './js/news/bell.js': '77c8a59002641428',
-  './js/news/items.js': 'b78c494eb04f0ab3',
+  './js/news/items.js': 'f325306e3e0b9018',
   './js/news/news.css': 'c4cd3be4a35fed6f',
   './js/news/news.js': '2d955254eb5c7b2b',
   './js/news/texts.js': '2707ee9f32a92f14',
@@ -1348,5 +1348,5 @@ self.GSL_HASHES = {
   './styles/fonts.css': '899e20dab4cad9ce',
   './styles/side-man.css': 'c922467f5496ea84',
   './styles/tokens.css': 'c9c543a269cf6544',
-  './version.js': '909790aeb2b3dcbe',
+  './version.js': 'a024baa472df6730',
 };

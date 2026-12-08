@@ -105,4 +105,7 @@ test('«Прикосновения, которые держат близость
   const { APP_NEWS } = await import('../js/news/items.js');
   const n = APP_NEWS.find((x) => x.id === 'app-325-touch');
   assert.ok(n && n.text.ru.includes('Прикосновения, которые держат близость') && n.text.ua && n.text.en);
+  // вторая новость — раздел теперь и на украинском (08.12.2026), с украинским названием
+  const ua = APP_NEWS.find((x) => x.id === 'app-326-touch-ua');
+  assert.ok(ua && ua.text.ua.includes('Дотики, що тримають близькість') && /украинском/.test(ua.text.ru) && /Ukrainian/.test(ua.text.en));
 });
