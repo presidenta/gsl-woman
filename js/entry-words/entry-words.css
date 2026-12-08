@@ -1,0 +1,22 @@
+/* СЛОВА-ПЛАШКИ НАД ПОЛЕМ ЗАПИСИ (js/entry-words/) — как «Дневник Наблюдателя» в «Квантовом»: название группы и её
+   слова одной строкой, перенос — где кончилась строка. Курсив — знак, что на слово нажимают; выбранное — светится
+   золотом своей части (у женщины — розовое, у мужчины — жёлтое). */
+.ew { margin: 2px 0 10px; }
+.ew__hint { margin: 0 0 8px; color: var(--c-text-dim); font-size: var(--fs-xs); line-height: 1.45; }
+.ew__group { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 4px; margin-bottom: 8px; }
+.ew__label {
+  flex: none; margin-right: 2px; color: var(--c-text-dim); font-size: var(--fs-2xs, .7rem); font-weight: 600;
+  letter-spacing: .08em; text-transform: uppercase;
+}
+.ew__label::after { content: ':'; } /* двоеточие ставит стиль: в тексте записи его ставит сама фраза */
+.ew__word {
+  margin: 0; padding: 3px 5px; border: 0; border-radius: 6px; background: none; color: rgba(var(--rgb-gold), .55);
+  font: italic 500 var(--fs-sm) / 1.45 var(--f-body); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: color .16s ease, background-color .16s ease, text-shadow .16s ease;
+}
+@media (hover: hover) { .ew__word:hover { color: rgba(var(--rgb-gold), .9); } }
+.ew__word[aria-pressed="true"] {
+  color: var(--c-gold); background-color: rgba(var(--rgb-gold), .12);
+  text-shadow: 0 0 10px rgba(var(--rgb-gold), .55), 0 0 22px rgba(var(--rgb-gold), .25);
+}
+.ew__word:focus-visible { outline: 1px solid rgba(var(--rgb-gold), .7); outline-offset: 1px; }

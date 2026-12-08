@@ -8,15 +8,24 @@ import { toast } from '../../ui/toast.js';
 import { photoField } from '../../media/photo-field.js';
 import * as media from '../../media/photos.js';
 import { usedPhotoIds } from '../../media/used.js';
+import { wordPicker } from '../../entry-words/picker.js';
 
 /* ФОРМА ЗАПИСИ — нижний лист. Одна форма на все случаи:
    - задание дня: уровень + ДВА вопроса (владелец 06.12.2026: «пять разделов пугают, оставь максимум два, один — со
      звёздочкой»): «Реакция» — обязательный, красная звёздочка; «Что у меня вышло» — свободный, в нём всё остальное
-     (что сделала, как было, что почувствовала). Кто он — в подсказке к реакции, отдельного поля нет;
+     (что сделала, как было, что почувствовала). Кто он — в подсказке к реакции, отдельного поля нет. Над обоими —
+     слова-плашки: нажала — слово само в поле (js/entry-words/, 318);
    - свободный поток: то же плюс выбор, какое из упражнений недели делала;
    - седьмой день: «главное за неделю» и «что обсудить на созвоне», без уровня.
    Во всех — фото (до шести, камера или галерея: js/media/).
    Новая запись и правка старой — одна и та же форма (entry передан — правка). */
+
+/** Слова-плашки между подписью и полем: нажала — слово в записи (js/entry-words/, владелец 08.12.2026). Подсказка — одна,
+    над первым полем. У созвона слов нет. */
+function attachWords(key, control) {
+  const words = wordPicker(key, control, { hint: key === 'reaction' });
+  if (words) control.before(words);
+}
 
 /**
  * @param {object} p
@@ -89,6 +98,7 @@ export function openEntry({ day, kind, exercises = [], levels = null, entry = nu
     controls[key] = f.control;
     nodes[key] = f.node;
     if (key === 'reaction') f.node.classList.add('field--key');
+    if (!isCall) attachWords(key, f.control);
     parts.push(f.node);
   }
 

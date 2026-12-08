@@ -30,6 +30,20 @@ function remember(id, open) {
   write(KEY, s);
 }
 
+/* КУБОК ПРИОРИТЕТА (318, ТЗ владельца 08.12.2026: «олимпийская система — 1 золото, 2 серебро, 3 бронза»): что на день
+   главное. Квест дня — 1, Я-сообщение — 2, Пять языков любви — 3. Кубок стоит перед названием, название — цветом
+   металла; геометрия карточки, рамка и текст не меняются, ничего не мигает и не гаснет после выполнения (выполнение
+   показывает зелёное «+N балл»). Цвет — классами и переменными (styles/tokens.css: --c-cup-N): у атрибутов SVG
+   переменных нет, а градиент с id в двух копиях карточки спутал бы заливки. */
+const cup = (n) => svg(`<svg viewBox="0 0 24 26" focusable="false">
+  <path class="cup__line" d="M4.9 4H2.6c0 3.8 1.6 6.3 4.5 7.1M19.1 4h2.3c0 3.8-1.6 6.3-4.5 7.1"/>
+  <path class="cup__metal" d="M4.4 1h15.2v7.6a7.6 7.6 0 0 1-15.2 0z"/>
+  <path class="cup__shine" d="M6.6 3v5.6a5.4 5.4 0 0 0 1.8 4"/>
+  <path class="cup__metal" d="M10.5 16h3l.8 3.7h-4.6z"/>
+  <rect class="cup__metal" x="6.3" y="19.6" width="11.4" height="4.6" rx="1.2"/>
+  <text class="cup__num" x="12.4" y="13.1" text-anchor="middle">${n}</text>
+</svg>`, `fold__cup cup--${n}`);
+
 /** Кавычки внутри кавычек: «Где кнопка «повторить»?» → «Где кнопка „повторить“?» — по правилам русского письма. */
 const quoteInner = (s) => s.replace(/«/g, '„').replace(/»/g, '“');
 
@@ -38,10 +52,11 @@ const quoteInner = (s) => s.replace(/«/g, '„').replace(/»/g, '“');
  * фраза после названия через тире (карточка дня); keepLead — название видно и в раскрытом виде, крупно (карточка
  * задания: «Магия рук» стоит под подписью, а не в теле под значком); lead — строка или узел; status — узел справа
  * (идущий счёт); points — баллы дня за этот раздел (score/): больше нуля — раздел сделан: стрелка светится золотом,
- * после названия зелёным «+N балл» (владелец 14.11.2026, сборка 57); body — содержимое раздела; above — узел над подписью. Вернёт { node, thumb, isOpen() }: thumb — место
+ * после названия зелёным «+N балл» (владелец 14.11.2026, сборка 57); body — содержимое раздела; above — узел над подписью;
+ * rank — 1, 2 или 3: кубок приоритета перед названием и название цветом металла (сборка 318). Вернёт { node, thumb, isOpen() }: thumb — место
  * для рисунка в шапке; onToggle(open) зовётся при каждом раскрытии и сворачивании (и сразу при создании).
  */
-export function foldCard({ id, cls = '', icon, title, teaser = '', lead = '', keepLead = false, status = null, points = 0, body = [], onToggle = null, above = null }) {
+export function foldCard({ id, cls = '', icon, title, teaser = '', lead = '', keepLead = false, status = null, points = 0, body = [], onToggle = null, above = null, rank = 0 }) {
   let open = isOpen(id);
   const thumb = h('span', { class: 'fold__thumb', 'aria-hidden': 'true' });
   const inner = h('div', { class: 'fold__inner' }, ...body);
@@ -54,7 +69,8 @@ export function foldCard({ id, cls = '', icon, title, teaser = '', lead = '', ke
       // above — узел над подписью (гриф «Совершенно секретно» у главы «Секретных материалов», 22.11.2026)
       above,
       // Баллы — сразу за последним словом названия, в той же строке (владелец 15.11.2026: «далеко от текста»)
-      h('span', { class: 'caps fold__title' }, title,
+      h('span', { class: 'caps fold__title' },
+        rank ? [cup(rank), h('span', { class: 'fold__name' }, title)] : title,
         // «ЗАДАНИЕ ДНЯ — «Это шутка или магия?»» (владелец 15.11.2026): фраза за подписью через тире, в кавычках
         teaser ? h('span', { class: 'fold__teaser' }, ` — «${quoteInner(teaser)}»`) : null,
         points > 0 ? h('span', { class: 'fold__plus' }, ` +${points} ${plural(points, 'plural.points')}`) : null),
@@ -65,7 +81,7 @@ export function foldCard({ id, cls = '', icon, title, teaser = '', lead = '', ke
       h('span', { class: 'fold__arrow' }, svg(icons.chevronRight, 'fold__chevron')),
     ),
   );
-  const node = h('section', { class: `card fold ${cls}${points > 0 ? ' is-done' : ''}`.trim() }, head, panel);
+  const node = h('section', { class: `card fold ${cls}${points > 0 ? ' is-done' : ''}${rank ? ` fold--rank-${rank}` : ''}`.trim() }, head, panel);
 
   /* Вид (класс, подписи, inert) — СРАЗУ при создании, а не в микрозадаче. Раньше карточка строилась закрытой, а
      раскрывалась после отрисовки: при каждой перерисовке экрана (сообщение партнёра, запись с сервера) все открытые

@@ -107,6 +107,7 @@ export function loveCard(ctx, plan) {
     cls: 'love-card',
     icon: icons.heart,
     title: t('love.title'),
+    rank: 3, // кубок 3 — бронза (318)
     lead: him ? him.text : t('love.inviteTitle'),
     points: deeds.isDone(ctx.todayIso, 'love') ? 1 : 0,
     body: [

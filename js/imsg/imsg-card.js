@@ -46,6 +46,7 @@ export function imsgCard(ctx, plan, { aloud = true } = {}) {
     cls: 'imsg',
     icon: icons.sparkle,
     title: t('imsg.title'),
+    rank: 2, // кубок 2 — серебро (318)
     lead: m.title,
     points: (deeds.isDone(ctx.todayIso, 'imsg') ? 1 : 0) + (q && deeds.isDone(ctx.todayIso, 'evening') ? 1 : 0),
     body: [

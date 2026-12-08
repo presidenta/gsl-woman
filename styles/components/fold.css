@@ -205,3 +205,25 @@
 .fold__head:has(> .fold__thumb:empty) {
   grid-template-columns: minmax(0, 1fr) auto;
 }
+
+/* КУБОК ПРИОРИТЕТА (318, ТЗ владельца 08.12.2026): перед названием «Квест дня» — золотой кубок 1, «Я-сообщение» —
+   серебряный 2, «Пять языков любви» — бронзовый 3; название — цветом своего металла, остальное — как было. Кубок
+   крупнее строки подписи (цифра читается на телефоне без приближения): он стоит на строке и уходит вверх, в отступ
+   карточки, — строку не раздвигает и перенесённую фразу под собой не задевает. Не мигает и не гаснет после выполнения. */
+.fold--rank-1 { --cup: var(--c-cup-1); --cup-hi: var(--c-cup-1-hi); }
+.fold--rank-2 { --cup: var(--c-cup-2); --cup-hi: var(--c-cup-2-hi); }
+.fold--rank-3 { --cup: var(--c-cup-3); --cup-hi: var(--c-cup-3-hi); }
+.fold__cup {
+  display: inline-block; width: 28px; height: 30px; margin: -13px 7px 0 -2px; vertical-align: -5px;
+  filter: drop-shadow(0 1px 2px rgba(var(--rgb-ink), 0.6));
+}
+.fold__cup svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.fold__cup .cup__metal { fill: var(--cup); }
+.fold__cup .cup__line { fill: none; stroke: var(--cup); stroke-width: 1.6; stroke-linecap: round; }
+.fold__cup .cup__shine { fill: none; stroke: var(--cup-hi); stroke-width: 1.3; stroke-linecap: round; opacity: 0.85; }
+.fold__cup .cup__num {
+  fill: var(--c-cup-ink); font-family: var(--f-body); font-size: 13px; font-weight: 800; letter-spacing: 0;
+}
+.fold__name { color: var(--cup); }
+/* Золото — с очень мягким свечением, буквы не размываются */
+.fold--rank-1 .fold__name { text-shadow: 0 0 12px rgba(var(--rgb-cup-1), 0.32); }
