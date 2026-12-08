@@ -1312,7 +1312,7 @@ self.GSL_HASHES = {
   './js/ui/flags.js': 'd0165dac16e1bd6a',
   './js/ui/fold.js': '526c0e0f0d2a9dd4',
   './js/ui/heels.js': '644b081f835f6c6e',
-  './js/ui/icons.js': 'f569b99c9cfd667f',
+  './js/ui/icons.js': '622694608b4b1631',
   './js/ui/live.js': '9e6121d6d7593ce1',
   './js/ui/plate.js': '3977593cc9e4f2a4',
   './js/ui/ring.js': '85d637ea940b37cf',
@@ -1348,5 +1348,5 @@ self.GSL_HASHES = {
   './styles/fonts.css': '899e20dab4cad9ce',
   './styles/side-man.css': 'c922467f5496ea84',
   './styles/tokens.css': 'c9c543a269cf6544',
-  './version.js': 'd3c498584b843073',
+  './version.js': '7035d784f5a651f2',
 };
