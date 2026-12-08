@@ -62,7 +62,14 @@ test('319: кубок с цифрой — в кружке вместо знач�
 
 test('320: «Мы» — два сердца вместо двух колец везде; нижняя карточка — «Мои достижения»', () => {
   assert.doesNotMatch(src('../js/ui/icons.js'), /rings:/);
-  for (const f of ['../js/main.js', '../js/screens/today/today.js', '../js/circles/today-card.js', '../js/screens/us/us.js']) assert.match(src(f), /icons\.hearts/, f);
+  for (const f of ['../js/screens/today/today.js', '../js/circles/today-card.js', '../js/screens/us/us.js']) assert.match(src(f), /icons\.hearts/, f);
   assert.match(src('../js/texts/woman/ua.js'), /achievements: 'Мої досягнення'/);
   assert.match(src('../js/texts/woman/ua.js'), /achievementsLead: 'Скарбничка успіхів за сьогодні: \{n\}'/);
+});
+
+test('323: кнопка «Мы» в шапке — крупное «сердце + сердце», только там; на плашках — «сердце в сердце»', () => {
+  assert.match(src('../js/main.js'), /class: 'icon-btn us-btn'[^\n]*svg\(icons\.heartPlusHeart\)/);
+  assert.match(src('../js/circles/circles.css'), /\.icon-btn\.us-btn svg \{\s*width: 34px;/);
+  const users = ['../js/screens/today/today.js', '../js/screens/us/us.js', '../js/circles/today-card.js'];
+  for (const f of users) assert.doesNotMatch(src(f), /heartPlusHeart/, f);
 });

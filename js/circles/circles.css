@@ -5,10 +5,16 @@
   position: relative;
 }
 
+/* Сердце + сердце — крупно, почти во весь кружок: каждое сердце размером с колокольчик (владелец 08.12.2026) */
+.icon-btn.us-btn svg {
+  width: 34px;
+  height: 17px;
+}
+
 .us-btn__dot {
   position: absolute;
-  top: 6px;
-  right: 6px;
+  top: -1px; /* на краю кружка: внутри она садилась на правое сердце крупного значка (322) */
+  right: -1px;
   width: 9px;
   height: 9px;
   border-radius: 50%;
