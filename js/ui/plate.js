@@ -8,9 +8,10 @@ import { icons } from './icons.js';
      platePanel — раскрывается на месте (пункты «Помощи», «Письмо себе в будущее»): стрелка поворачивается вниз.
    Вид — styles/components/plate.css. */
 
-function head({ icon, title, author, lead, chip, stamp }) {
+function head({ icon, mark, title, author, lead, chip, stamp }) {
   return [
-    h('span', { class: 'plate__icon', 'aria-hidden': 'true' }, svg(icon || icons.sparkle)),
+    // mark — цифра шага в кружке вместо значка («Знакомство»: три темы 1 · 2 · 3, владелец 09.12.2026)
+    h('span', { class: `plate__icon${mark ? ' plate__icon--mark' : ''}`, 'aria-hidden': 'true' }, mark ? String(mark) : svg(icon || icons.sparkle)),
     h('span', { class: 'plate__text' },
       // stamp — гриф в правом верхнем углу карточки, как штамп на секретных бумагах (владелец 22.11.2026; вид — plate.css)
       stamp ? h('span', { class: 'plate__stamp', 'aria-hidden': 'true' }, stamp) : null,

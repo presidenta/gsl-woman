@@ -50,6 +50,16 @@ a.plate,
   height: 26px;
 }
 
+/* Цифра шага вместо значка (plate.js → mark): золотой кружок, цифра крупно — видно, что шаги идут по порядку */
+.plate__icon--mark {
+  border-color: var(--c-gold);
+  font-family: var(--f-display);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: lining-nums; /* у заголовочного шрифта цифры «старинные»: 1 похожа на I, 3 уходит вниз */
+}
+
 .plate__text {
   display: grid;
   gap: 2px;

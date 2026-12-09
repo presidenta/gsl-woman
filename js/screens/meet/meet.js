@@ -28,8 +28,8 @@ import { at } from '../../anketa/texts.js';
    переживают перерисовку (после записи свидания экран рисуется заново). */
 const opened = new Set();
 
-function fold(key, { icon = icons.sparkle, title, author, lead, chip, body, cls = '' }) {
-  const node = platePanel({ icon, title, author, lead, chip, body, open: opened.has(key), cls: `meet__plate ${cls}`.trim() });
+function fold(key, { icon = icons.sparkle, mark, title, author, lead, chip, body, cls = '' }) {
+  const node = platePanel({ icon, mark, title, author, lead, chip, body, open: opened.has(key), cls: `meet__plate ${cls}`.trim() });
   node.addEventListener('toggle', () => { if (node.open) opened.add(key); else opened.delete(key); });
   return node;
 }
@@ -49,8 +49,8 @@ function themeCard(th, n, onChange) {
     h('p', { class: 'caps meet__sub' }, t(`meet.${color}`)),
     ...th[color].map((text, i) => flagRow(color, text, { value: `${th.key}.${i}`, onChange })));
   return fold(`theme:${th.key}`, {
-    icon: icons.chat,
-    title: `${n}. ${th.title}`,
+    mark: n, // цифра шага в кружке (1 · 2 · 3) вместо значка
+    title: th.title,
     cls: 'meet__theme',
     body: [
       h('p', { class: 'card__text' }, th.why),
@@ -62,11 +62,15 @@ function themeCard(th, n, onChange) {
   });
 }
 
-/** Три темы с галочками и итог под ними; signals() — что отмечено (для записи). */
+/** Три темы с галочками и итог под ними; signals() — что отмечено (для записи).
+    Одна рамка на всё (владелец 09.12.2026: «три пункта — одно целое, подсумок — за эти три; сделай, чтобы было понятно,
+    что это один раздел»): заголовок и «как пройти» сверху, темы с цифрами 1 · 2 · 3 в кружках, подсумок — внизу внутри. */
 function themesBlock(data) {
   const total = flagTotal(data.verdicts);
   const recount = () => { const p = picked(node); total.paint(p.green.length, p.red.length); };
-  const node = h('div', { class: 'meet__themes' },
+  const node = h('section', { class: 'card card--hero meet__themes' },
+    h('h2', { class: 'caps meet__themes-title' }, t('meet.themesTitle')),
+    h('p', { class: 'meet__themes-lead' }, t('meet.themesLead')),
     ...data.themes.map((th, i) => themeCard(th, i + 1, recount)),
     h('section', { class: 'card meet__card meet__total' },
       h('p', { class: 'faint' }, t('meet.signalsHint')),

@@ -954,6 +954,8 @@ export default {
     green: 'Green signals',
     red: 'Red signals',
     signalsHint: 'Tick what happened on the date — the app will give you a hint',
+    themesTitle: 'Three topics on a date', // три темы и итог — одна рамка (333)
+    themesLead: 'Go in order: 1 → 2 → 3 and mark the flags — the result below tells you what comes next.',
     verdict: { build: 'Worth building', look: 'Look closer', pass: 'Let them go their way' },
     title: 'Dating',
     waiting: 'This section arrives together with the programme — open the app online.',
