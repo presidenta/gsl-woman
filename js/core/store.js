@@ -90,6 +90,35 @@ export function fromServer(fn) {
   }
 }
 
+/* ОБЩИЙ РАЗОБРАННЫЙ ВИД — для больших ключей, которые читают сотни раз за одну отрисовку (записи пары и семьи: лента
+   чата спрашивает реакции, имена и отметки у каждого из 200 сообщений). read() каждый раз разбирает строку заново —
+   на 400 КБ записей это 2 мс на компьютере и до 10 мс на телефоне, а лента делала так 400 раз: экран вставал на
+   несколько секунд и не листался (владелец 09.12.2026: «окно зависает, крутится кружочек»). Здесь строка разбирается
+   один раз после каждой записи; следующее чтение берёт готовое.
+   Договор: полученное НЕ МЕНЯТЬ — это одно значение на всех. Кто собирается править и записывать — берёт read(). */
+const shared = new Map(); // полный ключ → разобранное значение
+const dropShared = (full) => (full === undefined ? shared.clear() : shared.delete(full));
+// Ключ поменяли в другой вкладке — готовое устарело
+globalThis.addEventListener?.('storage', (e) => dropShared(e.key ?? undefined));
+
+/** Прочитать значение только для чтения (см. договор выше); нет или испорчено — fallback. */
+export function readShared(key, fallback = null) {
+  scopes[scopes.length - 1]?.add(key);
+  const full = STORAGE_PREFIX + key;
+  if (!shared.has(full)) {
+    let raw = null;
+    if (backend) {
+      try { raw = backend.getItem(full); } catch { raw = null; }
+    }
+    if (raw === null && memory.has(full)) raw = memory.get(full);
+    let value;
+    try { value = raw === null ? undefined : JSON.parse(raw); } catch { value = undefined; }
+    shared.set(full, value);
+  }
+  const v = shared.get(full);
+  return v === undefined ? fallback : v;
+}
+
 /** Записать значение и сообщить подписчикам, какой ключ изменился. То же самое значение — ни записи, ни сообщения:
     пустая перерисовка дёргает экран и тратит батарею. */
 export function write(key, value) {
@@ -109,6 +138,7 @@ export function writeQuiet(key, value) {
   } else if (memory.has(full)) was = memory.get(full);
   if (was === raw) return false; // то же самое — диск не трогаем
   memory.set(full, raw);
+  dropShared(full);
   if (backend) {
     try {
       backend.setItem(full, raw);
@@ -123,6 +153,7 @@ export function writeQuiet(key, value) {
 export function remove(key) {
   const full = STORAGE_PREFIX + key;
   memory.delete(full);
+  dropShared(full);
   if (backend) {
     try {
       backend.removeItem(full);
@@ -136,6 +167,7 @@ export function remove(key) {
 /** Стереть всё СВОЁ (только с нашей приставкой — у соседей по адресу свои данные). */
 export function clearAll() {
   for (const k of [...memory.keys()]) if (k.startsWith(STORAGE_PREFIX)) memory.delete(k);
+  dropShared();
   if (backend) {
     try {
       const mine = [];
@@ -171,4 +203,5 @@ function emit(key, meta = {}) {
 export function _useBackend(fake) {
   backend = fake;
   memory.clear();
+  dropShared();
 }

@@ -189,7 +189,9 @@
   padding: 0 2px;
   overflow-y: auto;
   list-style: none;
-  overscroll-behavior: contain;
+  /* Лента дошла до края — палец листает дальше страницу (владелец 09.12.2026: «пытаюсь прокрутить вниз, а оно
+     зависает»: лента занимает пол-экрана и держала прокрутку у себя) */
+  overscroll-behavior-y: auto;
 }
 
 .chat__day {

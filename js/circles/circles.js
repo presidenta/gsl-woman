@@ -1,4 +1,4 @@
-import { read, write, subscribe, fromServer } from '../core/store.js';
+import { read, readShared, write, subscribe, fromServer } from '../core/store.js';
 import { isoDate, addDays } from '../core/dates.js';
 import { current, request } from '../account/session.js';
 import * as side from '../side/side.js';
@@ -68,13 +68,35 @@ function slot(id) {
   return d && typeof d === 'object' ? { cursor: d.cursor || 0, items: d.items || {}, pending: d.pending || {} } : { cursor: 0, items: {}, pending: {} };
 }
 
-/** Живые записи контура одного вида (или всех). */
+/* Чтение для показа — из общего разобранного вида (core/store.js: readShared) с готовой раскладкой по видам: экран
+   спрашивает записи сотни раз за отрисовку (лента чата — у каждого сообщения), а разбор и раскладка делаются один раз
+   после каждой записи (владелец 09.12.2026: чат зависал и не листался). Правки (put, drop, сверка) берут свою копию —
+   slot() выше. Записи из items() не меняют на месте: это общий вид. */
+const views = new WeakMap(); // разобранный вид хранилища → { [circleId]: { byKind: Map, all: [], map: {} } }
+function view(circleId) {
+  const state = readShared(DATA, null);
+  if (!state || typeof state !== 'object') return null;
+  let per = views.get(state);
+  if (!per) views.set(state, (per = {}));
+  if (!per[circleId]) {
+    const map = state[circleId]?.items || {};
+    const all = Object.values(map).filter((x) => !x.deletedAt);
+    const byKind = new Map();
+    for (const x of all) (byKind.get(x.kind) || byKind.set(x.kind, []).get(x.kind)).push(x);
+    per[circleId] = { all, byKind, map };
+  }
+  return per[circleId];
+}
+
+/** Живые записи контура одного вида (или всех) — новый массив, его можно сортировать. */
 export function items(circleId, kind = null) {
-  return Object.values(slot(circleId).items).filter((x) => !x.deletedAt && (!kind || x.kind === kind));
+  const v = view(circleId);
+  if (!v) return [];
+  return (kind ? v.byKind.get(kind) || [] : v.all).slice();
 }
 
 export const item = (circleId, kind, id) => {
-  const x = slot(circleId).items[`${kind}/${id}`];
+  const x = view(circleId)?.map[`${kind}/${id}`];
   return x && !x.deletedAt ? x : null;
 };
 

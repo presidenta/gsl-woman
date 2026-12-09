@@ -118,3 +118,18 @@ test('хранилище: то же значение — ни записи на 
   assert.equal(sets, 3);
   assert.deepEqual(store.read('k'), { a: 3 });
 });
+
+test('readShared: разбор один раз, сброс при записи, удалении и очистке', () => {
+  store.write('shared-probe', { n: 1 });
+  const a = store.readShared('shared-probe');
+  assert.equal(store.readShared('shared-probe'), a, 'то же значение без нового разбора');
+  assert.deepEqual(a, { n: 1 });
+  store.write('shared-probe', { n: 2 });
+  assert.deepEqual(store.readShared('shared-probe'), { n: 2 }, 'после записи — свежее');
+  store.remove('shared-probe');
+  assert.equal(store.readShared('shared-probe', 'нет'), 'нет');
+  store.write('shared-probe', { n: 3 });
+  store.readShared('shared-probe');
+  store.clearAll();
+  assert.equal(store.readShared('shared-probe', null), null, 'после очистки — пусто');
+});

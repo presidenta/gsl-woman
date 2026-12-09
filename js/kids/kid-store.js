@@ -1,4 +1,4 @@
-import { read, write, remove } from '../core/store.js';
+import { read, readShared, write, remove } from '../core/store.js';
 import { API_BASE } from '../config.js';
 import { kidMedia } from '../circles/media.js';
 
@@ -123,12 +123,31 @@ function slot() {
   return d && typeof d === 'object' ? { cursor: d.cursor || 0, items: d.items || {}, pending: d.pending || {} } : { cursor: 0, items: {}, pending: {} };
 }
 
+/* Чтение для показа — из общего разобранного вида (core/store.js: readShared) с раскладкой по видам: семейный чат на
+   телефоне ребёнка спрашивает записи у каждого сообщения (как circles.js, 09.12.2026). Правки берут свою копию — slot(). */
+const views = new WeakMap(); // разобранный вид → { all, byKind, map }
+function view() {
+  const d = readShared(DATA, null);
+  if (!d || typeof d !== 'object') return null;
+  if (!views.has(d)) {
+    const map = d.items || {};
+    const all = Object.values(map).filter((x) => !x.deletedAt);
+    const byKind = new Map();
+    for (const x of all) (byKind.get(x.kind) || byKind.set(x.kind, []).get(x.kind)).push(x);
+    views.set(d, { all, byKind, map });
+  }
+  return views.get(d);
+}
+
+/** Живые записи семьи одного вида (или все) — новый массив, его можно сортировать. */
 export function items(kind = null) {
-  return Object.values(slot().items).filter((x) => !x.deletedAt && (!kind || x.kind === kind));
+  const v = view();
+  if (!v) return [];
+  return (kind ? v.byKind.get(kind) || [] : v.all).slice();
 }
 
 export const item = (kind, id) => {
-  const x = slot().items[`${kind}/${id}`];
+  const x = view()?.map[`${kind}/${id}`];
   return x && !x.deletedAt ? x : null;
 };
 

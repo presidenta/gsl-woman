@@ -195,3 +195,37 @@ test('«Близость»: женщине — массаж йони в «буд
   side._use('man');
   assert.ok(wishes.list('c1', 'want', 'close').some((w) => w.key === 'want.close.lingam'));
 });
+
+// Владелец 09.12.2026: «окно чата зависает, не листается». Лента спрашивала записи у каждого из 200 сообщений, и каждый
+// вопрос заново разбирал всё хранилище пары и семьи (сотни КБ) — секунды на телефоне. Теперь разбор — один на запись.
+test('записи контура читаются из общего вида: без новой записи — те же объекты, после правки — свежие', async () => {
+  const srv = fakeServer(SHE);
+  circles._useRequest(srv.handler);
+  await circles.refresh();
+  circles.put('c1', 'msg', 'm1', { text: 'Привет', at: new Date().toISOString() });
+  const a = circles.items('c1', 'msg');
+  const b = circles.items('c1', 'msg');
+  assert.notEqual(a, b, 'каждый раз новый массив — его можно сортировать');
+  assert.equal(a[0], b[0], 'запись не разбиралась заново');
+  assert.equal(circles.item('c1', 'msg', 'm1'), a[0]);
+  a.sort(() => -1).push('мусор');
+  assert.equal(circles.items('c1', 'msg').length, 1, 'чужая сортировка и добавка не портят общий вид');
+
+  circles.put('c1', 'msg', 'm1', { text: 'Привет!', at: new Date().toISOString() });
+  assert.equal(circles.items('c1', 'msg')[0].data.text, 'Привет!', 'после записи — свежее');
+  circles.drop('c1', 'msg', 'm1');
+  assert.equal(circles.items('c1', 'msg').length, 0, 'удалённое ушло');
+  assert.equal(circles.item('c1', 'msg', 'm1'), null);
+});
+
+test('лента чата не тормозит: 400 вопросов к 1000 записям — меньше 100 мс', async () => {
+  const srv = fakeServer(SHE);
+  circles._useRequest(srv.handler);
+  await circles.refresh();
+  const at = new Date().toISOString();
+  for (let i = 0; i < 1000; i++) srv.state.items.push({ kind: i % 3 ? 'msg' : 'react', id: `x${i}`, author: HE, data: { text: 'Сообщение '.repeat(10), msg: 'x1', at }, updatedAt: at, deletedAt: null, version: ++srv.state.version });
+  await circles.refresh();
+  const t0 = performance.now();
+  for (let i = 0; i < 400; i++) circles.items('c1', i % 2 ? 'react' : 'msg');
+  assert.ok(performance.now() - t0 < 100, `${Math.round(performance.now() - t0)} мс`);
+});
