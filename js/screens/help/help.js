@@ -197,11 +197,15 @@ function remember(node, id) {
 }
 
 /** Вопросы для разговора — сразу отдельными плашками, по числу вопросов (короткие первыми). scene — только папки своего
-    раздела ('date' — первое свидание, 'pair' — для пары; сервер gsl/help/scenes.js); фото — по месту папки в общем ряду. */
-function questionPlates(item, verdicts, scene = null) {
+    раздела ('date' — первое свидание, 'pair' — для пары; сервер gsl/help/scenes.js); фото — по месту папки в общем ряду.
+    Папка может стоять в двух разделах (g.scenes, 330: «…думать о тебе» — и в паре, и на свидании); на общем экране
+    без раздела (both = false) — только в первом, иначе одна плашка вышла бы дважды. */
+export const inScene = (g, scene, both) => !scene || !g.scene || (both && g.scenes ? g.scenes : [g.scene]).includes(scene);
+
+function questionPlates(item, verdicts, scene = null, both = true) {
   return [
     h('h2', { class: 'caps plates__heading' }, item.title),
-    ...item.groups.map((g, i) => (scene && g.scene && g.scene !== scene ? null : gate(`questions.${i + 1}`, () => remember(platePanel({
+    ...item.groups.map((g, i) => (!inScene(g, scene, both) ? null : gate(`questions.${i + 1}`, () => remember(platePanel({
       cls: 'has-photo',
       icon: icons.chat,
       title: g.title,
@@ -271,10 +275,10 @@ export function render(view, ctx) {
   // С 177 — два раздела (владелец 23.11.2026): «Вопросы: первое свидание» и «Вопросы для пары»; адрес без раздела
   // (старые ссылки) — оба, каждый под своим заголовком
   const scene = sceneOf();
-  const part = (s) => (questions ? questionPlates(questions, verdicts, s).slice(1) : []);
+  const part = (s, both) => (questions ? questionPlates(questions, verdicts, s, both).slice(1) : []);
   add(view,
     h('h1', { class: 'screen-title' }, scene ? t(`help.${scene}Title`) : t('help.title')),
     h('p', { class: 'help__intro' }, scene ? t(`help.${scene}Lead`) : t('help.intro')),
-    ...(scene ? part(scene) : ['date', 'pair'].flatMap((s) => [h('h2', { class: 'caps plates__heading' }, t(`help.${s}Title`)), ...part(s)])),
+    ...(scene ? part(scene, true) : ['date', 'pair'].flatMap((s) => [h('h2', { class: 'caps plates__heading' }, t(`help.${s}Title`)), ...part(s, false)])),
   );
 }

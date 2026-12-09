@@ -1230,7 +1230,7 @@ self.GSL_HASHES = {
   './js/screens/goals/goals.css': '5d8979c3cefbf9e0',
   './js/screens/goals/goals.js': '876233f12d258d00',
   './js/screens/help/help.css': 'fb84dfc36d3efcc2',
-  './js/screens/help/help.js': '8f76adb0b81f8cc1',
+  './js/screens/help/help.js': 'aab4941a795a63ce',
   './js/screens/intim/intim.js': '5d9eabf996d372a2',
   './js/screens/journal/journal.css': '1f51de128666a747',
   './js/screens/journal/journal.js': 'f43a84d684bfeebe',
@@ -1350,5 +1350,5 @@ self.GSL_HASHES = {
   './styles/fonts.css': '899e20dab4cad9ce',
   './styles/side-man.css': 'c922467f5496ea84',
   './styles/tokens.css': 'c9c543a269cf6544',
-  './version.js': '76ee2856ac5e920e',
+  './version.js': '29f5f84cad9ec8f5',
 };
