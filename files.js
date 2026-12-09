@@ -1250,7 +1250,7 @@ self.GSL_HASHES = {
   './js/screens/settings/settings.css': 'ad40536bd969041b',
   './js/screens/settings/settings.js': '8d7a1b92ed7b8af6',
   './js/screens/today/today.css': '94a2ed1a128fa6ea',
-  './js/screens/today/today.js': 'c99312cf8f156e14',
+  './js/screens/today/today.js': '6f7a68a655f1018d',
   './js/screens/us/us.js': '0302973eb54ff9a2',
   './js/screens/week/week.css': '4eb45175e94dce2c',
   './js/screens/week/week.js': '11f109ffa82c9e1d',
@@ -1350,5 +1350,5 @@ self.GSL_HASHES = {
   './styles/fonts.css': '899e20dab4cad9ce',
   './styles/side-man.css': 'c922467f5496ea84',
   './styles/tokens.css': 'c9c543a269cf6544',
-  './version.js': 'cf704f048cc1bd50',
+  './version.js': '76ee2856ac5e920e',
 };

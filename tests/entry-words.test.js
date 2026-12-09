@@ -73,3 +73,16 @@ test('323: кнопка «Мы» в шапке — крупное «сердце
   const users = ['../js/screens/today/today.js', '../js/screens/us/us.js', '../js/circles/today-card.js'];
   for (const f of users) assert.doesNotMatch(src(f), /heartPlusHeart/, f);
 });
+
+test('329: кубок 1 — у дела дня в любой рабочий день; кубки 1–2–3 подряд, остальное после', () => {
+  const today = src('../js/screens/today/today.js');
+  assert.match(today, /title: t\('kinds\.flow'\),\n\s+rank: 1/);
+  assert.match(today, /title: t\('kinds\.call'\),\n\s+rank: 1/);
+  const at = (s) => { const i = today.indexOf(s); assert.ok(i > 0, s); return i; };
+  assert.ok(at('      main,\n') < at("relFirst('imsg'"), 'за делом дня — Я-сообщение');
+  assert.ok(at("relFirst('imsg'") < at("relFirst('love'"), 'потом — языки любви');
+  assert.ok(at("relFirst('love'") < at('streetCard(ctx, plan),'), 'уличное, секретное и прочее — после трёх кубков');
+  assert.ok(at("relFirst('love'") < at('secretCard(ctx),'));
+  assert.doesNotMatch(today, /\{ id: 'imsg', build/, 'в разделе «Отношения» Я-сообщения больше нет');
+  assert.doesNotMatch(today, /\{ id: 'love', build/);
+});

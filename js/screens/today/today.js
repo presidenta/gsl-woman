@@ -368,6 +368,7 @@ function flowCard(ctx, plan) {
     cls: 'task',
     icon: icons.sparkle,
     title: t('kinds.flow'),
+    rank: 1, // свободный день — тоже главное дело дня (владелец 09.12.2026: «кубок должен быть всегда, где обязательное»)
     teaser: plan.teaser,
     lead: plan.tasks.map((ex) => ex.title).join(' · ') || t('today.flowLead'),
     points: taskPoints(ctx.entries, plan.day),
@@ -454,6 +455,7 @@ function callCard(ctx, plan, summary) {
       cls: 'call',
       icon: icons.phone,
       title: t('kinds.call'),
+      rank: 1, // день живого связи — главное дело дня
       lead: t('today.callTitle'),
       points: taskPoints(ctx.entries, plan.day),
       body: [
@@ -587,6 +589,8 @@ export function render(view, ctx) {
   const open = sectionsOpen(ctx.settings);
   const man = sideOf.get() === 'man';
   const buttons = sectionButtons(ctx, { rel: true, health: true, biz: man ? !!(plan.biz || stemCard(ctx, plan)) : true });
+  // Пункт «Отношений», поднятый к делу дня: раздел включён и пункт отмечен — живая карточка, иначе ничего
+  const relFirst = (id, build) => (open.rel && sectionPicked('rel', id, ctx.settings) ? live(build) : null);
 
   add(view,
     h('div', { class: 'stack' },
@@ -602,6 +606,11 @@ export function render(view, ctx) {
       // (включается там же, по галочке), но стоит в утреннем порядке, а не внизу вместе с Кегелем и шагами
       open.health && sectionPicked('health', 'minute', ctx.settings) ? morningCard(ctx, plan) : null,
       main,
+      /* КУБКИ 1–2–3 ПОДРЯД (владелец 09.12.2026: «ключевое — в приоритете: 1, 2, 3, всё остальное потом, как бонус»):
+         за делом дня сразу «Я-сообщение» и «Пять языков любви» — без заголовка «Отношения» между ними; они по-прежнему
+         пункты раздела «Отношения» и включаются там же. Остальные пункты раздела — ниже, под его заголовком. */
+      relFirst('imsg', () => imsgCard(ctx, plan, { aloud: sectionPicked('rel', 'evening', ctx.settings) })),
+      relFirst('love', () => loveCard(ctx, plan)),
       // Уличное упражнение недели — в дни практики, под карточкой практики (js/street/, владелец 01.12.2026)
       streetCard(ctx, plan),
       // «Секретные материалы» — глава книги о чакрах раз в 2 дня, под делом дня (js/secret/, владелец 22.11.2026)
@@ -610,10 +619,9 @@ export function render(view, ctx) {
       pulseCard(ctx, plan),
       // «Отношения»: повтор навыков, «В поиске», «Разговор пары» (день 7), я-сообщение, вопрос на вечер, языки любви
       open.rel ? sectionBlock(ctx, 'rel', [
-        // «Я-сообщение вслух» (вечерний вопрос дней 4–6) живёт внутри карточки «Я-сообщение» — одна карточка вместо двух
-        { id: 'imsg', build: () => imsgCard(ctx, plan, { aloud: sectionPicked('rel', 'evening', ctx.settings) }) },
+        // «Я-сообщение» и «Языки любви» — выше, сразу за делом дня (кубки 2 и 3). «Я-сообщение вслух» (вечерний вопрос
+        // дней 4–6) живёт внутри карточки «Я-сообщение» — одна карточка вместо двух
         { id: 'evening', build: () => (plan.imsg && sectionPicked('rel', 'imsg', ctx.settings) && aloudOf(ctx, plan) ? null : eveningCard(ctx, plan)) },
-        { id: 'love', build: () => loveCard(ctx, plan) },
         { id: 'talk', build: () => talkCard(ctx, plan) },
         // «Благодарность недели» — в паре на 7-й день, за «Разговором пары» (js/thanks/, владелец 19.11.2026)
         { id: 'thanks', build: () => thanksCard(ctx, plan) },
