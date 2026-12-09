@@ -68,7 +68,7 @@ function themeCard(th, n, onChange) {
 function themesBlock(data) {
   const total = flagTotal(data.verdicts);
   const recount = () => { const p = picked(node); total.paint(p.green.length, p.red.length); };
-  const node = h('section', { class: 'card card--hero meet__themes' },
+  const node = h('section', { class: 'card meet__themes' },
     h('h2', { class: 'caps meet__themes-title' }, t('meet.themesTitle')),
     h('p', { class: 'meet__themes-lead' }, t('meet.themesLead')),
     ...data.themes.map((th, i) => themeCard(th, i + 1, recount)),
