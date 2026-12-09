@@ -86,3 +86,13 @@ test('329: кубок 1 — у дела дня в любой рабочий де
   assert.doesNotMatch(today, /\{ id: 'imsg', build/, 'в разделе «Отношения» Я-сообщения больше нет');
   assert.doesNotMatch(today, /\{ id: 'love', build/);
 });
+
+test('332: в семье «Дело» → «Миссия» (владелец: «дело звучит банально и грубо»), на трёх языках', () => {
+  const files = { ru: '../js/kids/texts.js', ua: '../js/kids/texts-ua.js', en: '../js/kids/texts-en.js' };
+  const want = { ru: ["quick: '＋ Миссия'", "deeds: 'Миссии'", "from: 'Миссия от: {name}'"], ua: ["quick: '＋ Місія'", "deeds: 'Місії'"], en: ["quick: '＋ Mission'", "deeds: 'Missions'"] };
+  for (const [l, f] of Object.entries(files)) {
+    const s = src(f);
+    for (const w of want[l]) assert.ok(s.includes(w), `${l}: ${w}`);
+    assert.doesNotMatch(s, /'＋ (Дело|Справа|Job)'/);
+  }
+});

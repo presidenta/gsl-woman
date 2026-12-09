@@ -243,7 +243,7 @@ async function finishRecording(api, rerender) {
 }
 
 /* api — чьими руками читать и писать: кабинет родителя (по умолчанию, circles/) или телефон ребёнка (kids/kid-store.js).
-   В семейном чате вместе с сообщениями идут дела семьи (kids/tasks-view.js): «＋ Дело», «Беру», звёзды. */
+   В семейном чате вместе с сообщениями идут миссии семьи (kids/tasks-view.js): «＋ Миссия», «Беру», звёзды. */
 export function chatView(circle, api = familyApi(circle)) {
   const family = circle.kind === 'family';
   // Прочитано — после отрисовки: запись в хранилище посреди отрисовки перерисовала бы экран ещё раз
@@ -364,7 +364,7 @@ export function chatView(circle, api = familyApi(circle)) {
   }
   composeNode = compose();
 
-  // «＋ Дело» — форма над лентой открывается и закрывается на месте, без перерисовки экрана
+  // «＋ Миссия» — форма над лентой открывается и закрывается на месте, без перерисовки экрана
   const composer = family ? taskComposer(api, () => { composing = false; composer.hidden = true; }) : null;
   if (composer) composer.hidden = !composing;
   const quick = family ? h('button', {
