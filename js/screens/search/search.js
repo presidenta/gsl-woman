@@ -24,11 +24,13 @@ const BLOCK_ICON = { self: 'sun', where: 'eye', rhythm: 'week', chat: 'chat', py
    Тексты — с сервера (meet.search), подробно — js/search/README.md. */
 
 /* «МОИ ДЕЙСТВИЯ НА 7 ДНЕЙ» (утверждённый эскиз владельца 16.11.2026) — одно поле, без рамок у каждого действия:
-     название и число зелёным; справа над «+» — кружок со стрелкой: «что считается» (пояснение раскрывается под
-     названием); полоска-батарея: одно действие — одно деление, «−» слева, «+» справа; отметки мин / 100% / макс
-     подписаны всегда (100% — над полоской, мин и макс — под ней), дошёл — отметка и подпись зелёные; после максимума
-     полоска идёт дальше пунктиром — «можно больше». Счёт — 7 дней от дня старта (search/steps.js). */
-const aboutOpen = new Set(); // раскрытые пояснения переживают перерисовку (каждое «+» перерисовывает экран)
+     название и число зелёным; справа над «+» — кружок со стрелкой: пояснение под названием «что делать, как и как
+     отмечать» — открыто сразу (331, владелец 09.12.2026: «человек открывает раздел — сразу должно быть открыто
+     описание, что делать»), стрелка сворачивает; полоска-батарея: одно действие — одно деление, «−» слева, «+»
+     справа; отметки мин / 100% / макс подписаны всегда (100% — над полоской, мин и макс — под ней), дошёл — отметка
+     и подпись зелёные; после максимума полоска идёт дальше пунктиром — «можно больше». Счёт — 7 дней от дня старта
+     (search/steps.js). */
+const aboutClosed = new Set(); // свёрнутые пояснения переживают перерисовку (каждое «+» перерисовывает экран)
 
 function actRow(s, n) {
   // Три цели: минимум / 100% / максимум; старые тексты — одна цель
@@ -44,7 +46,7 @@ function actRow(s, n) {
   const marks = [min, full, max].map((v) => h('span', { class: `act__mark${n >= v ? ' is-hit' : ''}`, style: at(v) }));
   const label = (key, v) => h('span', { class: `act__lab act__lab--${key}${n >= v ? ' is-hit' : ''}`, style: at(v) }, st(key, { n: v }));
 
-  const open = aboutOpen.has(s.key);
+  const open = !aboutClosed.has(s.key);
   const about = h('p', { class: 'act__about', id: `act-about-${s.key}`, hidden: !open }, s.hint);
   const info = h('button', {
     type: 'button',
@@ -54,8 +56,8 @@ function actRow(s, n) {
     'aria-label': st('about'),
   }, svg(icons.chevronRight, 'act__chev'));
   info.addEventListener('click', () => {
-    const now = !aboutOpen.has(s.key);
-    if (now) aboutOpen.add(s.key); else aboutOpen.delete(s.key);
+    const now = aboutClosed.has(s.key);
+    if (now) aboutClosed.delete(s.key); else aboutClosed.add(s.key);
     about.hidden = !now;
     info.classList.toggle('is-open', now);
     info.setAttribute('aria-expanded', String(now));

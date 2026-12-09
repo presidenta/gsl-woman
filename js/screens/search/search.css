@@ -186,6 +186,7 @@
   margin: var(--sp-1) 0 0;
   font-size: var(--fs-sm);
   color: var(--c-text-dim);
+  white-space: pre-line; /* «Тебе нужно / Как / Как отмечать» — каждое с новой строки (сервер: строки через \n) */
 }
 
 .act__about[hidden] { display: none; }
