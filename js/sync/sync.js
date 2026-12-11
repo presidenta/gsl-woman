@@ -61,6 +61,8 @@ export const COLLECTIONS = [
   { key: 'intimmap', kind: 'intimmap', type: 'single', empty: null },
   // «Карты рождения»: партнёр, бизнес, дети (js/charts/people.js) — между устройствами и в копию на почту (владелец 26.11.2026)
   { key: 'charts-people', kind: 'chartspeople', type: 'single', empty: [] },
+  // Анкеты по идеям книг Ольги Валяевой — ответы по id анкеты (js/checks/, 11.12.2026)
+  { key: 'checks', kind: 'checks', type: 'map', empty: {} },
 ];
 const BY_KEY = Object.fromEntries(COLLECTIONS.map((c) => [c.key, c]));
 const BY_KIND = Object.fromEntries(COLLECTIONS.map((c) => [c.kind, c]));

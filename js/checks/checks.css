@@ -1,0 +1,79 @@
+/* Анкеты по идеям книг Ольги Валяевой (js/checks/, README.md) */
+
+.check-by {
+  margin: calc(var(--sp-2) * -1) 0 var(--sp-3);
+  font-size: var(--fs-xs);
+  color: var(--c-gold);
+}
+
+/* Слова автора: курсив, черта слева, ниже — подпись «— автор, книга» (как в «В поиске») */
+.check-quote {
+  margin: 0 0 var(--sp-3);
+  padding-left: var(--sp-3);
+  border-left: 2px solid var(--c-line-strong);
+}
+.check-quote__text { margin: 0; font-style: italic; font-size: var(--fs-sm); color: var(--c-text-dim); }
+.check-quote__source { margin-top: 4px; font-size: var(--fs-xs); color: var(--c-gold); }
+
+.check-form { display: grid; gap: var(--sp-4); }
+.check-q { display: grid; gap: var(--sp-2); }
+.check-q__text { margin: 0; }
+.check-q__n { color: var(--c-gold); }
+p.check-q__n { margin: 0; }
+.check-hint { margin: 0; color: var(--c-text-dim); }
+
+/* Отметка «узнаю в себе» и пункты счёта доверия */
+.check-tick {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  width: 100%;
+  padding: var(--sp-2) 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.check-tick__box {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid var(--c-gold-deep);
+  border-radius: 6px;
+  color: transparent;
+}
+.check-tick__box svg { width: 14px; height: 14px; stroke-width: 2.4; }
+.check-tick[aria-checked='true'] .check-tick__box { background: var(--c-gold-deep); color: var(--c-bg, #1b1414); }
+
+.check-ledger { display: grid; gap: 2px; }
+.check-ledger__title { margin: var(--sp-2) 0 0; color: var(--c-gold); }
+.check-ledger--minus .check-ledger__title { color: var(--c-text-dim); }
+.check-ledger__week { margin: 0; }
+
+/* Итог */
+.check-sum__body { display: grid; gap: var(--sp-2); }
+.check-sum__body > p { margin: 0; }
+.check-sum__counts { color: var(--c-gold); }
+.check-sum__sub { margin: var(--sp-2) 0 0; color: var(--c-text-dim); }
+.check-step { padding: var(--sp-2) 0; border-top: 1px solid var(--c-line); }
+.check-step__title { margin: 0; color: var(--c-text-dim); font-size: var(--fs-sm); }
+.check-step__text { margin: 4px 0 0; }
+
+/* Список желаний */
+.check-wishes__hint { margin-top: 0; }
+.check-wishes__count { margin: 0 0 var(--sp-3); }
+.check-wishes__list { display: grid; gap: var(--sp-2); margin: 0 0 var(--sp-3); padding: 0; list-style: none; }
+.check-wish { display: flex; align-items: flex-start; gap: var(--sp-2); }
+.check-wish__body { flex: 1; min-width: 0; padding-top: 4px; }
+.check-wish__text { display: block; }
+.check-wish.is-done .check-wish__text { color: var(--c-text-dim); text-decoration: line-through; }
+.check-wish__acts { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px var(--sp-3); margin-top: 2px; font-size: var(--fs-xs); }
+.check-wish__goal { font-size: var(--fs-xs); }
+.check-wish__new { display: flex; gap: var(--sp-2); }
+.check-wish__input { flex: 1; min-width: 0; }
+
+/* Подзаголовок группы в плашке «Анкеты» */
+.check-group { margin: var(--sp-3) 0 var(--sp-1, 4px); color: var(--c-gold); }

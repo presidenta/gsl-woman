@@ -17,6 +17,7 @@ import * as help from '../../help/help.js';
 import { at } from '../../anketa/texts.js';
 import { ht } from '../../honest-test/texts.js';
 import { partOf } from '../../honest-test/honest.js';
+import { surveyLinks } from '../../checks/checks.js'; // анкеты по идеям книг Ольги Валяевой (11.12.2026)
 import { st } from '../../share/texts.js';
 import { itemPlate, openPlate } from '../help/help.js';
 import { intimLink } from '../intim/intim.js';
@@ -336,7 +337,9 @@ function surveysPlate(ctx) {
     h('span', { class: 'help__folder-summary' }, svg(icons.chats, 'help__chevron'),
       h('span', { class: 'help__folder-title' }, st('answersTitle'), h('span', { class: 'faint anketa-person__note' }, st('answersLinkLead'))),
       svg(icons.chevronRight, 'surveys__arrow')));
-  return item ? itemPlate(item, ctx, null, { photo: photo(fixed('surveys', 0)), before: [about, aboutAnswers, anketa, results, honest], extra: [love], extraCount: 5 }) : null;
+  // Анкеты по идеям книг Ольги Валяевой — своей группой после «Пяти языков любви» (js/checks/, 11.12.2026)
+  const books = surveyLinks(partOf(ctx));
+  return item ? itemPlate(item, ctx, null, { photo: photo(fixed('surveys', 0)), before: [about, aboutAnswers, anketa, results, honest], extra: [love, ...books], extraCount: 5 + books.length - (books.length ? 1 : 0) }) : null;
 }
 
 function archivePlate() {
