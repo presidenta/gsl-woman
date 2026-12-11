@@ -18,6 +18,11 @@ import { at } from '../../anketa/texts.js';
 import { ht } from '../../honest-test/texts.js';
 import { partOf } from '../../honest-test/honest.js';
 import { surveyLinks } from '../../checks/checks.js'; // анкеты по идеям книг Ольги Валяевой (11.12.2026)
+import { surveysOpen } from '../../surveys-order/order.js'; // очередь анкет (11.12.2026)
+import { ot } from '../../surveys-order/texts.js';
+import { read as readStore } from '../../core/store.js';
+import { get as settingsGet } from '../../settings/settings.js';
+import { isAdmin } from '../../preview/preview.js';
 import { st } from '../../share/texts.js';
 import { itemPlate, openPlate } from '../help/help.js';
 import { intimLink } from '../intim/intim.js';
@@ -310,36 +315,52 @@ function complimentsPlate(ctx) {
   return item ? itemPlate({ ...item, lead: t('complimentsPlate.lead') }, ctx, null) : null;
 }
 
+/* ОЧЕРЕДЬ АНКЕТ (js/surveys-order/, владелец 11.12.2026: «перегруз — человек теряется; открыты 1–3 топовые, остальные
+   открываются по прохождению недели»). Открытые — по порядку своей части; ниже одна строка: какая следующая и сколько
+   дней этой недели уже есть. Начатая анкета остаётся открытой; администратор видит всё. */
+function surveysUsed(id) {
+  if (id === 'anketa') return Object.keys(readStore('anketa', null)?.answers || {}).length > 0;
+  if (id === 'honest') return Object.keys(readStore('anketa', null)?.answers || {}).some((k) => k.startsWith('exchange.'));
+  if (id === 'chakra') return readStore('chakra-test', null) != null;
+  if (id === 'love') return readStore('love', null) != null;
+  return Boolean(readStore('checks', {})?.[id]);
+}
+
 function surveysPlate(ctx) {
   const item = help.content(ctx.lang)?.items.find((i) => i.key === 'surveys');
-  // «Пять языков любви» — ссылкой (владелец 23.11.2026): анкеты живут на своём экране, там же сохраняется итог у каждого
-  const love = h('a', { class: 'help__folder surveys__link', href: '#/love' },
-    h('span', { class: 'help__folder-summary' }, svg(icons.heart, 'help__chevron'), h('span', { class: 'help__folder-title' }, t('help.loveLink')), svg(icons.chevronRight, 'surveys__arrow')));
-  // «Единая анкета партнёра» — первой (владелец 26.11.2026: «в артефакты, в раздел анкеты 100%»); свой экран #/anketa
-  const anketa = h('a', { class: 'help__folder surveys__link', href: '#/anketa' },
-    h('span', { class: 'help__folder-summary' }, svg(icons.check, 'help__chevron'), h('span', { class: 'help__folder-title' }, at('plateTitle')), svg(icons.chevronRight, 'surveys__arrow')));
-  // «Наш итог» — сразу под ней: все, кто заполнил анкету по моей ссылке, по разделам (владелец 01.12.2026: «где эти
-  // анкеты сохраняются… чтобы было видно»). Это итоги, а не анкета — в число анкет плашки не входит
-  const results = h('a', { class: 'help__folder surveys__link', href: '#/anketa?result' },
-    h('span', { class: 'help__folder-summary' }, svg(icons.chats, 'help__chevron'),
-      h('span', { class: 'help__folder-title' }, at('resultsTitle'), h('span', { class: 'faint anketa-person__note' }, at('resultsLinkLead'))),
+  if (!item) return null;
+  const part = partOf(ctx);
+  const s = settingsGet();
+  const order = surveysOpen({
+    part, profile: s.profile, entries: readStore('entries', []), startIso: s.startDate, used: surveysUsed, admin: isAdmin(),
+  });
+  const link = (href, icon, title, lead) => h('a', { class: 'help__folder surveys__link', href },
+    h('span', { class: 'help__folder-summary' }, svg(icon, 'help__chevron'),
+      h('span', { class: 'help__folder-title' }, title, lead ? h('span', { class: 'faint anketa-person__note' }, lead) : null),
       svg(icons.chevronRight, 'surveys__arrow')));
-  // «Честный тест» — сразу после ответов (владелец 01.12.2026); название у части своё (js/honest-test/)
-  const honest = h('a', { class: 'help__folder surveys__link', href: '#/honest' },
-    h('span', { class: 'help__folder-summary' }, svg(icons.heart, 'help__chevron'), h('span', { class: 'help__folder-title' }, ht('title', partOf(ctx))), svg(icons.chevronRight, 'surveys__arrow')));
-  /* «Карты рождения и языки любви» — короткая анкета по ссылке, первыми (владелец 01.12.2026: «поменьше, их можно
-     отправлять в первую очередь»); под ней — ответы (js/share/) */
-  const about = h('a', { class: 'help__folder surveys__link', href: '#/about' },
-    h('span', { class: 'help__folder-summary' }, svg(icons.natal, 'help__chevron'),
-      h('span', { class: 'help__folder-title' }, st('title'), h('span', { class: 'faint anketa-person__note' }, st('plateLead'))),
-      svg(icons.chevronRight, 'surveys__arrow')));
-  const aboutAnswers = h('a', { class: 'help__folder surveys__link', href: '#/about?result' },
-    h('span', { class: 'help__folder-summary' }, svg(icons.chats, 'help__chevron'),
-      h('span', { class: 'help__folder-title' }, st('answersTitle'), h('span', { class: 'faint anketa-person__note' }, st('answersLinkLead'))),
-      svg(icons.chevronRight, 'surveys__arrow')));
-  // Анкеты по идеям книг Ольги Валяевой — своей группой после «Пяти языков любви» (js/checks/, 11.12.2026)
-  const books = surveyLinks(partOf(ctx));
-  return item ? itemPlate(item, ctx, null, { photo: photo(fixed('surveys', 0)), before: [about, aboutAnswers, anketa, results, honest], extra: [love, ...books], extraCount: 5 + books.length - (books.length ? 1 : 0) }) : null;
+  // «Карты рождения и языки любви» — короткая анкета по ссылке, под ней — ответы (js/share/, 01.12.2026)
+  const about = [link('#/about', icons.natal, st('title'), st('plateLead')), link('#/about?result', icons.chats, st('answersTitle'), st('answersLinkLead'))];
+  // «Единая анкета партнёра» (26.11.2026) и сразу под ней «Наш итог» — итоги, а не анкета
+  const anketa = [link('#/anketa', icons.check, at('plateTitle')), link('#/anketa?result', icons.chats, at('resultsTitle'), at('resultsLinkLead'))];
+  const honest = [link('#/honest', icons.heart, ht('title', part))]; // «Честный тест» (01.12.2026)
+  const love = [link('#/love', icons.heart, t('help.loveLink'))]; // «Пять языков любви» — свой экран (23.11.2026)
+  const bookList = surveyLinks(part); // анкеты по идеям книг Ольги Валяевой (js/checks/)
+  const books = Object.fromEntries(bookList.map((n) => [n.id, [n.node]]));
+  const chakra = item.groups.filter((g) => g.check); // «Чек-лист: 7 чакр в паре» — группа с сервера
+  const nodes = { love, anketa, honest, about, ...books };
+  const titles = { love: t('help.loveLink'), anketa: at('plateTitle'), honest: ht('title', part), about: st('title'), chakra: chakra[0]?.title || '',
+    ...Object.fromEntries(bookList.map((n) => [n.id, n.title])) };
+  const before = order.order.filter((id) => order.open.has(id) && nodes[id]).flatMap((id) => nodes[id]);
+  const rest = order.order.filter((id) => !order.open.has(id)).length;
+  const next = order.next ? h('p', { class: 'faint surveys-next' }, ot('next', { title: titles[order.next], now: order.now, need: order.need }),
+    rest > 1 ? h('br') : null, rest > 1 ? ot('more', { n: rest }) : null) : null;
+  const openCount = before.length - (order.open.has('about') ? 1 : 0) - (order.open.has('anketa') ? 1 : 0); // «ответы» — итоги, не анкеты
+  return itemPlate({ ...item, groups: order.open.has('chakra') ? item.groups : item.groups.filter((g) => !g.check) }, ctx, null, {
+    photo: photo(fixed('surveys', 0)),
+    before,
+    extra: next ? [next] : [],
+    extraCount: openCount, // «Чек-лист: 7 чакр» считает сама плашка — по группам
+  });
 }
 
 function archivePlate() {

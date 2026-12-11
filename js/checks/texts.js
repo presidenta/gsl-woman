@@ -3,7 +3,7 @@
 import { getLang } from '../core/i18n.js';
 
 const RU = {
-  group: 'По идеям книг Ольги Валяевой',
+  byShort: 'По идеям книг Ольги Валяевой',
   by: 'По идеям книги Ольги Валяевой {book}',
   source: 'Ольга Валяева, {book}',
   book: { mama: '«Предназначение быть мамой»', krizis: '«Женщина, которая приручила кризис»' },
@@ -48,7 +48,7 @@ const RU = {
 };
 
 const UA = {
-  group: 'За ідеями книг Ольги Валяєвої',
+  byShort: 'За ідеями книг Ольги Валяєвої',
   by: 'За ідеями книги Ольги Валяєвої {book}',
   source: 'Ольга Валяєва, {book}',
   book: { mama: '«Призначення бути мамою»', krizis: '«Жінка, яка приборкала кризу»' },
@@ -93,7 +93,7 @@ const UA = {
 };
 
 const EN = {
-  group: 'Based on the ideas of Olga Valyaeva’s books',
+  byShort: 'Based on the ideas of Olga Valyaeva’s books',
   by: 'Based on the ideas of Olga Valyaeva’s book {book}',
   source: 'Olga Valyaeva, {book}',
   book: { mama: '“The Purpose of Being a Mother”', krizis: '“The Woman Who Tamed the Crisis”' },

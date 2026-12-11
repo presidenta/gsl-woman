@@ -21,12 +21,12 @@ test('«Карты рождения и языки любви»: ссылка —
   assert.deepEqual(GROUPS, ROLES);
 });
 
-test('«Карты рождения и языки любви»: стыковка — маршрут, стиль, страница гостя, строки в «Анкетах» первыми', () => {
+test('«Карты рождения и языки любви»: стыковка — маршрут, стиль, страница гостя, строки в «Анкетах» (место — очередь анкет)', () => {
   assert.match(src('js/main.js'), /router\.define\('about', aboutScreen\)/);
   assert.match(src('index.html'), /js\/share\/share\.css/);
   assert.match(src('share.html'), /js\/share\/public\.js/);
   assert.match(src('share.html'), /noindex/);
-  assert.match(src('js/screens/goals/goals.js'), /before: \[about, aboutAnswers, anketa/);
+  assert.match(src('js/screens/goals/goals.js'), /const about = \[link\('#\/about', [^\n]*link\('#\/about\?result'/); // анкета и её ответы — вместе
   assert.match(src('js/screens/goals/goals.js'), /#\/about\?result/);
   // в «Карты рождения» — один раз: человек помнит, по какой ссылке пришёл
   assert.match(src('js/charts/people.js'), /shareId/);

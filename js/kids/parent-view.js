@@ -14,6 +14,7 @@ import { parentSetup } from './ages.js';
 import { SKILL_SECTIONS } from './catalog.js';
 import { ask } from '../ui/ask.js';
 import { bookPlate, kidPractice } from '../kids-practice/view.js'; // «Пять путей к сердцу ребёнка» (29.11.2026)
+import { kidWhisper } from '../kids-whisper/view.js'; // шёпот, похвала, «Отложите дела» — по идеям книги Ольги Валяевой (11.12.2026)
 
 /* «СЕМЬЯ» → «ДЕТИ» — КАБИНЕТ РЕБЁНКА ГЛАЗАМИ РОДИТЕЛЯ (владелец 14.11.2026: «в кабинете родителя всё должно
    отображаться»; ТЗ — docs/TZ-deti.md).
@@ -296,6 +297,7 @@ export function kidsView(ctx, circle) {
         lettersBlock(api, kid),
         // Практики по книге: сосуд 0–10, наш час, выбор из двух, «Лестница гнева» (js/kids-practice/)
         kidPractice(ctx, api, circle.members.filter((m) => m.role === 'parent'), kid),
+        kidWhisper(ctx, api, kid),
       );
     }),
   );

@@ -82,9 +82,9 @@ test('итоги: шкала — сначала «Редко», потом «И�
   assert.equal(weekOf(new Date(2026, 11, 7)), '2026-12-07');
 });
 
-test('анкеты: стыковка — маршрут, стиль, группа в «Анкетах», синхронизация между телефонами', () => {
+test('анкеты: стыковка — маршрут, стиль, строки в «Анкетах», синхронизация между телефонами', () => {
   assert.match(src('js/main.js'), /router\.define\('check', checkScreen\)/);
   assert.match(src('index.html'), /js\/checks\/checks\.css/);
-  assert.match(src('js/screens/goals/goals.js'), /surveyLinks\(partOf\(ctx\)\)/);
+  assert.match(src('js/screens/goals/goals.js'), /surveyLinks\(part\)/);
   assert.match(src('js/sync/sync.js'), /key: 'checks', kind: 'checks', type: 'map'/);
 });

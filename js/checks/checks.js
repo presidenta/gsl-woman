@@ -252,14 +252,15 @@ export function render(view) {
       live(() => h('div', { class: 'check-sum__body' }, ...result(check, part).filter(Boolean)))));
 }
 
-/** Строки-ссылки анкет для плашки «Анкеты» (screens/goals/goals.js): подзаголовок группы и по ссылке на анкету. */
+/** Анкеты для плашки «Анкеты» (screens/goals/goals.js): [{ id, title, node }] — строка-ссылка с подписью «По идеям
+    книги Ольги Валяевой»; в каком порядке и какие показать, решает очередь анкет (js/surveys-order/). */
 export function surveyLinks(part) {
-  const items = data.list(part);
-  if (!items.length) return [];
-  return [
-    h('p', { class: 'caps check-group' }, ct('group')),
-    ...items.map((c) => h('a', { class: 'help__folder surveys__link', href: `#/check?id=${c.id}` },
+  return data.list(part).map((c) => ({
+    id: c.id,
+    title: c.title,
+    node: h('a', { class: 'help__folder surveys__link', href: `#/check?id=${c.id}` },
       h('span', { class: 'help__folder-summary' }, svg(icons.check, 'help__chevron'),
-        h('span', { class: 'help__folder-title' }, c.title), svg(icons.chevronRight, 'surveys__arrow')))),
-  ];
+        h('span', { class: 'help__folder-title' }, c.title, h('span', { class: 'faint anketa-person__note' }, ct('byShort'))),
+        svg(icons.chevronRight, 'surveys__arrow'))),
+  }));
 }

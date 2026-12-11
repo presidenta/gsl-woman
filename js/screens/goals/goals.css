@@ -235,3 +235,6 @@
   color: var(--c-text-dim);
   font-size: var(--fs-sm);
 }
+
+/* «Анкеты»: какая откроется следующей (js/surveys-order/, 11.12.2026) */
+.surveys-next { margin: var(--sp-3) 0 0; font-size: var(--fs-sm); }

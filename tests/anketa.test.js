@@ -72,7 +72,8 @@ test('стыковка: экран #/anketa, стиль, страница гос
   assert.match(src('index.html'), /js\/anketa\/anketa\.css/);
   assert.match(src('anketa.html'), /js\/anketa\/public\.js/);
   assert.match(src('anketa.html'), /noindex/);
-  assert.match(src('js/screens/goals/goals.js'), /before: \[about, aboutAnswers, anketa, results, honest\]/); // анкета, под ней — ответы, потом «Честный тест» (01.12.2026)
+  // анкета и сразу под ней — ответы; порядок анкет — очередь (js/surveys-order/, 11.12.2026)
+  assert.match(src('js/screens/goals/goals.js'), /const anketa = \[link\('#\/anketa', [^\n]*link\('#\/anketa\?result'/);
   assert.match(src('js/screens/goals/goals.js'), /#\/anketa\?result/);
   assert.match(src('js/screens/search/search.js'), /anketaLink/);
   assert.match(src('js/screens/meet/meet.js'), /anketaLink/);

@@ -75,5 +75,3 @@ p.check-q__n { margin: 0; }
 .check-wish__new { display: flex; gap: var(--sp-2); }
 .check-wish__input { flex: 1; min-width: 0; }
 
-/* Подзаголовок группы в плашке «Анкеты» */
-.check-group { margin: var(--sp-3) 0 var(--sp-1, 4px); color: var(--c-gold); }

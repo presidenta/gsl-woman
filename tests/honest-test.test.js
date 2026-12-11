@@ -33,9 +33,9 @@ test('«Честный тест»: итог — баланс, зона вним�
   assert.equal(statusOf({ want: '-', give: '-' }), null);
 });
 
-test('«Честный тест»: стыковка — маршрут, стиль, строка в «Анкетах» после ответов', () => {
+test('«Честный тест»: стыковка — маршрут, стиль, строка в «Анкетах» (место — очередь анкет)', () => {
   assert.match(src('js/main.js'), /router\.define\('honest', honestScreen\)/);
   assert.match(src('index.html'), /js\/honest-test\/honest\.css/);
-  assert.match(src('js/screens/goals/goals.js'), /before: \[about, aboutAnswers, anketa, results, honest\]/);
+  assert.match(src('js/screens/goals/goals.js'), /const honest = \[link\('#\/honest'/); // место в «Анкетах» — очередь (js/surveys-order/)
   assert.match(src('js/screens/goals/goals.js'), /#\/honest/);
 });
