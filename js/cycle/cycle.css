@@ -50,8 +50,8 @@ button.cycle-day { cursor: pointer; }
 .cycle-month__events .is-event { color: var(--gold, #d9b56a); font-weight: 600; }
 .cycle__stats { margin: 0; font-size: 13px; }
 
-/* Шапка стала теснее: на узком телефоне знак части уступает место кружку с датой */
-@media (max-width: 400px) { .app-header__brand { display: none; } }
+/* На телефоне в шапке места для названия нет (у айфонов 402–440 точек оно сжимало кружки в овалы) */
+@media (max-width: 599px) { .app-header__brand { display: none; } }
 
 /* Длина цикла: ‹ 27 дн. › и пояснение */
 .cycle-len { display: grid; gap: 4px; padding: 8px 10px; border: 1px solid var(--c-line, rgba(255,255,255,.12)); border-radius: 14px; }
