@@ -34,12 +34,13 @@ export function unlocked(id) {
   return !until || Date.parse(until) > Date.now();
 }
 
-/** Можно ли читать: замки выключены — всё; включены — открытое. */
+/* Анкеты под замками всегда, общий переключатель их не касается (владелец 16.12.2026). */
+const ALWAYS = /^surveys\./;
+
+/** Можно ли читать: замки выключены — всё, кроме ALWAYS; иначе — открытое. */
 export function isOpen(id) {
-  if (!on()) return true;
-  if (!(id in (state.open || {}))) return false;
-  const until = state.open[id];
-  return !until || Date.parse(until) > Date.now();
+  if (!on() && !ALWAYS.test(id)) return true;
+  return unlocked(id);
 }
 
 /** Новое состояние с сервера: изменилось — записать (приложение перерисуется само), иначе — тихо. */

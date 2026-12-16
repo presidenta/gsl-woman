@@ -18,7 +18,9 @@ import { at } from '../../anketa/texts.js';
 import { ht } from '../../honest-test/texts.js';
 import { partOf } from '../../honest-test/honest.js';
 import { surveyLinks } from '../../checks/checks.js'; // анкеты по идеям книг Ольги Валяевой (11.12.2026)
-import { surveysOrder } from '../../surveys-order/order.js'; // порядок анкет
+import { surveysOrder, FREE } from '../../surveys-order/order.js'; // порядок анкет
+import { isAdmin } from '../../preview/preview.js';
+import { read as readStore } from '../../core/store.js';
 import { get as settingsGet } from '../../settings/settings.js';
 import { st } from '../../share/texts.js';
 import { itemPlate, openPlate } from '../help/help.js';
@@ -312,7 +314,13 @@ function complimentsPlate(ctx) {
   return item ? itemPlate({ ...item, lead: t('complimentsPlate.lead') }, ctx, null) : null;
 }
 
-/* АНКЕТЫ — все открыты всем, по порядку своей части (js/surveys-order/). */
+/* АНКЕТЫ — видны все; кроме FREE — под замком, открываются ключом (js/surveys-order/). Начатая остаётся открытой. */
+function surveysUsed(id) {
+  const answers = Object.keys(readStore('anketa', null)?.answers || {});
+  if (id === 'honest') return answers.some((k) => k.startsWith('exchange.'));
+  return Boolean(readStore('checks', {})?.[id]);
+}
+
 function surveysPlate(ctx) {
   const item = help.content(ctx.lang)?.items.find((i) => i.key === 'surveys');
   if (!item) return null;
@@ -331,8 +339,12 @@ function surveysPlate(ctx) {
   const bookList = surveyLinks(part); // анкеты по идеям книг Ольги Валяевой (js/checks/)
   const books = Object.fromEntries(bookList.map((n) => [n.id, [n.node]]));
   const nodes = { love, anketa, honest, about, ...books };
-  const before = order.filter((id) => nodes[id]).flatMap((id) => nodes[id]);
-  const openCount = before.length - 2; // «ответы» — итоги, не анкеты
+  const titles = { honest: ht('title', part), about: st('title'), ...Object.fromEntries(bookList.map((n) => [n.id, n.title])) };
+  const before = order.filter((id) => nodes[id]).flatMap((id) => {
+    const lock = `surveys.${id}`;
+    return FREE.includes(id) || isAdmin() || surveysUsed(id) || locks.isOpen(lock) ? nodes[id] : [gate(lock, () => null, titles[id])];
+  });
+  const openCount = order.filter((id) => nodes[id]).length; // «ответы» — итоги, не анкеты
   return itemPlate(item, ctx, null, {
     photo: photo(fixed('surveys', 0)),
     before,
