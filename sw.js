@@ -140,9 +140,50 @@ self.addEventListener('fetch', (event) => {
   })());
 });
 
+/* ОДНО НАПОМИНАНИЕ — ОДНО УВЕДОМЛЕНИЕ (владелец 16.12.2026; сервер: planner server/src/gsl/reminders/).
+   Сервер шлёт напоминание в один браузер устройства и ждёт подтверждения: не пришло за минуту — шлёт в другой.
+   Адрес сервера — тот же, что API_BASE в js/config.js (работник не модуль; сверяет tests/one-reminder.test.js). */
+const API = location.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(location.hostname)
+  ? 'http://localhost:8580' : 'https://game.coreviaflow.com/genesisystem';
+
+function deviceOf(ua) {
+  if (/Android/i.test(ua)) return 'android';
+  if (/iPhone|iPod/i.test(ua)) return 'iphone';
+  return /iPad/i.test(ua) ? 'ipad' : 'computer';
+}
+
+async function confirmShown(key) {
+  const sub = await self.registration.pushManager.getSubscription();
+  if (!sub || !key) return;
+  await fetch(`${API}/api/push/shown`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ endpoint: sub.endpoint, key, device: deviceOf(navigator.userAgent) }),
+  });
+}
+
+/* Приложение открыто перед человеком — оно покажет красную плашку со звуком вместо системного уведомления
+   (js/reminders/local.js). Не ответило за полторы секунды — уведомление покажет работник. На iPhone, iPad и в Safari
+   всегда работник: там пуш без системного уведомления отключает подписку. */
+async function shownInApp(data) {
+  const ua = navigator.userAgent;
+  if (/AppleWebKit/.test(ua) && !/Chrome\//.test(ua)) return false;
+  const windows = await self.clients.matchAll({ type: 'window' });
+  const front = windows.find((w) => w.focused && w.visibilityState === 'visible');
+  if (!front) return false;
+  return new Promise((resolve) => {
+    const { port1, port2 } = new MessageChannel();
+    const done = (shown) => { port1.close(); resolve(shown); };
+    port1.onmessage = () => done(true);
+    setTimeout(() => done(false), 1500);
+    front.postMessage({ type: 'gsl-remind', key: data.key, title: data.title, body: data.body }, [port2]);
+  });
+}
+
 /* ПУШ С СЕРВЕРА — новое сообщение пары или семьи (js/push/, сервер circles/notify.js, 17.11.2026) и напоминание дня
    (js/reminders/server.js, сервер push.js — 25.11.2026). Показываем каждый
-   пуш обязательно: браузер, получивший пуш без уведомления, отзывает подписку. Нажатие — «Мы» (ниже, notificationclick). */
+   пуш обязательно: браузер, получивший пуш без уведомления, отзывает подписку (кроме напоминания при открытом
+   приложении — shownInApp). Нажатие — «Мы» (ниже, notificationclick). */
 self.addEventListener('push', (event) => {
   let data = {};
   try {
@@ -155,7 +196,7 @@ self.addEventListener('push', (event) => {
   const remind = data.kind === 'remind';
   // Открытое приложение сверяется сразу, не дожидаясь своего круга опроса (js/circles/: wake) — сообщение видно мгновенно
   self.clients.matchAll({ type: 'window' }).then((ws) => ws.forEach((w) => w.postMessage({ type: 'gsl-push', kind: data.kind || 'msg' }))).catch(() => {});
-  event.waitUntil(self.registration.showNotification(data.title || 'GSL', {
+  const notify = () => self.registration.showNotification(data.title || 'GSL', {
     body: data.body || '',
     tag: data.key || 'gsl-msg',
     renotify: true,
@@ -164,7 +205,11 @@ self.addEventListener('push', (event) => {
     icon: './assets/icons/icon-192.png',
     badge: './assets/icons/badge-96.png',
     data: { target: data.target || (remind ? '#/today' : '#/us') },
-  }));
+  });
+  event.waitUntil(remind ? (async () => {
+    if (!(await shownInApp(data).catch(() => false))) await notify();
+    await confirmShown(data.key).catch(() => {});
+  })() : notify());
 });
 
 /* Нажатие на уведомление: есть открытое окно приложения — переводим его на нужный экран, нет — открываем. */

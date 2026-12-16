@@ -38,8 +38,17 @@ let live = false;
 let timer = null;
 let context = null;
 
-/** Сервер принял расписание: напоминания придут пушем — local.js системные уведомления сам уже не показывает. */
+/** Сервер принял расписание: напоминания придут пушем — local.js сам уже ничего не показывает. */
 export const active = () => live;
+
+/* Ответ сервера после запуска. До него неизвестно, кто напоминает: открыли GSL через минуту после пуша — плашка с тем
+   же напоминанием была бы второй. Нет ответа 10 секунд — не ждём. */
+const ANSWER_MS = 10_000;
+let answered = null;
+const answer = new Promise((resolve) => { answered = resolve; });
+
+/** Дождаться, пока станет известно, напоминает ли сервер. */
+export const settled = () => answer;
 
 /** Отдать серверу свежее расписание. Нет входа, разрешения или пушей на сервере — молча ничего. */
 export async function send(ctx) {
@@ -71,16 +80,17 @@ export function reset() {
 
 /** Запуск один раз из main.js. context() — свежие { settings, entries }. */
 export function start(ctxFn) {
-  if (!push.supported()) return;
+  if (!push.supported()) { answered(); return; }
+  setTimeout(answered, ANSWER_MS);
   context = ctxFn;
   const later = () => {
     clearTimeout(timer);
     timer = setTimeout(() => send(context()).catch(() => {}), 3000);
   };
   subscribe((key) => {
-    if (key === 'reminders-sent' || key === 'sync' || key === 'photo-sync' || key === 'push-gsl') return;
+    if (key === 'reminders-sent' || key === 'sync' || key === 'photo-sync') return;
     later();
   });
   document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && later());
-  send(context()).catch(() => {});
+  send(context()).catch(() => {}).finally(answered);
 }

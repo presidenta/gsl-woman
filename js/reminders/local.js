@@ -1,18 +1,14 @@
 import { read, write } from '../core/store.js';
-import { buildPlan } from './plan.js';
+import { buildPlan, noticeTitle, MARK } from './plan.js';
 import { isApp } from '../native/native.js';
-import { noticeTitle } from './plan.js';
-import { active as serverActive } from './server.js';
+import { active as serverActive, settled } from './server.js';
 
-/* ПОКАЗ НАПОМИНАНИЙ НА ТЕЛЕФОНЕ — пока приложение открыто или свёрнуто, но живо.
+/* ПОКАЗ НАПОМИНАНИЙ НА САМОМ УСТРОЙСТВЕ. Одно напоминание — одно уведомление (владелец 16.12.2026), поэтому:
 
-   Раз в 20 секунд и при каждом возвращении в приложение смотрим расписание: что подошло по времени и
-   ещё не показано — показываем. На экране приложение — короткая плашка сверху; приложение свёрнуто —
-   системное уведомление через работника (sw.js), нажатие на него открывает «Сегодня».
-
-   ЧЕСТНОЕ ОГРАНИЧЕНИЕ. Закрытый сайт сам будить телефон не умеет — это могут только пуши с сервера или
-   свой APK с будильниками. Расписание для пушей уже готово (plan.js); подключение — отдельный шаг,
-   см. README этой папки. */
+   - сервер принял расписание (server.js) — напоминает только он. Приложение на экране — работник (sw.js) отдаёт
+     пуш сюда, и показывается красная плашка со звуком ВМЕСТО системного уведомления; иначе — системное;
+   - сервер недоступен или уведомления не разрешены — напоминаем сами, пока приложение живо: раз в 20 секунд смотрим
+     расписание; на экране — плашка, свёрнуто — системное уведомление. */
 
 const SENT_KEY = 'reminders-sent';
 const TICK_MS = 20_000;
@@ -20,6 +16,7 @@ const TICK_MS = 20_000;
 const GRACE_MS = 30 * 60 * 1000;
 
 let timer = null;
+let onPush = null;
 
 function sentKeys() {
   const list = read(SENT_KEY, []);
@@ -55,18 +52,27 @@ async function systemNotice(item) {
  */
 export function start({ context, inApp }) {
   stop();
+  /* Пуш при открытом приложении (sw.js): плашка. Ответ работнику обязателен — без него он покажет системное уведомление */
+  onPush = (e) => {
+    if (e.data?.type !== 'gsl-remind') return;
+    e.ports[0]?.postMessage('shown');
+    const { key, title = '', body = '' } = e.data;
+    if (key) markSent(key);
+    inApp({ key, title: title.replace(`${MARK} `, ''), body });
+  };
+  navigator.serviceWorker?.addEventListener('message', onPush);
   const tick = async () => {
     // В приложении для Android напоминания ставит сам телефон (native/) — здесь молчим, чтобы не было двойных
     if (isApp()) return;
+    await settled();
     const now = new Date();
     const items = buildPlan({ ...context(), now, since: new Date(now - GRACE_MS), days: 1 });
-    const sent = new Set(sentKeys());
     for (const item of items) {
-      if (new Date(item.at) > now || sent.has(item.key)) continue;
+      if (new Date(item.at) > now || sentKeys().includes(item.key)) continue;
       markSent(item.key);
+      if (serverActive()) continue; // придёт или уже пришло пушем
       if (document.visibilityState === 'visible') inApp(item);
-      // Сервер уже пришлёт это напоминание пушем (server.js) — второе уведомление ни к чему
-      else if (!serverActive()) await systemNotice(item).catch(() => inApp(item));
+      else await systemNotice(item).catch(() => inApp(item));
     }
   };
   timer = setInterval(tick, TICK_MS);
@@ -78,4 +84,6 @@ export function start({ context, inApp }) {
 export function stop() {
   if (timer) clearInterval(timer);
   timer = null;
+  if (onPush) navigator.serviceWorker?.removeEventListener('message', onPush);
+  onPush = null;
 }

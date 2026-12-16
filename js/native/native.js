@@ -8,6 +8,7 @@ import { morningFor } from '../program/morning.js';
 import { chosen as chosenWater, label as waterLabel } from '../water/water.js';
 import { ideaFor, groupIdeas } from '../love/love.js';
 import { getLang } from '../core/i18n.js';
+import { request, current } from '../account/session.js';
 
 /* РОДНАЯ ЧАСТЬ В ПРИЛОЖЕНИИ ДЛЯ ANDROID (владелец 13.11.2026: напоминания при закрытом приложении, будильник
    как в «Кванте», виджет на экран). Работает только внутри APK GSL Woman+: там Capacitor кладёт мост
@@ -85,6 +86,20 @@ export function widgetDays({ settings }, now = new Date()) {
 }
 
 let timer = null;
+let toldAlarms = '';
+
+/* Сказать серверу, до какого часа будильники поставлены: пока они стоят, пуш с напоминанием в браузер этого же
+   телефона не уходит — иначе их было бы два (владелец 16.12.2026). Уведомления приложению запрещены — будильники
+   молчат, и сервер шлёт пуш, как обычно. */
+async function tellAlarms(items) {
+  const session = current();
+  if (!session?.token) return;
+  const on = items.length > 0 && (await call('status'))?.notifications === true;
+  const until = on ? new Date(Math.max(...items.map((it) => it.at))).toISOString() : null;
+  const mark = `${session.userId || session.token.slice(-8)}|${until}`;
+  if (mark === toldAlarms) return;
+  await request('/api/push/alarms', { body: { until } }).then(() => { toldAlarms = mark; }).catch(() => {});
+}
 
 /** Передать родной части свежее расписание и виджет. */
 export async function push(ctx) {
@@ -97,8 +112,10 @@ export async function push(ctx) {
     side: side.get() || 'woman',
     brand: t('app.name'),
   });
-  await call('schedule', { items: nativeItems(ctx) });
+  const items = nativeItems(ctx);
+  await call('schedule', { items });
   await call('setWidget', { days: widgetDays(ctx) });
+  await tellAlarms(items);
 }
 
 /** Запуск один раз из main.js: сразу, после каждой правки (через 3 секунды) и при возвращении в приложение. */
