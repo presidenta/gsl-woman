@@ -5,6 +5,7 @@ import { kegelLevel, stepsOf, stepsLevel } from '../habits/logs.js';
 import * as deeds from './deeds.js';
 import * as searchSteps from '../search/steps.js';
 import * as sleepLog from '../early-sleep/log.js';
+import * as skirtLog from '../skirt-month/log.js';
 
 /* БАЛЛЫ ДНЯ (владелец 14.11.2026, сборки 56–57): «не просто „выполнено“, а балл — человек сам видит, сколько баллов
    он прожил за день, и анализирует для себя». Баллы — личные: никуда не уходят, ни с кем не сравниваются (проверить
@@ -52,6 +53,7 @@ export function dayScore(iso, day, entries, { talk = false, thanks = false, inti
     steps: pointsOf(stepsLevel(stepsOf(iso))),
     night: waterLog.night.isDone(iso) ? 1 : 0,
     sleep: sleepLog.isDone(iso) ? 1 : 0, // «Легла вовремя» — ранний сон (early-sleep/)
+    skirt: skirtLog.wore(iso) ? 1 : 0, // «Сегодня я в юбке или платье» — месяц «Юбка и платье» (skirt-month/)
     search: searchSteps.today(iso) > 0 ? 1 : 0,
   };
   const total = Object.values(parts).reduce((a, b) => a + b, 0);

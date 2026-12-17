@@ -1,0 +1,10 @@
+/* Месяц «Юбка и платье» (js/skirt-month/): цитата, вопросы, история участницы. */
+.skirt__quote { margin: var(--sp-3) 0 0; padding: 0 0 0 var(--sp-3); border-left: 2px solid var(--c-line-strong); display: grid; gap: var(--sp-1); }
+.skirt__source { display: block; font-size: var(--fs-sm); }
+.skirt__count { margin-top: var(--sp-2); text-align: center; font-size: var(--fs-sm); }
+.skirt__sub { margin: var(--sp-4) 0 var(--sp-2); font-size: var(--fs-md, 1rem); color: var(--c-gold); }
+.skirt__ask { margin: 0 0 var(--sp-3); padding-left: var(--sp-4); display: grid; gap: var(--sp-1); }
+.skirt__story { display: grid; gap: var(--sp-2); }
+.skirt__who { font-weight: 600; }
+.skirt__text { margin: 0; }
+.skirt__link { color: var(--c-gold); font-weight: 700; }

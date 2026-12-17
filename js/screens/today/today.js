@@ -20,6 +20,7 @@ import { foldCard } from '../../ui/fold.js';
 import { kegelCard } from '../../habits/kegel-card.js';
 import { stepsCard } from '../../habits/steps-card.js';
 import { sleepCard } from '../../early-sleep/card.js';
+import { skirtCard } from '../../skirt-month/card.js';
 import { state as sectionsOpen, picked as sectionPicked, sectionButtons, sectionBlock, bizCard, womanPlusCard } from '../../sections/sections.js';
 import * as sideOf from '../../side/side.js';
 import { pulseCard } from '../../pulse/pulse.js';
@@ -614,6 +615,8 @@ export function render(view, ctx) {
       relFirst('love', () => loveCard(ctx, plan)),
       // Уличное упражнение недели — в дни практики, под карточкой практики (js/street/, владелец 01.12.2026)
       streetCard(ctx, plan),
+      // Месяц «Юбка и платье» — 2-й, 5-й, … месяц квеста, только у женщины (js/skirt-month/, владелец 11.12.2026)
+      skirtCard(ctx, plan),
       // «Секретные материалы» — глава книги о чакрах раз в 2 дня, под делом дня (js/secret/, владелец 22.11.2026)
       secretCard(ctx),
       // Замер недели — в день итога: три оценки «что изменилось» (js/pulse/, владелец 17.11.2026)

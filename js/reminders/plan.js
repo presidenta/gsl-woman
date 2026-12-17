@@ -3,6 +3,7 @@ import { isoDate, addDays, programDay, atTime } from '../core/dates.js';
 import { t, list, getLang } from '../core/i18n.js';
 import { dayPlan } from '../program/index.js';
 import { ideaFor, groupIdeas } from '../love/love.js';
+import { skirtNotice } from '../skirt-month/notice.js';
 
 /* РАСПИСАНИЕ НАПОМИНАНИЙ — что и когда сказать. Только считает, ничего не отправляет.
 
@@ -43,6 +44,9 @@ function morning(plan, s) {
       body += `\n${t('love.noticeChild', { name: k.person.name || t(label, { n: k.index + 1 }), idea: k.text })}`;
     }
   }
+  // Месяц «Юбка и платье» (skirt-month/): утром — напомнить, в свободные дни и выходные — позвать ответить
+  const skirt = skirtNotice(plan, getLang());
+  if (skirt) body += `\n${skirt}`;
   return { title: named, body };
 }
 
