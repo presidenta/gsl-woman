@@ -4,7 +4,7 @@
 import { anketaLang } from '../anketa/texts.js';
 
 const RU = {
-  title: 'Карты рождения',
+  title: 'Карты рождения (Квадрат Пифагора, Матрица Ладини, Human Design)',
   plateLead: 'Короткая анкета по ссылке: дата, время и город рождения — паре, друзьям, партнёрам, родным',
   lead: 'Короткая анкета о человеке: имя, дата, время и город рождения. По дате приложение само считает его карты: Пифагор, Матрица Ладини, Human Design.',
   sendTitle: 'Отправить анкету',
@@ -41,7 +41,7 @@ const RU = {
 };
 
 const UA = {
-  title: 'Карти народження',
+  title: 'Карти народження (Квадрат Піфагора, Матриця Ладіні, Human Design)',
   plateLead: 'Коротка анкета за посиланням: дата, час і місто народження — парі, друзям, партнерам, рідним',
   lead: 'Коротка анкета про людину: ім’я, дата, час і місто народження. За датою застосунок сам рахує її карти: Піфагор, Матриця Ладіні, Human Design.',
   sendTitle: 'Надіслати анкету',
@@ -77,7 +77,7 @@ const UA = {
 };
 
 const EN = {
-  title: 'Birth charts',
+  title: 'Birth charts (Pythagoras Square, Ladini Matrix, Human Design)',
   plateLead: 'A short questionnaire by link: date, time and place of birth — for your partner, friends, partners, family',
   lead: 'A short questionnaire about a person: name, date, time and place of birth. From the date the app calculates their charts: Pythagoras, Ladini Matrix, Human Design.',
   sendTitle: 'Send the questionnaire',

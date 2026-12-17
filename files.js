@@ -1300,7 +1300,7 @@ self.GSL_HASHES = {
   './js/share/public.js': '215653a0ad7f2e15',
   './js/share/screen.js': '123d8c3f74a40762',
   './js/share/share.css': '410fa10890d0f4ba',
-  './js/share/texts.js': '5e2b7c4b136195c9',
+  './js/share/texts.js': '78ead66bd5f5542f',
   './js/shortcut/bookmarks.js': '333bed876cc22aa1',
   './js/shortcut/nav.js': 'b659da3825b46084',
   './js/shortcut/options.js': '91ba3575f8195825',
@@ -1386,5 +1386,5 @@ self.GSL_HASHES = {
   './styles/fonts.css': '899e20dab4cad9ce',
   './styles/side-man.css': 'c922467f5496ea84',
   './styles/tokens.css': 'c9c543a269cf6544',
-  './version.js': '98e4d051c3473fb5',
+  './version.js': '49b8f33710318cb1',
 };
