@@ -49,6 +49,8 @@ export const COLLECTIONS = [
   { key: 'sleeplog', kind: 'sleeplog', type: 'map', empty: {} },
   // Месяц «Юбка и платье» — отметка и ответы по дням (skirt-month/log.js, 18.12.2026)
   { key: 'skirtlog', kind: 'skirtlog', type: 'map', empty: {} },
+  // Практики «Женщина⁺» / «Мужчина⁺» — что начато, отметки, ответы (practices/log.js, 18.12.2026)
+  { key: 'practices', kind: 'practices', type: 'map', empty: {} },
   // «Получилось» у «Пяти языков любви» и «Я-сообщения» (score/deeds.js, сборка 57)
   { key: 'deeds', kind: 'deeds', type: 'map', empty: {} },
   // «В поиске» — действия по дням: из одного журнала и полоски 7 дней, и балл дня (search/steps.js, сборка 98)

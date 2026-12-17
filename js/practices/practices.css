@@ -1,0 +1,18 @@
+/* Практики «Женщина⁺» / «Мужчина⁺» (js/practices/): цитата, отметки, счётчики, вопросы, список. */
+.practice__quote { margin: var(--sp-3) 0; padding: 0 0 0 var(--sp-3); border-left: 2px solid var(--c-line-strong); display: grid; gap: var(--sp-2); }
+.practice__line { display: block; }
+.practice__source { display: block; font-size: var(--fs-sm); }
+.practice__marks { display: grid; gap: var(--sp-2); }
+.practice__counter { display: grid; gap: var(--sp-1); margin-top: var(--sp-2); }
+.practice__count { text-align: center; font-size: var(--fs-sm); margin: 0; }
+.practice__questions { margin: var(--sp-3) 0 0; padding-left: var(--sp-4); display: grid; gap: var(--sp-3); }
+.practice__q { margin: 0 0 var(--sp-1); }
+.practice__stop { margin-top: var(--sp-4); }
+.practice__done { color: var(--c-gold); display: inline-flex; }
+.practice__done-icon { width: 18px; height: 18px; }
+.practices__list { list-style: none; margin: var(--sp-3) 0 0; padding: 0; display: grid; gap: var(--sp-4); }
+.practices__item { display: grid; gap: var(--sp-1); }
+.practices__name { margin: 0; font-weight: 600; }
+.practices__short { margin: 0; font-size: var(--fs-sm); }
+.practices__start { justify-self: start; }
+.practices__started { margin: 0; color: var(--c-gold); font-size: var(--fs-sm); }

@@ -35,7 +35,7 @@ const ICON = { rel: icons.heart, health: icons.pulse, biz: icons.crown };
 export const ITEMS = {
   rel: ['imsg', 'evening', 'love', 'talk', 'thanks', 'tender', 'intim', 'repeat'], // tender — ритуал нежности в выходной (tender/, 25.11.2026) // intim — интим-квест выходного (intim/, 21.11.2026) // thanks — «Благодарность недели» в паре (thanks/, 19.11.2026) // «В поиске» — не пункт раздела, а своя карточка (today.js), как было до 17.11
   health: ['minute', 'kegel', 'steps', 'waterNight', 'sleep'],
-  biz: ['tip', 'stem', 'soon'],
+  biz: ['tip', 'stem', 'practices', 'soon'],
 };
 
 const hasLogs = (key) => {
@@ -47,7 +47,7 @@ const hasLogs = (key) => {
 export const keysForSide = () => KEYS;
 
 /** Пункты раздела: третий у женщин — один, «в разработке». */
-export const itemsOf = (key) => (key === 'biz' && side.get() !== 'man' ? ['soon'] : ITEMS[key]);
+export const itemsOf = (key) => (key === 'biz' && side.get() !== 'man' ? ['practices', 'soon'] : ITEMS[key]);
 
 /** Какие разделы открыты. */
 export function state(s = settings.get()) {

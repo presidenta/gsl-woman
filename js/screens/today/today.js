@@ -21,6 +21,7 @@ import { kegelCard } from '../../habits/kegel-card.js';
 import { stepsCard } from '../../habits/steps-card.js';
 import { sleepCard } from '../../early-sleep/card.js';
 import { skirtCard } from '../../skirt-month/card.js';
+import { practicesBlock } from '../../practices/card.js';
 import { state as sectionsOpen, picked as sectionPicked, sectionButtons, sectionBlock, bizCard, womanPlusCard } from '../../sections/sections.js';
 import * as sideOf from '../../side/side.js';
 import { pulseCard } from '../../pulse/pulse.js';
@@ -652,9 +653,11 @@ export function render(view, ctx) {
       open.biz ? sectionBlock(ctx, 'biz', man ? [
         { id: 'tip', build: () => bizCard(ctx, plan) },
         { id: 'stem', build: () => stemCard(ctx, plan) },
+        // Практики по книгам Валяевой — не в квесте, по желанию (js/practices/, владелец 18.12.2026)
+        { id: 'practices', build: () => practicesBlock(ctx) },
         // Практики «Мужчина⁺»: йога, тантра, массажи — в разработке, со своим списком (владелец 17.11.2026)
         { id: 'soon', build: () => womanPlusCard(ctx) },
-      ] : [{ id: 'soon', build: () => womanPlusCard(ctx) }]) : null,
+      ] : [{ id: 'practices', build: () => practicesBlock(ctx) }, { id: 'soon', build: () => womanPlusCard(ctx) }]) : null,
       achievementsCard(ctx, plan),
       // Итог дня — сколько баллов набрано (score/)
       totalCard(ctx, plan),
