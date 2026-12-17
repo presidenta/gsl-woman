@@ -12,6 +12,9 @@ test('Выходной: ровно четыре вопроса, дело — п�
   assert.equal(w[3].label, 'Его дело');
   assert.equal(m[3].label, 'Её жизнь и её дела');
   assert.match(w[3].note, /искренне/);
+  assert.match(w[3].or.text, /Чем ты дышишь/);
+  assert.equal(w[3].or.label, 'Или так');
+  assert.ok(m[3].or.author.includes('Валяева'));
   assert.equal(w[1].label, 'Тема недели: Доверие');
 });
 

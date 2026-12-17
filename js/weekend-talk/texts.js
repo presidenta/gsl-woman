@@ -13,6 +13,9 @@ export const TEXTS = {
     theme: 'Тема недели',
     step: 'Мой шаг',
     stepQ: { text: 'Что я могу сделать на этой неделе, что для тебя важнее всего?', note: 'По Гари Чепмену. Каждый называет одно конкретное дело — и делает его до следующих выходных.' },
+    or: 'Или так',
+    // Вопрос из книги — дословно, у неё и у него (владелец 11.12.2026: вторая формулировка по Валяевой)
+    deedOr: { text: '«Как ты живёшь? Чем ты дышишь? Что для тебя важно? Чего не хватает?»', author: 'Ольга Валяева, «Предназначение быть мамой»' },
     deed: {
       woman: {
         label: 'Его дело',
@@ -37,6 +40,9 @@ export const TEXTS = {
     theme: 'Тема тижня',
     step: 'Мій крок',
     stepQ: { text: 'Що я можу зробити цього тижня, що для тебе найважливіше?', note: 'За Гері Чепменом. Кожен називає одну конкретну справу — і робить її до наступних вихідних.' },
+    or: 'Або так',
+    // Вопрос из книги — дословно, у неё и у него (владелец 11.12.2026: вторая формулировка по Валяевой)
+    deedOr: { text: '«Як ти живеш? Чим ти дихаєш? Що для тебе важливо? Чого бракує?»', author: 'Ольга Валяєва, «Призначення бути мамою»' },
     deed: {
       woman: {
         label: 'Його справа',
@@ -61,6 +67,9 @@ export const TEXTS = {
     theme: 'Theme of the week',
     step: 'My step',
     stepQ: { text: 'What could I do this week that would matter most to you?', note: 'After Gary Chapman. Each of you names one specific thing — and does it before next weekend.' },
+    or: 'Or like this',
+    // Вопрос из книги — дословно, у неё и у него (владелец 11.12.2026: вторая формулировка по Валяевой)
+    deedOr: { text: '“How are you living? What fills your breath? What matters to you? What are you missing?”', author: 'Olga Valyaeva, “The Purpose of Being a Mother”' },
     deed: {
       woman: {
         label: 'His work',

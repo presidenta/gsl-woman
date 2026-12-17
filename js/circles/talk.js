@@ -66,7 +66,9 @@ export function talkCard(ctx, plan) {
       .map((q) => h('li', {},
         h('span', { class: 'caps talk__theme-label' }, q.label),
         h('span', { class: 'talk__q' }, q.text),
-        q.note ? h('span', { class: 'talk__q-note faint' }, q.note) : null))),
+        q.note ? h('span', { class: 'talk__q-note faint' }, q.note) : null,
+        q.or ? h('span', { class: 'talk__q talk__q-or' }, `${q.or.label}: ${q.or.text}`) : null,
+        q.or ? h('span', { class: 'talk__q-note faint' }, q.or.author) : null))),
     h('div', { class: 'card__actions' },
       h('button', {
         type: 'button',

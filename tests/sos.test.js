@@ -93,3 +93,21 @@ test('Скорая помощь на украинском: те же разде�
   assert.match(all(contentUa('woman')), /Я зірвалася на дитину/);
   assert.equal(sosText('ua').langNote, '');
 });
+
+test('Скорая помощь: «Если накрыло эмоциями» по Валяевой — у женщины после «сначала тело», 28 способов, страх, письмо обиды', async () => {
+  const { contentUa } = await import('../js/sos/content-ua.js');
+  for (const c of [content('woman'), contentUa('woman')]) {
+    const i = c.groups.findIndex((g) => /Валя[еє]в/.test(g.by));
+    assert.ok(i > 0 && /сначала тело|спершу тіло/i.test(c.groups[i - 1].title), 'сразу после «сначала тело»');
+    const [first, bad, ways, fear, letter] = c.groups[i].sections;
+    assert.equal(ways.entries.length, 28, 'конструктивные способы 14–41');
+    assert.equal(bad.entries.length, 11);
+    assert.ok(first && fear && letter);
+    assert.match(all(fear), /— И что тогда\?|— І що тоді\?/);
+    assert.match(all(letter), /Я люблю тебя|Я люблю тебе/);
+    assert.match(all(letter), /Я отпускаю тебя|Я відпускаю тебе/);
+  }
+  assert.match(all(content('woman')), /«Да, я сейчас очень злюсь\. И это нормально»/);
+  assert.match(all(content('woman')), /«Цель письма — отмыть от грязи конкретной обиды свою душу\. Не переделать мужа, а самой очиститься»/);
+  assert.ok(!content('man').groups.some((g) => /Валя[еє]в/.test(g.by)), 'у мужчины раздела нет');
+});

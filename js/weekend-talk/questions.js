@@ -6,7 +6,7 @@ import { TEXTS } from './texts.js';
    2. «Тема недели» — один вопрос темы (сервер gsl/talks/): тема меняется каждую неделю, на следующем круге из 24 недель —
       следующий вопрос той же темы;
    3. «Мой шаг» — вопрос Чепмена «что я могу сделать на этой неделе…»;
-   4. «Дело» — каждые выходные: ей — его дело, ему — её жизнь и её дела. */
+   4. «Дело» — каждые выходные: ей — его дело, ему — её жизнь и её дела; ниже — «Или так:» вопрос Ольги Валяевой. */
 
 export const textsOf = (lang) => TEXTS[lang] || TEXTS.ru;
 
@@ -21,6 +21,6 @@ export function weekendQuestions({ week, talk, side, lang }) {
     { label: T.how, ...T.howAlt[(w - 1) % 2] },
     theme ? { label: `${T.theme}: ${talk.title}`, text: theme } : null,
     { label: T.step, ...T.stepQ },
-    { ...T.deed[side === 'man' ? 'man' : 'woman'] },
+    { ...T.deed[side === 'man' ? 'man' : 'woman'], or: { label: T.or, ...T.deedOr } },
   ].filter(Boolean);
 }
