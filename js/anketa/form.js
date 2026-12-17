@@ -126,7 +126,7 @@ function itemView(item, key, opts, changed) {
   const v = opts.get(key);
   switch (item.type) {
     case 'tri':
-      return h('div', { class: 'anketa-q anketa-q--row' }, h('p', { class: 'anketa-q__label' }, item.label), toggles(TRI, v, set, 'anketa-seg--tri'));
+      return h('div', { class: 'anketa-q anketa-q--row' }, h('p', { class: 'anketa-q__label' }, item.label), toggles(item.two ? TRI.slice(0, 2) : TRI, v, set, 'anketa-seg--tri')); // two — только «+ / −» (есть дети или нет)
     case 'chores':
       return h('div', { class: 'anketa-q' }, ...label(item.label), toggles([...TRI, ['need', at('need')]], v, set));
     case 'give': {
