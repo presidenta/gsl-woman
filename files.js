@@ -1400,5 +1400,5 @@ self.GSL_HASHES = {
   './styles/fonts.css': '899e20dab4cad9ce',
   './styles/side-man.css': 'c922467f5496ea84',
   './styles/tokens.css': 'c9c543a269cf6544',
-  './version.js': '97a435a5f2c52a6b',
+  './version.js': 'b4cad5f91411511e',
 };
