@@ -150,6 +150,8 @@ export default [
   },
   {
     id: 'energy',
+    // Прямой ответ «наполняю или сливаю» (владелец 18.12.2026: «нет чёткого ответа»), checks.js → scaleResult
+    verdict: { fill: 'You fill your energy more than you drain it: most habits already work for you. Keep them and add one new habit at a time.', middle: 'Your energy fills half the time and leaks half the time. Each step below tips the scales towards filling.', drain: 'Right now your energy drains more than it fills. Start with the first step below — one a week is enough to turn the tide.' },
     parts: ['woman', 'man'],
     book: 'krizis',
     type: 'scale',
@@ -173,8 +175,8 @@ export default [
       { key: 'coffee', text: 'Coffee and strong tea are rare.', step: 'Replace one cup of coffee with herbal tea.' },
       { key: 'grace', text: 'I pray or give thanks before meals.', step: 'Say a prayer or thanks before lunch.' },
       { key: 'bake', text: 'I bake at home: bread, pies, biscuits.', step: 'Bake something simple with the children or for your loved one.' },
-      { key: 'altar', text: 'There is a place for prayer at home — a prayer corner.', step: 'Set aside a shelf or a corner: an icon, a candle, flowers.' },
-      { key: 'pray', text: 'I pray every day.', step: 'Start with one short prayer in the morning.' },
+      { key: 'altar', text: 'There is a quiet place for the soul at home: a corner for prayer, meditation or gratitude.', step: 'Set aside a shelf or a corner: an icon, a candle, flowers — whatever is close to you.' },
+      { key: 'pray', text: 'Every day I have a minute for the soul: prayer, meditation or gratitude.', step: 'Start with one short minute in the morning: a prayer, silence or a “thank you” for the new day.' },
       { key: 'roots', text: 'I am at peace with my parents and my family line.', step: 'Write a letter to your mum or dad: anger, hurt, pain — and on to the words “I love you”. Keep the letter or burn it.' },
     ],
   },

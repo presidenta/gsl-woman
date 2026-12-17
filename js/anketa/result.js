@@ -34,6 +34,10 @@ function blockView(b, them) {
   const parts = [];
   if (b.locked) {
     parts.push(h('p', { class: 'faint anketa-res__locked' }, `🔒 ${at('intimLocked', { them })}`));
+  } else if (b.pending) {
+    // Раздел виден всегда (18.12.2026); общего пока нет — кто ещё заполняет
+    const f = b.filled || {};
+    parts.push(h('p', { class: 'faint' }, f.mine && !f.theirs ? at('pendingThem', { them }) : !f.mine && f.theirs ? at('pendingMine') : at('pendingBoth')));
   } else {
     for (const kind of KINDS) if (b[kind]?.length) parts.push(section(at(kind), kind, rows(b[kind], kind, them)));
     if (b.support?.length) {

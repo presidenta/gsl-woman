@@ -4,8 +4,9 @@ export const FREE = ['love', 'anketa', 'chakra'];
 
 /* Главное — первым: языки любви, единая анкета партнёра, дальше от себя к паре и детям. */
 export const ORDER = {
-  woman: ['love', 'anketa', 'chakra', 'wishes', 'honest', 'wifemom', 'about', 'energy', 'storm', 'lovetie', 'trust', 'queen'],
-  man: ['love', 'anketa', 'chakra', 'energy', 'honest', 'about', 'lovetie', 'trust'],
+  woman: ['love', 'anketa', 'chakra', 'wishes', 'honest', 'wifemom', 'about', 'energy', 'storm', 'lovetie', 'queen'],
+  man: ['love', 'anketa', 'chakra', 'energy', 'honest', 'about', 'lovetie'],
+  // «Счёт доверия ребёнка» — не анкета, а отметки недели: живёт в «Детях» (kids-guide, 18.12.2026)
 };
 
 /* «Жена или только мама?» — для тех, у кого есть муж или пара: у профиля «в поиске» её нет. */

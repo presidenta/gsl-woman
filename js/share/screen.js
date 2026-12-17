@@ -3,7 +3,6 @@ import { icons } from '../ui/icons.js';
 import { toast } from '../ui/toast.js';
 import * as router from '../core/router.js';
 import * as people from '../charts/people.js';
-import { at } from '../anketa/texts.js';
 import * as data from './data.js';
 import * as anketaData from '../anketa/data.js';
 import { formView } from '../anketa/form.js';
@@ -60,17 +59,6 @@ function load(ctx) {
     .finally(() => { loading = false; ctx.rerender(); });
 }
 
-/** «Главный — Качественное время 45% · второй — Слова поддержки 30%» и все пять языков. */
-function loveView(love) {
-  if (!love?.ranking?.length) return h('p', { class: 'faint' }, st('loveWait'));
-  const names = at('love');
-  const row = (r) => `${names[r.kind] || r.kind} ${r.pct}%`;
-  return h('div', { class: 'share-love' },
-    h('p', { class: 'caps share-cap' }, st('loveTitle')),
-    h('p', { class: 'card__text' }, h('b', {}, st('loveMain', { a: row(love.ranking[0]), b: row(love.ranking[1]) }))),
-    h('p', { class: 'faint' }, love.ranking.map(row).join(' · ')));
-}
-
 /** В «Карты рождения» — в тот же раздел; уже там — просто открыть. */
 function openCharts(a) {
   const had = people.list().find((p) => p.shareId === a.id);
@@ -111,7 +99,6 @@ function personView(a, ctx) {
       moveSelect(a, ctx),
       h('p', { class: 'caps share-cap' }, st('birth')),
       h('p', { class: 'card__text' }, people.dataLine({ name: null, ...b }, st('noDate'))),
-      loveView(a.data?.love),
       h('button', { type: 'button', class: 'btn btn--ghost btn--block share-open', onclick: () => openCharts(a) }, st('openCharts')),
       h('button', {
         type: 'button', class: 'link-btn anketa-hide',
@@ -153,8 +140,7 @@ function mineCard(ctx) {
       only: ['birth'], get: anketaData.get, set: anketaData.set, open: openMine, lang: ctx.lang,
       geo: async (q) => (await request(`/api/geo/places?q=${encodeURIComponent(q)}&lang=${ctx.lang}`)).places || [],
       save: async () => { try { await anketaData.send(true); } catch { /* без сети — уйдёт позже */ } },
-    }) : null,
-    h('a', { class: 'btn btn--ghost btn--block', href: '#/love' }, st('myQuiz')));
+    }) : null);
 }
 
 export function render(view, ctx) {

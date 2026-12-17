@@ -88,8 +88,10 @@ export function chakraCheck(g) {
     return h('div', { class: 'ct-q' }, h('p', { class: 'ct-q__title' }, `${s.p1.length + k + 1}.`), ...rows);
   }
 
+  // «5 из 9» у каждой чакры (владелец 18.12.2026: как в других анкетах — видно, что заполнено); считает paint()
+  const counts = g.sections.map(() => h('span', { class: 'help__count anketa-count' }));
   const folders = g.sections.map((s, ci) => h('details', { class: 'help__folder' },
-    h('summary', { class: 'help__folder-summary' }, svg(icons.chevronRight, 'help__chevron'), h('span', { class: 'help__folder-title' }, s.title)),
+    h('summary', { class: 'help__folder-summary' }, svg(icons.chevronRight, 'help__chevron'), h('span', { class: 'help__folder-title' }, s.title), counts[ci]),
     h('div', { class: 'help__folder-body' },
       h('p', { class: 'caps ct-part' }, L.part1),
       ...s.p1.map((q, j) => whoQuestion(ci, q, j)),
@@ -137,8 +139,21 @@ export function chakraCheck(g) {
     return lines.length ? h('div', { class: 'ct-block ct-block--repeat' }, h('p', { class: 'caps ct-block__title' }, R.repeat), h('ul', { class: 'chakra-total__list' }, ...lines)) : null;
   }
 
+  function paintCounts(apart) {
+    const sides = apart ? ['par'] : SIDES;
+    g.sections.forEach((s, i) => {
+      const all = (s.p1.length + s.p2.items.length) * sides.length;
+      const done = sides.reduce((n, side) => n + st[side][i].p1.filter((v) => v != null).length
+        + st[side][i].p2.filter((v) => typeof v === 'boolean').length, 0);
+      const [before, after] = fill(ct('of'), { n: '\u0001', m: all }).split('\u0001');
+      counts[i].replaceChildren(before, h('b', { class: `anketa-count__n${done > 0 ? ' is-some' : ''}` }, String(done)), after);
+      counts[i].classList.toggle('is-done', done >= all);
+    });
+  }
+
   function paint() {
     const apart = st.mode === 'apart';
+    paintCounts(apart);
     const pts = Object.fromEntries(SIDES.map((side) => [side, g.sections.map((s, i) => points(s, st[side][i]))]));
     const leans = Object.fromEntries(SIDES.map((side) => [side, pts[side].map((p) => (apart && side === 'now' ? null : leanOf(p, g.threshold)))]));
     const blocks = [block('now', leans.now, pts.now), block('par', leans.par, pts.par), repeats(leans.now, leans.par)].filter(Boolean);

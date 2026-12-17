@@ -26,7 +26,7 @@ const RU = {
   pauseMark: 'Отметить: такой день был',
   pauseDone: '✓ Такой день был на этой неделе',
   pauseCount: 'за 4 недели: {n} из 4',
-  trust: 'Анкета «Счёт доверия ребёнка» →',
+  trust: '«Счёт доверия ребёнка» →',
 };
 
 const UA = {
@@ -53,7 +53,7 @@ const UA = {
   pauseMark: 'Позначити: такий день був',
   pauseDone: '✓ Такий день був цього тижня',
   pauseCount: 'за 4 тижні: {n} із 4',
-  trust: 'Анкета «Рахунок довіри дитини» →',
+  trust: '«Рахунок довіри дитини» →',
 };
 
 const EN = {
@@ -80,7 +80,7 @@ const EN = {
   pauseMark: 'Mark: we had such a day',
   pauseDone: '✓ We had such a day this week',
   pauseCount: 'in 4 weeks: {n} of 4',
-  trust: 'Questionnaire “My child’s trust account” →',
+  trust: '“My child’s trust account” →',
 };
 
 /* Слова автора — дословно. phrases: text — для сына (как в книге), girl — та же фраза для дочки (наша правка рода),

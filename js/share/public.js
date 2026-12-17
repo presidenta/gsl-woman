@@ -3,14 +3,13 @@ import { API_BASE } from '../config.js';
 import { setLang, setSide } from '../core/i18n.js';
 import { formView } from '../anketa/form.js';
 import { at } from '../anketa/texts.js';
-import * as quiz from '../love-quiz/quiz.js';
 import { st } from './texts.js';
 
 /* СТРАНИЦА ГОСТЯ «КАРТЫ РОЖДЕНИЯ И ЯЗЫКИ ЛЮБВИ» (share.html#<ссылка>, README.md). Порядок — как у «Единой анкеты»
    (../anketa/public.js): без входа, черновик на этом устройстве, после сохранения — id и secret. Шаги (владелец
    01.12.2026: «сначала имя, дата рождения, время и город, а потом анкета 5 языков любви»):
      1. имя, кто ты, дата, время, город рождения — «Дальше» сохраняет их сразу (дошёл до сюда — дата уже у хозяина);
-     2. анкета «Пять языков любви» о себе (js/love-quiz/) — итог дописывается к ответу;
+     2. (до 18.12.2026 — «Пять языков любви»; владелец: «языки любви уже есть в начале — здесь лишние»);
      3. «Готово»; можно попросить у администратора доступ к приложению. */
 
 const LANG_KEY = 'gsl-anketa-lang'; // общий с анкетой партнёра: выбранный язык помнится
@@ -58,7 +57,7 @@ async function api(path, body) {
 
 /** Отправить то, что есть: рождение, языки любви (если анкета пройдена), заявку (если отмечена). */
 async function send() {
-  const body = { name: state.name.trim(), data: { birth: state.birth, love: state.love || null } };
+  const body = { name: state.name.trim(), data: { birth: state.birth } };
   if (state.gender) body.gender = state.gender;
   if (state.id) Object.assign(body, { id: state.id, secret: state.secret });
   if (state.join && state.email) Object.assign(body, { join: true, email: state.email, ...(state.phone ? { phone: state.phone } : {}) });
@@ -116,7 +115,7 @@ function drawBirth() {
     btn.textContent = at('guestSaving');
     try {
       await send();
-      state.step = state.love ? 'done' : 'quiz';
+      state.step = 'done';
       save();
       draw();
       scrollTo(0, 0);
@@ -145,37 +144,6 @@ function drawBirth() {
   );
 }
 
-/* Шаг 2: анкета «Пять языков любви» о себе — та же, что в приложении */
-function startQuiz() {
-  quiz.open({
-    mode: 'self',
-    title: st('quizTitle'),
-    saveText: st('quizSave'),
-    names: at('love'),
-    lang,
-    saved: null,
-    onResult: (r) => {
-      state.love = r;
-      save();
-      send().catch(() => {}); // нет сети — уйдёт с «Готово» на шаге 3
-    },
-    // «Готово» — ещё раз отправить: если итог в onResult не ушёл (не было сети), уйдёт сейчас
-    onSave: async () => {
-      state.step = 'done';
-      save();
-      try { await send(); } catch { /* без сети — ответ уйдёт при следующем «Готово» или заявке */ }
-      draw();
-      scrollTo(0, 0);
-    },
-    redraw: draw,
-  });
-}
-
-function drawQuiz() {
-  if (!quiz.isOpen()) startQuiz();
-  page.replaceChildren(...header(), quiz.node() || h('p', { class: 'faint' }, '…'));
-}
-
 /* Шаг 3: готово; заявка на доступ к приложению — как у анкеты партнёра */
 function joinBox() {
   const email = h('input', { class: 'input', type: 'email', value: state.email || '', maxlength: '120', placeholder: at('guestEmail') });
@@ -202,18 +170,15 @@ function drawDone() {
     ...header(),
     h('section', { class: 'card anketa-ok' },
       h('h2', { class: 'card__title' }, st('doneTitle')),
-      h('p', { class: 'card__text' }, state.love ? st('doneText', { name: info.from.name }) : st('doneNoLove'))),
+      h('p', { class: 'card__text' }, st('doneText', { name: info.from.name }))),
     state.joined ? h('p', { class: 'card anketa-ok' }, at('guestJoined')) : joinBox(),
-    h('button', { type: 'button', class: 'btn btn--ghost btn--block', onclick: () => { state.step = 'quiz'; save(); quiz.close(); draw(); scrollTo(0, 0); } },
-      state.love ? st('retakeQuiz') : st('takeQuiz')),
     h('button', { type: 'button', class: 'btn btn--ghost btn--block anketa-edit', onclick: () => { state.step = 'birth'; save(); draw(); scrollTo(0, 0); } }, st('edit')),
   );
 }
 
 function draw() {
   paintSide();
-  if (state.step === 'quiz' && state.id) drawQuiz();
-  else if (state.step === 'done' && state.id) drawDone();
+  if (state.step === 'done' && state.id) drawDone();
   else drawBirth();
 }
 

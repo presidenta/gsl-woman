@@ -14,9 +14,9 @@ import * as side from '../side/side.js';
    «Помощи» kids, gsl/k4-k6/kids*.js). В «Тайном архиве» этот пункт не повторяется (screens/archive/). */
 
 const T = {
-  ru: { cabinet: 'Детский кабинет — практики с ребёнком', sos: '«Скорая помощь» — когда ребёнок злится и срывается', charts: 'Карты рождения — и для детей' },
-  ua: { cabinet: 'Дитячий кабінет — практики з дитиною', sos: '«Швидка допомога» — коли дитина злиться й зривається', charts: 'Карти народження — і для дітей' },
-  en: { cabinet: 'Kids’ cabinet — practices with your child', sos: '“First aid” — when a child is angry and breaks down', charts: 'Birth charts — for children too' },
+  ru: { cabinet: 'Детский кабинет — практики с ребёнком', sos: '«Скорая помощь» — когда ребёнок злится и срывается', charts: 'Карты рождения — и для детей', trust: 'Счёт доверия ребёнка — отметки недели' },
+  ua: { cabinet: 'Дитячий кабінет — практики з дитиною', sos: '«Швидка допомога» — коли дитина злиться й зривається', charts: 'Карти народження — і для дітей', trust: 'Рахунок довіри дитини — позначки тижня' },
+  en: { cabinet: 'Kids’ cabinet — practices with your child', sos: '“First aid” — when a child is angry and breaks down', charts: 'Birth charts — for children too', trust: 'My child’s trust account — weekly marks' },
 };
 const tx = (k) => (T[getLang()] || T.ru)[k];
 
@@ -24,6 +24,7 @@ const LINKS = [
   { key: 'cabinet', href: '#/us?family=kids', icon: 'heart' },
   { key: 'sos', href: '#/sos', icon: 'medic' },
   { key: 'charts', href: '#/charts', icon: 'natal' },
+  { key: 'trust', href: '#/check?id=trust', icon: 'check' }, // из «Анкет» (владелец 18.12.2026: «это не анкета»)
 ];
 
 // Ссылка — тот же вид, что «Пять языков любви» в «Анкетах»: строка папки со стрелкой

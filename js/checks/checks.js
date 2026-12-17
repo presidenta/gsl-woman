@@ -53,6 +53,12 @@ function scaleResult(check, part) {
   const r = data.scaleResult(items, data.get(check.id).answers);
   if (!r.answered) return [h('p', { class: 'faint' }, ct('resultEmpty'))];
   const out = [h('p', { class: 'check-sum__counts' }, ct('scaleCounts', { a: r.counts.often, b: r.counts.sometimes, c: r.counts.rarely, ...words }))];
+  if (check.verdict) {
+    // Прямой ответ: «Уже так» — 2, «Иногда» — 1; от двух третей — наполняю, до трети — сливаю, между — поровну
+    const share = (r.counts.often * 2 + r.counts.sometimes) / (r.answered * 2);
+    const v = share >= 2 / 3 ? 'fill' : share <= 1 / 3 ? 'drain' : 'middle';
+    out.unshift(h('p', { class: 'check-sum__verdict', dataset: { v } }, h('span', { class: 'caps' }, ct('verdict')), h('b', {}, check.verdict[v])));
+  }
   if (r.grow.length) out.push(h('h3', { class: 'caps check-sum__sub' }, ct('start')), ...r.grow.map((i) => stepRow(i.text, i.step, part)));
   else if (r.counts.often === items.length) out.push(h('p', {}, ct('allGood', words)), quote(check.quoteEnd, check.book));
   return out;

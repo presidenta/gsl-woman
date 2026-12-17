@@ -12,7 +12,7 @@ test('«Карты рождения и языки любви»: надписи �
   assert.equal(keys(PACKS.ua), keys(PACKS.ru));
   assert.equal(keys(PACKS.en), keys(PACKS.ru));
   for (const pack of Object.values(PACKS)) for (const [k, v] of Object.entries(pack)) assert.ok(v && (typeof v !== 'string' || v.trim()), k);
-  assert.equal(st('answersTitle'), 'Карты рождения и языки любви — ответы');
+  assert.equal(st('answersTitle'), 'Карты рождения — ответы');
   assert.match(st('joinedNote', { gender: 'male' }), /Попросил у администратора/);
 });
 
@@ -38,5 +38,5 @@ test('«Карты рождения и языки любви»: анкета и 
   // в режиме ответов — только ответы, без отправки и «Моей анкеты»
   assert.match(screen, /if \(isResult\(\)\) \{\s*add\(view, h\('h1'[^;]*answersCard\(ctx\)\);\s*return;/);
   assert.match(screen, /mineCard\(ctx\)/);
-  for (const pack of Object.values(PACKS)) for (const k of ['myTitle', 'myLead', 'myQuiz', 'toAnswers']) assert.ok(pack[k], k);
+  for (const pack of Object.values(PACKS)) for (const k of ['myTitle', 'myLead', 'toAnswers']) assert.ok(pack[k], k);
 });

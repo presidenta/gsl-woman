@@ -75,3 +75,7 @@ p.check-q__n { margin: 0; }
 .check-wish__new { display: flex; gap: var(--sp-2); }
 .check-wish__input { flex: 1; min-width: 0; }
 
+
+/* Прямой ответ «наполняю или сливаю» (18.12.2026) */
+.check-sum__verdict { display: grid; gap: 2px; margin: 0 0 var(--sp-3); font-size: var(--fs-md); }
+.check-sum__verdict .caps { color: var(--c-gold); font-size: var(--fs-xs); }
