@@ -9,12 +9,13 @@ import { live } from '../ui/live.js';
 import { bizFor } from '../profile/profile.js';
 import { KEGEL_KEY, STEPS_KEY } from '../habits/logs.js';
 import { NIGHT_KEY_NAME } from '../water/water-log.js';
+import { KEY as SLEEP_KEY } from '../early-sleep/log.js';
 
 /* РАЗДЕЛЫ ДНЯ (владелец 17.11.2026: «риск перегрузки дня — самый ключевой… как конструктор»).
 
    Всегда на виду только ядро дня: стакан тёплой воды утром, задание, итог. Остальное — три раздела:
      rel    — «Отношения»: я-сообщение, вопрос на вечер, языки любви, разговор пары, повтор навыков, «В поиске»;
-     health — «Здоровье»: утренняя минута, упражнение Кегеля, шаги, стакан воды на ночь;
+     health — «Здоровье»: утренняя минута, упражнение Кегеля, шаги, стакан воды на ночь, ранний сон (early-sleep/);
      biz    — у мужчин «Мужчина⁺»: совет недели по работе и «Стержень недели»; у женщин «Женщина⁺» — пока карточка
               «в разработке» со списком того, что там будет (владелец 17.11.2026: «сразу выставляй»).
 
@@ -33,7 +34,7 @@ const ICON = { rel: icons.heart, health: icons.pulse, biz: icons.crown };
 /** Что лежит в каждом разделе — в этом порядке и на «Сегодня», и в настройках. */
 export const ITEMS = {
   rel: ['imsg', 'evening', 'love', 'talk', 'thanks', 'tender', 'intim', 'repeat'], // tender — ритуал нежности в выходной (tender/, 25.11.2026) // intim — интим-квест выходного (intim/, 21.11.2026) // thanks — «Благодарность недели» в паре (thanks/, 19.11.2026) // «В поиске» — не пункт раздела, а своя карточка (today.js), как было до 17.11
-  health: ['minute', 'kegel', 'steps', 'waterNight'],
+  health: ['minute', 'kegel', 'steps', 'waterNight', 'sleep'],
   biz: ['tip', 'stem', 'soon'],
 };
 
@@ -53,7 +54,7 @@ export function state(s = settings.get()) {
   const saved = s.sections && typeof s.sections === 'object' ? s.sections : {};
   return {
     rel: typeof saved.rel === 'boolean' ? saved.rel : true,
-    health: typeof saved.health === 'boolean' ? saved.health : (hasLogs(KEGEL_KEY) || hasLogs(STEPS_KEY) || hasLogs(NIGHT_KEY_NAME)),
+    health: typeof saved.health === 'boolean' ? saved.health : (hasLogs(KEGEL_KEY) || hasLogs(STEPS_KEY) || hasLogs(NIGHT_KEY_NAME) || hasLogs(SLEEP_KEY)),
     biz: typeof saved.biz === 'boolean' ? saved.biz : false,
   };
 }

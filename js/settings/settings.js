@@ -27,6 +27,9 @@ const DEFAULTS = {
   profile: 'married',
   // Своя кнопка на панели (js/shortcut/, 239): ключ варианта; null — ещё не выбрана (знак вопроса)
   shortcut: null,
+  // «Ранний сон» (js/early-sleep/): планка отбоя 'ЧЧ:ММ' и с какого дня она держится
+  sleepAt: null,
+  sleepSince: null,
 };
 const PROFILE_KEYS = ['married', 'together', 'dating', 'single'];
 
@@ -47,6 +50,8 @@ export function get() {
     water: Array.isArray(saved.water) ? saved.water.filter((x) => typeof x === 'string').slice(0, 12) : [],
     waterNight: Array.isArray(saved.waterNight) ? saved.waterNight.filter((x) => typeof x === 'string').slice(0, 12) : [],
     profile: PROFILE_KEYS.includes(saved.profile) ? saved.profile : DEFAULTS.profile,
+    sleepAt: isValidTime(saved.sleepAt) ? saved.sleepAt : null,
+    sleepSince: isValidIso(saved.sleepSince) ? saved.sleepSince : null,
     shortcut: typeof saved.shortcut === 'string' && saved.shortcut ? saved.shortcut.slice(0, 24) : null,
   };
 }

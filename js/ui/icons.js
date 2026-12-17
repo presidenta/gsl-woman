@@ -29,6 +29,8 @@ export const icons = {
     + '<path d="M18 6.3v5.4M15.3 9h5.4" stroke-width="2.3"/></svg>',
   send: wrap('<path d="M4 12l16-7-6.5 16-2.8-6.6z"/><path d="M10.7 14.4L20 5"/>'),
   // Стакан воды на ночь (сборка 43)
+  // «Ранний сон» (early-sleep/): месяц и «z»
+  sleep: wrap('<path d="M14.5 14A6.5 6.5 0 1 1 8 5.5a5 5 0 0 0 6.5 8.5z"/><path d="M15 4h4.5L15 9.5h4.5"/>'),
   moon: wrap('<path d="M19.5 14.6A8 8 0 1 1 9.4 4.5a6.3 6.3 0 0 0 10.1 10.1z"/><path d="M16.5 4.5v2M15.5 5.5h2"/>'),
   chevronLeft: wrap('<path d="M14.5 6l-6 6 6 6"/>'),
   chevronRight: wrap('<path d="M9.5 6l6 6-6 6"/>'),

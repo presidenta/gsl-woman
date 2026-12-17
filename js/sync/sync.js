@@ -45,6 +45,8 @@ export const COLLECTIONS = [
   // Стакан воды на ночь (water/water-log.js), с 43
   { key: 'waternight', kind: 'waternight', type: 'map', empty: {} },
   { key: 'steps', kind: 'steps', type: 'map', empty: {} },
+  // «Ранний сон» — отметки «легла вовремя» по дням (early-sleep/log.js, 18.12.2026)
+  { key: 'sleeplog', kind: 'sleeplog', type: 'map', empty: {} },
   // «Получилось» у «Пяти языков любви» и «Я-сообщения» (score/deeds.js, сборка 57)
   { key: 'deeds', kind: 'deeds', type: 'map', empty: {} },
   // «В поиске» — действия по дням: из одного журнала и полоски 7 дней, и балл дня (search/steps.js, сборка 98)

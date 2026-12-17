@@ -19,6 +19,7 @@ import { waterCard } from '../../water/water-card.js';
 import { foldCard } from '../../ui/fold.js';
 import { kegelCard } from '../../habits/kegel-card.js';
 import { stepsCard } from '../../habits/steps-card.js';
+import { sleepCard } from '../../early-sleep/card.js';
 import { state as sectionsOpen, picked as sectionPicked, sectionButtons, sectionBlock, bizCard, womanPlusCard } from '../../sections/sections.js';
 import * as sideOf from '../../side/side.js';
 import { pulseCard } from '../../pulse/pulse.js';
@@ -641,6 +642,8 @@ export function render(view, ctx) {
         { id: 'steps', build: () => stepsCard(ctx) },
         // Стакан на ночь — в «Здоровье», по выбору (владелец 17.11.2026: «утром — всегда, на ночь — если надо»)
         { id: 'waterNight', build: () => waterCard(ctx, 'night') },
+        // Ранний сон — привычка с отметкой (js/early-sleep/, владелец 11.12.2026, по Валяевой)
+        { id: 'sleep', build: () => sleepCard(ctx) },
       ]) : null,
       // Третий раздел (у мужской части — «Мужчина⁺»): совет недели по работе и «Стержень недели»
       open.biz ? sectionBlock(ctx, 'biz', man ? [
