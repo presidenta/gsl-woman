@@ -28,7 +28,8 @@ const ONLY = {
   'give.close.lingam': 'woman', 'give.close.prostate': 'woman', 'give.close.yoni': 'man',
 };
 const fits = (key) => !ONLY[key] || ONLY[key] === (side.get() || 'woman');
-export const MARKS = ['yes', 'maybe'];
+// «Пас» (владелец 19.12.2026: «отмечает да, нет»; слово без отрицания — правило текстов)
+export const MARKS = ['yes', 'maybe', 'pass'];
 const POSITIVE = new Set(['yes']);
 // Отметки сборки 42 («пас», «откликается», «подумаю») — к новым двум; «пас» просто снимается
 const LEGACY = { resonates: 'yes', think: 'maybe', no: null };
@@ -101,6 +102,36 @@ export function matchOf(byMember, memberIds) {
   if (POSITIVE.has(a) && POSITIVE.has(b)) return 'both';
   if ((POSITIVE.has(a) && b === 'maybe') || (POSITIVE.has(b) && a === 'maybe')) return 'soft';
   return null;
+}
+
+/* ПРЕДЛОЖЕНИЯ ПАРТНЁРА (владелец 19.12.2026: «чтобы партнёр видел, чего хочет второй; предложение светится, человек
+   отмечает да / нет или предлагает своё»). Предложение — то, что партнёр отметил («Да», «Возможно»; в «Близости» — ещё
+   «Хочу сделать для тебя»), а я на этой неделе ещё нет. Ответ — моя отметка на том же желании.
+   Вернёт [{ w, section, theirs }]: w — желание, на которое отвечать; theirs — отметка партнёра (give — «хочет сделать»). */
+export function offers(circle, week) {
+  const partner = circle.members.find((m) => m.id !== circle.me && m.role !== 'child');
+  if (!partner) return [];
+  const all = marks(circle.id, week);
+  const out = [];
+  const mineOf = (key) => (all[key] || {})[circle.me];
+  const theirsOf = (key) => (all[key] || {})[partner.id];
+  for (const section of WANT_SECTIONS) {
+    for (const w of sectionList(circle.id, section)) {
+      const theirs = theirsOf(w.key);
+      if (MARKS.includes(theirs) && theirs !== 'pass' && !mineOf(w.key)) out.push({ w, section, theirs });
+    }
+  }
+  const receive = list(circle.id, 'want', 'close');
+  const byKey = Object.fromEntries(receive.map((w) => [w.key, w]));
+  for (const w of receive) {
+    const theirs = theirsOf(w.key);
+    if ((theirs === 'yes' || theirs === 'maybe') && !mineOf(w.key)) out.push({ w, section: 'close', theirs });
+  }
+  for (const g of list(circle.id, 'give', 'close')) {
+    const w = byKey[g.pairKey];
+    if (w && theirsOf(g.key) === 'give' && !mineOf(w.key) && !out.some((o) => o.w.key === w.key)) out.push({ w, section: 'close', theirs: 'give' });
+  }
+  return out;
 }
 
 /** Все совпадения «Хочу» и «Близость» за неделю — для итога «вы оба хотите». */

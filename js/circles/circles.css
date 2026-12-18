@@ -885,3 +885,13 @@
 .chat__act.is-danger { color: #f0b3b0; border-color: rgba(233, 140, 140, 0.35); }
 .chat__editbox { display: grid; gap: var(--sp-2); margin-top: var(--sp-1, 4px); }
 .chat__edit { min-height: 64px; }
+
+/* Предложения партнёра (19.12.2026): блок «Коханий пропонує» вверху, строки без моего ответа светятся красным,
+   у раздела — красный кружок с числом. Красный — общий красный приложения. */
+.wishes__offers { margin: var(--sp-3) 0; padding: var(--sp-3); border: 1px solid color-mix(in srgb, var(--c-red-flag) 55%, transparent); border-radius: var(--r-lg); background: color-mix(in srgb, var(--c-red-flag) 7%, transparent); }
+.wishes__offers-title { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--c-red-flag); }
+.wishes__offers-lead { margin: 4px 0 0; font-size: var(--fs-xs); }
+.wish.is-offer { border-color: var(--c-red-flag); box-shadow: 0 0 16px -6px color-mix(in srgb, var(--c-red-flag) 80%, transparent); }
+.wish.is-offer .wish__partner { color: var(--c-red-flag); }
+.wish-section__new { min-width: 22px; padding: 2px 7px; border-radius: var(--r-pill); background: var(--c-red-flag); color: #fff; font-size: var(--fs-2xs); font-weight: 800; text-align: center; box-shadow: 0 0 10px color-mix(in srgb, var(--c-red-flag) 70%, transparent); }
+.wish-section.has-offers .wish-section__title { color: var(--c-red-flag); }

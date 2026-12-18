@@ -124,11 +124,31 @@ test('желания: отметки обоих, совпадения — оба
   assert.ok(s.length >= 2);
   const found = wishes.matches(pair, week);
   assert.deepEqual(found.map((w) => [w.key, w.match]), [['want.nature.park', 'both'], ['want.together.dinner', 'soft']]);
-  assert.deepEqual(wishes.marksOf('close'), ['yes', 'maybe'], 'везде — только «Да» и «Возможно»');
+  assert.deepEqual(wishes.marksOf('close'), ['yes', 'maybe', 'pass'], 'везде — «Да», «Возможно», «Пас» (19.12.2026)');
   wishes.setMark(pair, week, 'want.nature.park', 'yes');
   assert.equal(wishes.marks('c1', week)['want.nature.park'][SHE], undefined, 'то же ещё раз — отметка снята');
   assert.ok(wishes.addOwn(pair, 'want', 'nature', 'Пикник у озера'));
   assert.ok(wishes.list('c1', 'want', 'nature').some((w) => w.own && w.text === 'Пикник у озера'));
+});
+
+test('желания: предложения партнёра — что он отметил, а я ещё нет; ответила («Пас» тоже) — предложение уходит', async () => {
+  const srv = fakeServer(SHE);
+  circles._useRequest(srv.handler);
+  await circles.refresh();
+  const pair = circles.pair();
+  const week = circles.weekOf();
+  const rest = wishes.list('c1', 'want', 'rest')[0].key;
+  const receive = new Set(wishes.list('c1', 'want', 'close').map((w) => w.key));
+  const give = wishes.list('c1', 'give', 'close').find((w) => receive.has(w.pairKey));
+  const his = (wish, mark) => ({ kind: 'mark', id: `${circles.compact(week)}.${circles.short(HE)}.${wish}`.slice(0, 64), author: HE, data: { week, wish, mark }, updatedAt: new Date().toISOString(), deletedAt: null, version: ++srv.state.version });
+  srv.state.items.push(his(rest, 'yes'), his(give.key, 'give'));
+  await circles.refresh();
+  const keys = () => wishes.offers(pair, week).map((o) => o.w.key);
+  assert.ok(keys().includes(rest), 'его «Да» — предложение');
+  assert.ok(keys().includes(give.pairKey), '«хочет сделать для тебя» — предложение на «буду благодарна»');
+  wishes.setMark(pair, week, rest, 'pass');
+  wishes.setMark(pair, week, give.pairKey, 'yes');
+  assert.deepEqual(keys().filter((k) => k === rest || k === give.pairKey), [], 'ответила — предложения нет');
 });
 
 test('цели: веса шагов подравниваются до 100%, прогресс — по сделанным шагам с вкладом каждого', async () => {
