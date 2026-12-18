@@ -10,6 +10,9 @@ import { CH16, CH17 } from './parts/p4.js';
 import { CH18, CH19, CH20, CH21 } from './parts/p5.js';
 import { CH22, CH23, CH24 } from './parts/p6.js';
 import { CH25, CH26, CH27, CH28, CH29 } from './parts/p7.js';
+import { CH30, CH31, CH32 } from './parts/p8.js';
+import { CH33, CH34, CH35 } from './parts/p9.js';
+import { END, WAYS85 } from './parts/p10.js';
 
 export const VALYAEVA_WOMAN = {
   key: 'valyaevawoman',
@@ -17,5 +20,5 @@ export const VALYAEVA_WOMAN = {
   title: '«Предназначение быть женщиной» — пересказ',
   byline: 'Пересказ книги Ольги Валяевой «Предназначение быть женщиной». Это пересказ, а не сама книга: её слова и истории — дословно в кавычках, остальное — близко к её тексту',
   lead: '{Женская природа, энергия, предназначение и сила — как вернуться к себе настоящей и стать счастливой рядом с мужчиной.|Книга о женской природе, написанная для женщин: что ей нужно, как она чувствует и чем может вдохновить своего мужчину. Прочитай, чтобы лучше понять её.} По книге Ольги Валяевой «Предназначение быть женщиной».',
-  groups: [PREFACE, CH1, CH2, CH3, CH4, CH5, CH6, CH7, CH8, CH9, CH10, CH11, CH12, CH13, CH14, CH15, CH16, CH17, CH18, CH19, CH20, CH21, CH22, CH23, CH24, CH25, CH26, CH27, CH28, CH29],
+  groups: [PREFACE, CH1, CH2, CH3, CH4, CH5, CH6, CH7, CH8, CH9, CH10, CH11, CH12, CH13, CH14, CH15, CH16, CH17, CH18, CH19, CH20, CH21, CH22, CH23, CH24, CH25, CH26, CH27, CH28, CH29, CH30, CH31, CH32, CH33, CH34, CH35, END, WAYS85],
 };
