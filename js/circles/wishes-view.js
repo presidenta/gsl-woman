@@ -31,8 +31,8 @@ function marksRow(circle, week, w, options, mine) {
     }, h('span', { class: 'wish__mark-sign', 'aria-hidden': 'true' }, MARK_ICON[m]), markLabel(m))));
 }
 
-function wishRow({ circle, week, w, options, mine, note, match, offer }) {
-  return h('li', { class: `wish${match ? ` is-match is-${match}` : ''}${w.own ? ' is-own' : ''}${offer ? ' is-offer' : ''}` },
+function wishRow({ circle, week, w, options, mine, note, match, offer, proposed }) {
+  return h('li', { class: `wish${match ? ` is-match is-${match}` : ''}${w.own ? ' is-own' : ''}${offer ? ' is-offer' : ''}${proposed && !match ? ' is-proposed' : ''}` },
     h('div', { class: 'wish__text' },
       match === 'both' ? h('span', { class: 'wish__fire', 'aria-hidden': 'true' }, '🔥') : null,
       h('span', {}, w.text),
@@ -58,7 +58,7 @@ function details(id, title, count, extraClass, fresh, ...body) {
     h('summary', { class: 'wish-section__head' },
       h('span', { class: 'wish-section__title' }, title),
       fresh ? h('span', { class: 'wish-section__new', title: t('us.wishes.proposals') }, String(fresh)) : null,
-      count ? h('span', { class: 'wish-section__count' }, String(count)) : null,
+      count,
       h('span', { class: 'fold__arrow' }, svg(icons.chevronRight, 'fold__chevron')),
     ),
     ...body,
@@ -66,6 +66,13 @@ function details(id, title, count, extraClass, fresh, ...body) {
   box.open = open.has(id);
   box.addEventListener('toggle', () => { if (box.open) open.add(id); else open.delete(id); });
   return box;
+}
+
+/** «2 з 6» — как в анкетах (владелец 19.12.2026): отмечено мною — зелёным, всего — как есть. */
+function ofChip(done, all) {
+  const [before, after] = t('us.wishes.of', { n: '\u0001', m: all }).split('\u0001');
+  return h('span', { class: `help__count anketa-count${done >= all && all ? ' is-done' : ''}` },
+    before, h('b', { class: `anketa-count__n${done > 0 ? ' is-some' : ''}` }, String(done)), after);
 }
 
 /** Подпись под желанием: что отметил партнёр; отметила я, а он ещё нет — «ждёт его ответа». */
@@ -80,7 +87,7 @@ function section(circle, week, name, all, fresh) {
   const ids = [circle.me, partner?.id].filter(Boolean);
   const list = wishes.sectionList(circle.id, name);
   const count = list.filter((w) => (all[w.key] || {})[circle.me]).length;
-  return details(`want.${name}`, t(`us.wishes.sections.${name}`), count, '', fresh,
+  return details(`want.${name}`, t(`us.wishes.sections.${name}`), ofChip(count, list.length), '', fresh,
     h('ul', { class: 'wish-list' }, ...list.map((w) => {
       const by = all[w.key] || {};
       const theirs = partner ? by[partner.id] : null;
@@ -89,6 +96,7 @@ function section(circle, week, name, all, fresh) {
         note: noteOf(by[circle.me], theirs, partner),
         match: wishes.matchOf(by, ids),
         offer: (theirs === 'yes' || theirs === 'maybe') && !by[circle.me],
+        proposed: !!partner && (by[circle.me] === 'yes' || by[circle.me] === 'maybe') && !theirs, // моё предложение ждёт его ответа
       });
     })),
     name === 'care' ? addForm(circle, 'give', 'care', t('us.wishes.givePh')) : addForm(circle, 'want', name, t('us.wishes.addPh')),
@@ -110,17 +118,18 @@ function closeBlock(circle, week, all, fresh) {
     const note = gives ? t('us.wishes.partnerGives') : noteOf(mine, theirs, partner);
     const match = gives && mine === 'yes' ? 'both' : gives && mine === 'maybe' ? 'soft' : null;
     const offer = !mine && (gives || theirs === 'yes' || theirs === 'maybe');
-    return wishRow({ circle, week, w, options: wishes.MARKS, mine, note, match, offer });
+    const proposed = !!pid && (mine === 'yes' || mine === 'maybe') && !theirs && !gives;
+    return wishRow({ circle, week, w, options: wishes.MARKS, mine, note, match, offer, proposed });
   });
   const giveRows = give.map((w) => {
     const mine = (all[w.key] || {})[circle.me];
     const wants = pid && w.pairKey ? (all[w.pairKey] || {})[pid] : null;
     const note = wants === 'yes' ? t('us.wishes.partnerWants') : wants === 'maybe' ? t('us.wishes.partnerMaybe') : '';
     const match = mine === 'give' && wants === 'yes' ? 'both' : mine === 'give' && wants === 'maybe' ? 'soft' : null;
-    return wishRow({ circle, week, w, options: ['give'], mine, note, match });
+    return wishRow({ circle, week, w, options: ['give'], mine, note, match, proposed: !!pid && mine === 'give' && !wants });
   });
 
-  return details('close', t('us.wishes.closeTitle'), mineCount, 'is-close', fresh,
+  return details('close', t('us.wishes.closeTitle'), ofChip(mineCount, receive.length + give.length), 'is-close', fresh,
     h('p', { class: 'faint wish-section__lead' }, t('us.wishes.closeLead')),
     h('h3', { class: 'wish-sub' }, t('us.wishes.receive')),
     h('ul', { class: 'wish-list' }, ...receiveRows),
@@ -145,6 +154,28 @@ function offersBlock(circle, week, list) {
     }))));
 }
 
+/* ИТОГ ВНИЗУ (владелец 19.12.2026: «чтобы не перелистывать все пункты — внизу резюме, что у вас совпало, чем заняться и
+   что обсудить»): совпадения по разделам — «Обоє хочете» и «Обговорити, як саме»; слова начала и конца — свои у неё и у
+   него (тексты частей). */
+function summaryBlock(found) {
+  const sectionName = (s) => (s === 'close' ? t('us.wishes.closeTitle') : t(`us.wishes.sections.${s}`));
+  const bySection = [];
+  for (const w of found) {
+    let g = bySection.find((x) => x.section === w.section);
+    if (!g) bySection.push(g = { section: w.section, items: [] });
+    g.items.push(w);
+  }
+  return h('div', { class: `wishes__summary${found.length ? '' : ' is-empty'}` },
+    h('p', { class: 'caps wishes__summary-title' }, t('us.wishes.summaryTitle')),
+    found.length ? h('p', { class: 'wishes__summary-lead' }, t('us.wishes.summaryLead')) : h('p', { class: 'faint' }, t('us.wishes.matchSoon')),
+    ...bySection.map((g) => h('div', { class: 'wishes__summary-group' },
+      h('p', { class: 'wishes__summary-section' }, sectionName(g.section)),
+      h('ul', { class: 'wishes__summary-list' }, ...g.items.map((w) => h('li', { class: `is-${w.match}` },
+        h('span', { class: 'wishes__summary-tag' }, w.match === 'both' ? `🔥 ${t('us.wishes.summaryBoth')}` : t('us.wishes.summarySoft')),
+        w.text))))),
+    found.length ? h('p', { class: 'wishes__summary-end' }, t('us.wishes.summaryEnd')) : null);
+}
+
 export function wishesView(circle) {
   const week = circles.weekOf();
   const all = wishes.marks(circle.id, week);
@@ -155,14 +186,9 @@ export function wishesView(circle) {
     h('h2', { class: 'card__title' }, t('us.wishes.title')),
     h('p', { class: 'card__text faint' }, t('us.wishes.lead')),
     offersBlock(circle, week, offers),
-    h('div', { class: `wishes__matches${found.length ? '' : ' is-empty'}` },
-      h('p', { class: 'caps wishes__matches-title' }, t('us.wishes.match')),
-      found.length
-        ? h('ul', { class: 'wishes__chips' }, ...found.map((w) => h('li', { class: `wishes__chip is-${w.match}` }, w.match === 'both' ? '🔥 ' : '', w.text)))
-        : h('p', { class: 'faint' }, t('us.wishes.matchSoon')),
-    ),
     ...wishes.WANT_SECTIONS.map((s) => section(circle, week, s, all, fresh(s))),
     closeBlock(circle, week, all, fresh('close')),
+    summaryBlock(found),
     h('button', { type: 'button', class: 'btn btn--ghost btn--block wishes__copy', onclick: () => wishes.copyLastWeek(circle, week) }, t('us.wishes.lastWeek')),
   );
 }

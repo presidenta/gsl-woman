@@ -409,38 +409,6 @@
   margin-top: var(--sp-3);
 }
 
-.wishes__matches {
-  margin-top: var(--sp-3);
-  padding: var(--sp-3) var(--sp-4);
-  border-radius: var(--r-lg);
-  background: var(--g-gold-soft);
-  box-shadow: inset 0 0 0 1px var(--c-line-strong);
-}
-
-.wishes__matches-title { color: var(--c-gold); }
-
-.wishes__chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: var(--sp-2) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.wishes__chip {
-  padding: 4px 10px;
-  border: 1px solid var(--c-line-strong);
-  border-radius: var(--r-pill);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-}
-
-.wishes__chip.is-both {
-  border-color: var(--c-gold);
-  background: rgba(var(--rgb-gold), 0.16);
-}
-
 .wish-section {
   margin-top: var(--sp-3);
   border-top: 1px solid var(--c-line);
@@ -448,7 +416,9 @@
 
 .wish-section__head {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr); /* дальше — красное число, «2 з 6», стрелка: сколько есть */
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
   gap: var(--sp-2);
   align-items: center;
   padding-top: var(--sp-3);
@@ -895,3 +865,19 @@
 .wish.is-offer .wish__partner { color: var(--c-red-flag); }
 .wish-section__new { min-width: 22px; padding: 2px 7px; border-radius: var(--r-pill); background: var(--c-red-flag); color: #fff; font-size: var(--fs-2xs); font-weight: 800; text-align: center; box-shadow: 0 0 10px color-mix(in srgb, var(--c-red-flag) 70%, transparent); }
 .wish-section.has-offers .wish-section__title { color: var(--c-red-flag); }
+
+/* 19.12.2026, как везде в проекте: совпало — зелёным, моё предложение ждёт ответа — золотом, его предложение — красным */
+.wish.is-both { border-color: #5fd38a; background: rgba(95, 211, 138, 0.10); box-shadow: 0 0 18px -6px rgba(95, 211, 138, 0.75); }
+.wish.is-soft { border-color: rgba(95, 211, 138, 0.55); background: rgba(95, 211, 138, 0.05); }
+.wish.is-match .wish__partner { color: #5fd38a; }
+.wish.is-proposed { border-color: var(--c-gold); box-shadow: 0 0 16px -6px rgba(var(--rgb-gold), 0.8); }
+.wish.is-proposed .wish__partner { color: var(--c-gold); }
+.wishes__summary { margin-top: var(--sp-4); padding: var(--sp-4); border: 1px solid rgba(95, 211, 138, 0.55); border-radius: var(--r-lg); background: rgba(95, 211, 138, 0.06); box-shadow: 0 0 22px -10px rgba(95, 211, 138, 0.8); }
+.wishes__summary.is-empty { border-color: var(--c-line); background: none; box-shadow: none; }
+.wishes__summary-title { margin: 0; color: #5fd38a; }
+.wishes__summary-lead, .wishes__summary-end { margin: var(--sp-2) 0 0; font-size: var(--fs-sm); line-height: 1.5; }
+.wishes__summary-end { font-style: italic; color: var(--c-gold); }
+.wishes__summary-section { margin: var(--sp-3) 0 4px; font-family: var(--f-display); font-weight: 600; color: var(--c-gold); }
+.wishes__summary-list { margin: 0; padding-left: var(--sp-4); display: grid; gap: 6px; font-size: var(--fs-sm); }
+.wishes__summary-tag { display: block; font-size: var(--fs-2xs); font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #5fd38a; }
+.wishes__summary-list .is-soft .wishes__summary-tag { color: var(--c-gold); }
