@@ -12,6 +12,7 @@ import { gate } from '../../locks/gate.js';
 import { chartsPartner } from '../../together/share.js';
 import { gt } from '../../together/texts.js';
 import { liveInto } from '../../ui/live.js';
+import { dateField } from '../../date-field/date-field.js';
 
 /* Каждая карта — плашкой со стрелкой (владелец 27.11.2026: «три раздела, каждый открыть по потребности»): заголовок карточки
    становится названием плашки, остальное — внутри. Раскрытые помнятся между перерисовками. */
@@ -66,7 +67,7 @@ function addForm(ctx, S, role) {
   const zones = typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : ['Europe/Kyiv'];
   const here = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const name = h('input', { class: 'input', placeholder: S.name, maxlength: '40' });
-  const date = h('input', { class: 'input', type: 'date' });
+  const date = dateField(''); // руками или число → месяц → год (18.12.2026)
   const time = h('input', { class: 'input', type: 'time' });
   const city = h('input', { class: 'input', placeholder: S.city, maxlength: '80' });
   const tz = h('select', { class: 'input' }, ...zones.map((z) => h('option', { value: z, selected: z === here }, z)));

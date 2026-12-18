@@ -1,4 +1,5 @@
 import { h } from '../core/dom.js';
+import { dateField } from '../date-field/date-field.js';
 import { switchRow } from '../ui/controls.js';
 import { at } from './texts.js';
 
@@ -174,7 +175,8 @@ function itemView(item, key, opts, changed) {
       return h('div', { class: 'anketa-q' }, ...label(item.label), input('text', v, set, { max: item.max || 200 }));
     case 'place':
       return placeField(item, key, opts, set);
-    case 'date':
+    case 'date': // руками «ДД.ММ.РРРР» или календарём число → месяц → год (js/date-field/, 18.12.2026)
+      return h('div', { class: 'anketa-q anketa-q--row' }, h('p', { class: 'anketa-q__label' }, item.label), dateField(v, set));
     case 'time':
       return h('div', { class: 'anketa-q anketa-q--row' }, h('p', { class: 'anketa-q__label' }, item.label), input(item.type, v, set));
     default:
