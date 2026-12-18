@@ -7,6 +7,7 @@ import * as meet from '../../meet/meet.js';
 import { itemPlate, openPlate } from '../help/help.js';
 import { photo, fixed, byKey } from '../../photos/photos.js';
 import { chapmanItem } from '../../books/chapman/index.js'; // Чепмен «Четыре сезона брака» своими словами (29.11.2026)
+import { valyaevaWomanItem } from '../../books/valyaeva-woman/index.js'; // Валяева «Предназначение быть женщиной», пересказ (18.12.2026)
 import * as side from '../../side/side.js';
 
 /* ЭКРАН «ТАЙНЫЙ АРХИВ» (#/archive; до 22.11.2026 — «Библиотека», в коде — до сборки 240; владелец 15.11.2026: «библиотеку вынесем отдельно — это немножко библиотека, это не
@@ -33,7 +34,8 @@ export function render(view, ctx) {
   // Книга Чепмена — после «9 заповедей гештальта» (своя папка js/books/chapman/, с приложением, а не с сервера)
   const at = items.findIndex((i) => i.key === 'gestalt');
   // «Пять путей к сердцу ребёнка» с 274 — в плашке «Дети» «Артефактов» (js/kids-guide/): одна книга — одно место
-  items.splice(at < 0 ? items.length : at + 1, 0, chapmanItem(side.get(), ctx.lang));
+  // За Чепменом — пересказы книг Ольги Валяевой (js/books/valyaeva-*/, владелец 18.12.2026)
+  items.splice(at < 0 ? items.length : at + 1, 0, chapmanItem(side.get(), ctx.lang), valyaevaWomanItem(side.get(), ctx.lang));
   add(view,
     h('h1', { class: 'screen-title' }, t('archive.title')),
     h('p', { class: 'help__intro' }, t('archive.lead')),
