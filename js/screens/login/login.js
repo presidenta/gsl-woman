@@ -93,7 +93,10 @@ export function render(view, { mode = 'form', message = '', onLogin, onRetry, la
     // Внизу одной строкой, без рамок: слева — кто выдаёт аккаунт, справа — язык (владелец 19.11.2026: «маленькую…
     // без обводки, просто буквы и галочка вниз»). Список — родной, телефона.
     h('div', { class: 'quest-foot' },
-      h('p', { class: 'login__hint quest-foot__hint' }, t('login.hint')),
+      h('p', { class: 'login__hint quest-foot__hint' }, t('login.hint'), ' ',
+        // Регистрация одна на все проекты — в кабинете игры (владелец 18.12.2026: «разные окна регистрации приводят
+        // к одному главному экрану… один логин, один пароль»); входят здесь тем же логином и паролем
+        h('a', { href: 'https://game.coreviaflow.com/', target: '_blank', rel: 'noopener', class: 'login__register' }, t('login.register'))),
       onLang ? questLang(lang, onLang) : null,
     ),
   ));

@@ -66,3 +66,6 @@
     opacity: 0.7;
   }
 }
+
+/* «Зарегистрироваться» — ссылка на общую регистрацию в кабинете игры (18.12.2026) */
+.login__register { color: var(--c-gold); font-weight: 700; white-space: nowrap; }

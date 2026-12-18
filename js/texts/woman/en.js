@@ -288,12 +288,13 @@ export default {
 
   login: {
     eyebrow: 'Genesis Solar Life',
-    lead: 'Sign in with the same login and password as in Quantum Diary.',
-    login: 'Email or cabinet number',
+    lead: 'Sign in with your Game of Sages login and password — one for all projects: Kvant, GSL, GoldenFit.',
+    login: 'Email, phone or account number',
     password: 'Password',
     submit: 'Sign in',
     busy: 'Signing in…',
-    hint: 'Your account is issued by the Quantum administrator — sign in with the login and password they give you.',
+    register: 'Sign up',
+    hint: 'One sign-up for all projects — in the Game of Sages cabinet: email and login, or Telegram.',
     loading: 'Loading the programme…',
     programFail: 'The first download of the programme needs the internet. Connect — after that everything works offline.',
     retry: 'Try again',
