@@ -28,8 +28,18 @@ test('Валяева «Женщина»: её слова — дословно', 
     assert.ok(all.includes(q), q);
 });
 
-test('Валяева «Женщина»: на украинском и английском пока русский текст с пометкой', () => {
-  assert.match(valyaevaWomanItem('woman', 'ua').lead, /^Український переклад готується/);
+test('Валяева «Женщина»: украинский — те же главы и пункты, что русский; английский — русский с пометкой', () => {
+  const shape = (b) => b.groups.map((g) => [g.entries.length, g.sections.map((s) => s.entries.length)]);
+  for (const side of ['woman', 'man']) {
+    const ru = valyaevaWomanItem(side, 'ru');
+    const ua = valyaevaWomanItem(side, 'ua');
+    assert.deepEqual(shape(ua), shape(ru));
+    for (const s of strings(ua)) assert.doesNotMatch(s, /[ыэъё]|\{[^}]*\|/, `русские буквы или заготовка: ${s.slice(0, 60)}`);
+  }
+  const ua = valyaevaWomanItem('woman', 'ua');
+  assert.match(ua.title, /Призначення бути жінкою/);
+  assert.match(ua.groups.find((g) => g.title.startsWith('Розділ 33')).title, /Спідниці й сукні/);
+  assert.match(valyaevaWomanItem('man', 'ua').lead, /краще зрозуміти її/);
   assert.match(valyaevaWomanItem('woman', 'en').lead, /^English version in development/);
 });
 
