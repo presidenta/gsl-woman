@@ -441,6 +441,8 @@ export default {
     showTaskHint: 'Anyone who looks at your lock screen will see it. When off, a neutral phrase arrives instead.',
     account: 'Account',
     mainMenu: 'To main menu',
+    cabinetNo: 'Cabinet number',
+    inviter: 'Invited by',
     logout: 'Sign out',
     logoutConfirm: 'Sign out? Your entries stay on this phone; the programme opens again after you sign in.',
     reset: 'Erase all my data',

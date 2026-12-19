@@ -12,6 +12,9 @@ export const MAIN_CABINET = 'https://game.coreviaflow.com/cabinet/';
 
 export async function toMainMenu(e) {
   e?.preventDefault();
+  const link = e?.currentTarget;
+  link?.classList.add('is-going'); // подсветка держится, пока берём пропуск; вернулись «назад» — гаснет
+  addEventListener('pageshow', () => link?.classList.remove('is-going'), { once: true });
   let code = null;
   try { code = (await request('/api/game/pass', { body: {} }))?.code || null; } catch { /* откроем без пропуска */ }
   location.href = code ? `${MAIN_CABINET}#pass=${encodeURIComponent(code)}` : MAIN_CABINET;

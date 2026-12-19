@@ -56,11 +56,12 @@ export async function clearPhoto() {
   remove(KEY);
 }
 
-/** Кто вошёл — для шапки: фото, «Имя • № N», «← В главное меню» (js/main-menu/). Нажатие — в главное меню. */
+/** Кто вошёл — для шапки: фото, имя, «← В главное меню» (js/main-menu/). Нажатие — в главное меню. Номер кабинета —
+    в настройках, «Обо мне» (js/cabinet-info/; владелец 19.12.2026). */
 export function identity() {
   const a = current();
   if (!a) return null;
-  return mainWho({ photo: avatar('sm'), name: a.displayName || t('app.name'), no: a.accountNo, cls: 'identity' });
+  return mainWho({ photo: avatar('sm'), name: a.displayName || t('app.name'), cls: 'identity' });
 }
 
 /** Карточка «Аккаунт» в настройках: большое фото, имя, кабинет, «Выйти».
@@ -96,9 +97,9 @@ export function accountCard({ onLogout, update = null }) {
   return h('section', { class: 'card account' },
     h('div', { class: 'account__glow', 'aria-hidden': 'true' }),
     photo,
-    // «Имя • № N» и «← В главное меню» — тот же образец, что в шапке (js/main-menu/); фото здесь — своё: смена фото
+    // Имя и «← В главное меню» — тот же образец, что в шапке (js/main-menu/); фото здесь — своё: смена фото
     h('a', { class: 'account__who main-who', href: MAIN_CABINET, onclick: toMainMenu, 'aria-label': t('settings.mainMenu') },
-      nameLine(a.displayName || '—', a.accountNo), goLine()),
+      nameLine(a.displayName || '—'), goLine()),
     // Ссылки про фото — своим рядом сетки под именем: тянутся и под значками справа, не переносятся
     dropPhoto,
     // «Обновить» и «Выйти» — два маленьких круглых значка в правом верхнем углу карточки, как в кабинетах дорогих

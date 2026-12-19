@@ -17,6 +17,7 @@ import * as side from '../../side/side.js';
 import { icons } from '../../ui/icons.js';
 import { toast } from '../../ui/toast.js';
 import { accountCard } from '../../account/avatar.js';
+import { cabinetInfo } from '../../cabinet-info/cabinet-info.js';
 import { installCard } from '../../install/install.js';
 import { backupCard } from '../../backup/index.js';
 import * as media from '../../media/photos.js';
@@ -209,6 +210,7 @@ export function render(view, ctx) {
     h('section', { class: 'card settings__section' },
       h('h2', { class: 'caps settings__heading' }, t('settings.profile')),
       name.node,
+      cabinetInfo(), // номер кабинета и кто пригласил (js/cabinet-info/)
       (() => {
         const lang = langSelect(s.lang, (value) => {
           setLang(value);
