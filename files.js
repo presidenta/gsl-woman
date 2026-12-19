@@ -991,7 +991,7 @@ self.GSL_HASHES = {
   './js/access/access.css': '264066a9f9b3a2d4',
   './js/access/access.js': 'cb0375b3168f29ce',
   './js/account/account.css': '3a2f0d33c0bd3f80',
-  './js/account/avatar.js': '61b8407f57a9aa6f',
+  './js/account/avatar.js': '0691dfbfeb4267c0',
   './js/account/session.js': '1fea281a6317915c',
   './js/anketa/anketa.css': '80496192e6a35ad7',
   './js/anketa/data.js': 'c3d991d3193248bb',
@@ -1470,5 +1470,5 @@ self.GSL_HASHES = {
   './styles/fonts.css': '899e20dab4cad9ce',
   './styles/side-man.css': 'c922467f5496ea84',
   './styles/tokens.css': 'c9c543a269cf6544',
-  './version.js': '15fb7dc8a3f47c2f',
+  './version.js': 'bf704e03472dbe4e',
 };

@@ -5,7 +5,7 @@ import { icons } from '../ui/icons.js';
 import { toast } from '../ui/toast.js';
 import * as media from '../media/photos.js';
 import { openViewer } from '../media/viewer.js';
-import { current } from './session.js';
+import { current, request } from './session.js';
 
 /* ФОТО ПРОФИЛЯ — своё у GSL Woman, как у спорта своё (владелец про спорт: «это всё-таки разные
    приложения»). Снимок — в js/media/ под номером avatar, ужат до 512 точек; в хранилище — только
@@ -59,11 +59,20 @@ export async function clearPhoto() {
    (владелец 19.12.2026: «зайти есть, а выйти нет»). Настройки — на шестерёнке. */
 export const MAIN_CABINET = 'https://game.coreviaflow.com/cabinet/';
 
-/** Кто вошёл — для шапки: кружок, имя, «В главный кабинет № N». Нажатие — в главный кабинет. */
+/* Кабинет игры открывается уже вошедшим: одноразовый пропуск от сервера (POST /api/game/pass) — кабинет меняет его
+   на свой вход (game: web/cabinet/from-app/). Без пропуска (кабинет не связан с игрой, нет сети) — просто кабинет. */
+async function toMainCabinet(e) {
+  e.preventDefault();
+  let code = null;
+  try { code = (await request('/api/game/pass', { body: {} }))?.code || null; } catch { /* откроем без пропуска */ }
+  location.href = code ? `${MAIN_CABINET}#pass=${encodeURIComponent(code)}` : MAIN_CABINET;
+}
+
+/** Кто вошёл — для шапки: кружок, имя, «В главный кабинет № N». Нажатие — в главный кабинет, уже вошедшим. */
 export function identity() {
   const a = current();
   if (!a) return null;
-  return h('a', { class: 'identity', href: MAIN_CABINET, 'aria-label': t('settings.mainCabinet', { n: a.accountNo || '' }) },
+  return h('a', { class: 'identity', href: MAIN_CABINET, onclick: toMainCabinet, 'aria-label': t('settings.mainCabinet', { n: a.accountNo || '' }) },
     avatar('sm'),
     h('span', { class: 'identity__who' },
       h('span', { class: 'identity__name' }, a.displayName || t('app.name')),
