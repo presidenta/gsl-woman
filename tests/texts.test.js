@@ -88,7 +88,7 @@ test('склонение дней', () => {
 test('подстановка и запасной язык', () => {
   setLang('en');
   assert.equal(t('today.dayOf', { day: 3 }), 'Day 3');
-  assert.equal(t('settings.cabinet', { n: 12 }), 'Cabinet № 12', 'номер держится за «№» при переносе');
+  assert.equal(t('settings.mainMenu'), 'To main menu'); // «Имя • № N» — номер не переносится (js/main-menu/)
   assert.equal(t('нет.такого.ключа'), 'нет.такого.ключа');
 });
 

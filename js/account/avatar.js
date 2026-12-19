@@ -5,7 +5,8 @@ import { icons } from '../ui/icons.js';
 import { toast } from '../ui/toast.js';
 import * as media from '../media/photos.js';
 import { openViewer } from '../media/viewer.js';
-import { current, request } from './session.js';
+import { current } from './session.js';
+import { mainWho, nameLine, goLine, MAIN_CABINET, toMainMenu } from '../main-menu/main-menu.js';
 
 /* ФОТО ПРОФИЛЯ — своё у GSL Woman, как у спорта своё (владелец про спорт: «это всё-таки разные
    приложения»). Снимок — в js/media/ под номером avatar, ужат до 512 точек; в хранилище — только
@@ -55,30 +56,11 @@ export async function clearPhoto() {
   remove(KEY);
 }
 
-/* Главный кабинет — кабинет игры, куда человек попадает при регистрации: все франшизы, финансы, полное меню
-   (владелец 19.12.2026: «зайти есть, а выйти нет»). Настройки — на шестерёнке. */
-export const MAIN_CABINET = 'https://game.coreviaflow.com/cabinet/';
-
-/* Кабинет игры открывается уже вошедшим: одноразовый пропуск от сервера (POST /api/game/pass) — кабинет меняет его
-   на свой вход (game: web/cabinet/from-app/). Без пропуска (кабинет не связан с игрой, нет сети) — просто кабинет. */
-async function toMainCabinet(e) {
-  e.preventDefault();
-  let code = null;
-  try { code = (await request('/api/game/pass', { body: {} }))?.code || null; } catch { /* откроем без пропуска */ }
-  location.href = code ? `${MAIN_CABINET}#pass=${encodeURIComponent(code)}` : MAIN_CABINET;
-}
-
-/** Кто вошёл — для шапки: кружок, имя, «В главный кабинет № N». Нажатие — в главный кабинет, уже вошедшим. */
+/** Кто вошёл — для шапки: фото, «Имя • № N», «← В главное меню» (js/main-menu/). Нажатие — в главное меню. */
 export function identity() {
   const a = current();
   if (!a) return null;
-  return h('a', { class: 'identity', href: MAIN_CABINET, onclick: toMainCabinet, 'aria-label': t('settings.mainCabinet', { n: a.accountNo || '' }) },
-    avatar('sm'),
-    h('span', { class: 'identity__who' },
-      h('span', { class: 'identity__name' }, a.displayName || t('app.name')),
-      h('span', { class: 'identity__no' }, a.accountNo ? t('settings.mainCabinet', { n: a.accountNo }) : t('settings.mainCabinetNoNo')),
-    ),
-  );
+  return mainWho({ photo: avatar('sm'), name: a.displayName || t('app.name'), no: a.accountNo, cls: 'identity' });
 }
 
 /** Карточка «Аккаунт» в настройках: большое фото, имя, кабинет, «Выйти».
@@ -114,10 +96,9 @@ export function accountCard({ onLogout, update = null }) {
   return h('section', { class: 'card account' },
     h('div', { class: 'account__glow', 'aria-hidden': 'true' }),
     photo,
-    h('div', { class: 'account__who' },
-      h('strong', { class: 'account__name' }, a.displayName || '—'),
-      a.accountNo ? h('span', { class: 'account__no' }, t('settings.cabinet', { n: a.accountNo })) : null,
-    ),
+    // «Имя • № N» и «← В главное меню» — тот же образец, что в шапке (js/main-menu/); фото здесь — своё: смена фото
+    h('a', { class: 'account__who main-who', href: MAIN_CABINET, onclick: toMainMenu, 'aria-label': t('settings.mainMenu') },
+      nameLine(a.displayName || '—', a.accountNo), goLine()),
     // Ссылки про фото — своим рядом сетки под именем: тянутся и под значками справа, не переносятся
     dropPhoto,
     // «Обновить» и «Выйти» — два маленьких круглых значка в правом верхнем углу карточки, как в кабинетах дорогих

@@ -49,41 +49,6 @@
 }
 
 /* В шапке */
-.identity {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  min-width: 0;
-  color: inherit;
-  text-decoration: none;
-}
-
-.identity__who {
-  display: grid;
-  min-width: 0;
-  line-height: 1.2;
-}
-
-.identity__name {
-  overflow: hidden;
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.identity__no {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--c-gold);
-  font-size: var(--fs-2xs);
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  font-variant-numeric: var(--num-display);
-}
-
 /* Карточка в настройках */
 .account {
   position: relative;
@@ -150,24 +115,6 @@
   align-self: end;
   min-width: 0;
   gap: 3px;
-}
-
-.account__name {
-  font-family: var(--f-display);
-  font-size: var(--fs-xl);
-  font-weight: 600;
-  line-height: 1.1;
-  overflow-wrap: break-word;
-  hyphens: auto;
-}
-
-.account__no {
-  color: var(--c-gold);
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  font-variant-numeric: var(--num-display);
 }
 
 /* Фото есть: «📷 Сменить фото · Убрать» — одна тонкая строка под кабинетом; нет — «Добавить фото» */
@@ -287,10 +234,5 @@
 
   .account__actions {
     gap: 6px;
-  }
-
-  .account__no {
-    letter-spacing: 0.08em;
-    white-space: nowrap;
   }
 }
