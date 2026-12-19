@@ -55,15 +55,19 @@ export async function clearPhoto() {
   remove(KEY);
 }
 
-/** Кто вошёл — для шапки: кружок, имя, «Кабинет № N». Нажатие — в настройки. */
+/* Главный кабинет — кабинет игры, куда человек попадает при регистрации: все франшизы, финансы, полное меню
+   (владелец 19.12.2026: «зайти есть, а выйти нет»). Настройки — на шестерёнке. */
+export const MAIN_CABINET = 'https://game.coreviaflow.com/cabinet/';
+
+/** Кто вошёл — для шапки: кружок, имя, «В главный кабинет № N». Нажатие — в главный кабинет. */
 export function identity() {
   const a = current();
   if (!a) return null;
-  return h('a', { class: 'identity', href: '#/settings', 'aria-label': t('settings.account') },
+  return h('a', { class: 'identity', href: MAIN_CABINET, 'aria-label': t('settings.mainCabinet', { n: a.accountNo || '' }) },
     avatar('sm'),
     h('span', { class: 'identity__who' },
       h('span', { class: 'identity__name' }, a.displayName || t('app.name')),
-      a.accountNo ? h('span', { class: 'identity__no' }, t('settings.cabinet', { n: a.accountNo })) : null,
+      h('span', { class: 'identity__no' }, a.accountNo ? t('settings.mainCabinet', { n: a.accountNo }) : t('settings.mainCabinetNoNo')),
     ),
   );
 }

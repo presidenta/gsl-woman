@@ -73,6 +73,9 @@
 }
 
 .identity__no {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--c-gold);
   font-size: var(--fs-2xs);
   font-weight: 700;
