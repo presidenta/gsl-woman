@@ -31,6 +31,11 @@ test('«Честный тест»: итог — баланс, зона вним�
   assert.equal(s.want, 4);
   assert.deepEqual(s.skew.map((i) => i.key), ['money']);
   assert.equal(statusOf({ want: '-', give: '-' }), null);
+  // «Дам взамен» по обещаниям (22.12.2026)
+  assert.equal(statusOf({ want: '+', give: ['+', '+', '+'] }), 'balance');
+  assert.equal(statusOf({ want: '+', give: ['+', '-', '+'] }), 'skew');
+  assert.equal(statusOf({ want: '+', give: ['+', null, '?'] }), 'attention');
+  assert.equal(statusOf({ want: '+', give: [null, null] }), null);
 });
 
 test('«Честный тест»: стыковка — маршрут, стиль, строка в «Анкетах» (место — очередь анкет)', () => {

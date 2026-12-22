@@ -17,10 +17,12 @@ export function partOf(ctx) {
   return data.formOf(ctx.lang)?.part || (globalThis.document?.documentElement?.dataset.side === 'man' ? 'man' : 'woman');
 }
 
-/** Состояние вопроса — как в анкете (form.js): только при «Хочу +». */
+/** Состояние вопроса — как в анкете (form.js): только при «Хочу +». «Дам взамен» по обещаниям (22.12.2026) — массив
+    отметок: хоть одно «−» — перекос, все «+» — баланс, иначе — внимание. */
 export function statusOf(v) {
   if (v?.want !== '+') return null;
-  return v.give === '+' ? 'balance' : v.give === '-' ? 'skew' : v.give ? 'attention' : null;
+  const g = Array.isArray(v.give) ? v.give : [v.give];
+  return g.includes('-') ? 'skew' : g.every((x) => x === '+') ? 'balance' : g.some(Boolean) ? 'attention' : null;
 }
 
 /** Итог по ответам: { want, counts: { balance, attention, skew }, skew: [вопрос], attention: [вопрос] }. */

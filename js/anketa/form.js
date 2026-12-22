@@ -141,16 +141,31 @@ function itemView(item, key, opts, changed) {
       const cur = { ...(v || {}) };
       const follow = h('div', { class: 'anketa-deal__follow' });
       const status = h('p', { class: 'anketa-deal__status' });
+      // «Дам взамен» по отдельным обещаниям (владелец 22.12.2026): у каждого своя отметка, ответ — массив. Старый ответ
+      // (одна отметка на весь абзац) показывается на каждом обещании, пока человек не поменяет.
+      const parts = Array.isArray(item.giveParts) && item.giveParts.length > 1 ? item.giveParts : null;
+      if (parts && !Array.isArray(cur.give)) cur.give = parts.map(() => (TRI.some(([k]) => k === cur.give) ? cur.give : null));
       const paint = () => {
         follow.hidden = !cur.want || cur.want === '-';
-        const s = cur.want === '+' ? (cur.give === '+' ? 'balance' : cur.give === '-' ? 'skew' : cur.give ? 'attention' : null) : null;
+        const g = parts ? cur.give : [cur.give];
+        const s = cur.want === '+' ? (g.includes('-') ? 'skew' : g.every((x) => x === '+') ? 'balance' : g.some(Boolean) ? 'attention' : null) : null;
         status.textContent = s ? at(s) : '';
         status.dataset.status = s || '';
       };
-      const save = () => { set(Object.keys(cur).length ? { ...cur } : undefined); paint(); };
+      const save = () => {
+        const out = { ...cur };
+        if (parts && !out.give.some(Boolean)) delete out.give;
+        set(Object.keys(out).length ? out : undefined);
+        paint();
+      };
       const part = (k) => toggles(TRI, cur[k], (x) => { if (x) cur[k] = x; else delete cur[k]; save(); }, 'anketa-seg--tri');
+      const promise = (i) => toggles(TRI, cur.give[i] || undefined, (x) => { cur.give = cur.give.map((m, j) => (j === i ? x || null : m)); save(); }, 'anketa-seg--tri');
+      const give = parts
+        ? [item.giveTitle ? h('p', { class: 'anketa-deal__text anketa-deal__title' }, item.giveTitle) : null,
+          ...parts.flatMap((t, i) => [h('p', { class: 'anketa-deal__text anketa-deal__promise' }, `${i + 1}. ${t}`), promise(i)])]
+        : [h('p', { class: 'anketa-deal__text' }, item.give), part('give')];
       follow.append(
-        h('p', { class: 'anketa-deal__cap' }, at('dealGive', { part: opts.part })), h('p', { class: 'anketa-deal__text' }, item.give), part('give'),
+        h('p', { class: 'anketa-deal__cap' }, at('dealGive', { part: opts.part })), ...give,
         h('p', { class: 'anketa-deal__cap' }, at('dealResult')), h('p', { class: 'anketa-deal__text' }, item.result));
       paint();
       return h('div', { class: 'anketa-q anketa-deal' },

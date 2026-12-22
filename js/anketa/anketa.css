@@ -56,6 +56,9 @@
 /* Матрица «Запрос ⇄ вклад» */
 .anketa-deal__cap { margin: var(--sp-1) 0 0; color: var(--c-gold); font-size: var(--fs-xs); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
 .anketa-deal__text { margin: 0; color: var(--c-text-dim); font-size: var(--fs-sm); line-height: 1.45; }
+/* «Дам взамен» по обещаниям (22.12.2026): заголовок абзаца, под ним каждое обещание со своей отметкой */
+.anketa-deal__title { color: var(--c-text); font-weight: 700; }
+.anketa-deal__promise { margin-top: var(--sp-1); color: var(--c-text); }
 .anketa-deal__follow { display: grid; gap: var(--sp-2); padding-left: var(--sp-3); border-left: 2px solid var(--c-gold); }
 .anketa-deal__status { margin: 0; font-weight: 700; }
 .anketa-deal__status:empty { display: none; }
