@@ -100,7 +100,7 @@ test('«Прикосновения, которые держат близость
   const { BY_KEY } = await import('../js/photos/catalog.js');
   assert.equal(BY_KEY['archive.touch.woman'], 159);
   assert.equal(BY_KEY['archive.touch.man'], 52);
-  assert.match(src('js/screens/archive/archive.js'), /byKey\('archive', item\.key\) \?\? fixed\('archive', i\)/);
+  assert.match(src('js/screens/archive/archive.js'), /byKey\('archive', item\.key\) \?\? fixed\('archive', row\+\+\)/);
   // новость о новинке — для всех
   const { APP_NEWS } = await import('../js/news/items.js');
   const n = APP_NEWS.find((x) => x.id === 'app-325-touch');

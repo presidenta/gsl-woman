@@ -8,6 +8,7 @@ import { itemPlate, openPlate } from '../help/help.js';
 import { photo, fixed, byKey } from '../../photos/photos.js';
 import { chapmanItem } from '../../books/chapman/index.js'; // Чепмен «Четыре сезона брака» своими словами (29.11.2026)
 import { valyaevaWomanItem } from '../../books/valyaeva-woman/index.js'; // Валяева «Предназначение быть женщиной», пересказ (18.12.2026)
+import { valyaevaWifeItem } from '../../books/valyaeva-wife/index.js'; // Валяева «Искусство быть женой и музой», пересказ (22.12.2026)
 import * as side from '../../side/side.js';
 
 /* ЭКРАН «ТАЙНЫЙ АРХИВ» (#/archive; до 22.11.2026 — «Библиотека», в коде — до сборки 240; владелец 15.11.2026: «библиотеку вынесем отдельно — это немножко библиотека, это не
@@ -35,7 +36,7 @@ export function render(view, ctx) {
   const at = items.findIndex((i) => i.key === 'gestalt');
   // «Пять путей к сердцу ребёнка» с 274 — в плашке «Дети» «Артефактов» (js/kids-guide/): одна книга — одно место
   // За Чепменом — пересказы книг Ольги Валяевой (js/books/valyaeva-*/, владелец 18.12.2026)
-  items.splice(at < 0 ? items.length : at + 1, 0, chapmanItem(side.get(), ctx.lang), valyaevaWomanItem(side.get(), ctx.lang));
+  items.splice(at < 0 ? items.length : at + 1, 0, chapmanItem(side.get(), ctx.lang), valyaevaWomanItem(side.get(), ctx.lang), valyaevaWifeItem(side.get(), ctx.lang));
   add(view,
     h('h1', { class: 'screen-title' }, t('archive.title')),
     h('p', { class: 'help__intro' }, t('archive.lead')),
@@ -44,10 +45,12 @@ export function render(view, ctx) {
     // «Секретные материалы» — с 172 в «Артефактах» (screens/goals/), здесь — только книга целиком
     // У каждого пункта — своё постоянное фото (js/photos/catalog.js → FIXED.archive): пирамиды, «JSL», игры
     // Замки (этап 5, владелец 02.12.2026): книга — на каждые 2 главы (внутри itemPlate), короткий пункт — целиком (js/locks/ids.js)
-    ...items.map((item, i) => {
-      const make = () => itemPlate(item, ctx, verdicts, { photo: photo(byKey('archive', item.key) ?? fixed('archive', i)), archive: true });
+    // Место в ряду FIXED — только у пунктов без своего фото (BY_KEY): новая книга со своим кадром не сдвигает чужие (22.12.2026)
+    ...((row) => items.map((item) => {
+      const shot = byKey('archive', item.key) ?? fixed('archive', row++);
+      const make = () => itemPlate(item, ctx, verdicts, { photo: photo(shot), archive: true });
       const id = itemLock(item.key, item.groups, item.oneLock);
       return id ? gate(id, make, item.title) : make();
-    }),
+    }))(0),
   );
 }

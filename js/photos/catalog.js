@@ -106,4 +106,7 @@ export const FIXED = {
 export const BY_KEY = {
   'archive.touch.woman': 159,
   'archive.touch.man': 52,
+  // «Искусство быть женой и музой» (22.12.2026): у неё — она приносит мужу обед на работу (158), у него — он держит её руки (161)
+  'archive.valyaevawife.woman': 158,
+  'archive.valyaevawife.man': 161,
 };
