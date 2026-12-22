@@ -1,47 +1,72 @@
-// «Искусство быть женой и музой» — пересказ (js/books/valyaeva-wife/, 22.12.2026). Выходит частями: сейчас часть I.
+// «Искусство быть женой и музой» — пересказ (js/books/valyaeva-wife/): вся книга, ru + ua (владелец 22.12.2026: «выложи всю книжку»).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { valyaevaWifeItem } from '../js/books/valyaeva-wife/index.js';
-import { PARTS_DONE } from '../js/books/valyaeva-wife/ru.js';
 
 const strings = (x) => (Array.isArray(x) ? x.flatMap(strings) : x && typeof x === 'object' ? Object.values(x).flatMap(strings) : typeof x === 'string' ? [x] : []);
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+const CHAPTERS = [10, 7, 5, 16, 26, 12];
 
-test('Валяева «Жена и муза»: предисловие, главы части I по порядку, заключение; подпись «пересказ»; заготовок рода не осталось', () => {
+test('Валяева «Жена и муза»: вся книга по порядку — эпиграф, предисловие, шесть частей с заключениями, эпилог, благодарность, подарки', () => {
   const w = valyaevaWifeItem('woman', 'ru');
-  const m = valyaevaWifeItem('man', 'ru');
   assert.equal(w.key, 'valyaevawife');
   assert.match(w.byline, /Пересказ книги Ольги Валяевой «Искусство быть женой и музой»/);
   assert.match(w.byline, /не сама книга/);
-  assert.ok(w.groups[0].title.startsWith('Предисловие'));
-  const nums = w.groups.filter((g) => g.title.startsWith('Часть I · Глава')).map((g) => Number(g.title.match(/Глава (\d+)\./)[1]));
-  assert.deepEqual(nums, Array.from({ length: 10 }, (_, i) => i + 1), 'главы 1–10 части I подряд');
-  assert.match(w.groups.find((g) => /Часть I · Заключение/.test(g.title)).title, /Зачем нужна эта книга/);
+  const t = w.groups.map((g) => g.title);
+  assert.ok(t[0].startsWith('Эпиграф'));
+  assert.ok(t[1].startsWith('Предисловие'));
+  let at = 2;
+  ROMAN.forEach((r, k) => {
+    for (let n = 1; n <= CHAPTERS[k]; n++, at++) assert.ok(t[at].startsWith(`Часть ${r} · Глава ${n}.`), `${t[at]} — ждали часть ${r}, главу ${n}`);
+    assert.ok(t[at].startsWith(`Часть ${r} · Заключение`), `${t[at]} — ждали заключение части ${r}`);
+    at++;
+  });
+  assert.deepEqual(t.slice(at).map((x) => x.split('.')[0]), ['Эпилог', 'P', 'Подарок 1', 'Подарок 2', 'Подарок 3', 'Список литературы и об авторе']);
   for (const g of w.groups) assert.ok(g.entries.length && g.sections.length, g.title);
-  for (const c of [w, m]) for (const s of strings(c)) assert.doesNotMatch(s, /\{[^}]*\|[^}]*\}/);
-  assert.notEqual(w.lead, m.lead, 'у мужчины своё вступление');
-  assert.match(m.lead, /Прочитай, чтобы понять/);
 });
 
-test('Валяева «Жена и муза»: пока книга не дописана — честная подпись; ua и en — с пометкой', () => {
-  assert.equal(PARTS_DONE, 1);
-  assert.match(valyaevaWifeItem('woman', 'ru').lead, /^Пересказ выходит частями: сейчас — предисловие и часть I из шести\./);
-  assert.match(valyaevaWifeItem('woman', 'ua').lead, /^Український переклад — у роботі/);
+test('Валяева «Жена и муза»: украинская книга — та же, розділ у розділ; без русских букв; у мужчины своё вступление', () => {
+  for (const side of ['woman', 'man']) {
+    const r = valyaevaWifeItem(side, 'ru');
+    const u = valyaevaWifeItem(side, 'ua');
+    assert.equal(u.groups.length, r.groups.length);
+    r.groups.forEach((g, i) => {
+      const h = u.groups[i];
+      assert.equal(h.entries.length, g.entries.length, g.title);
+      assert.deepEqual(h.sections.map((s) => s.entries.length), g.sections.map((s) => s.entries.length), g.title);
+    });
+    for (const c of [r, u]) for (const s of strings(c)) assert.doesNotMatch(s, /\{[^}]*\|[^}]*\}/);
+  }
+  const u = valyaevaWifeItem('woman', 'ua');
+  assert.equal(u.title, '«Мистецтво бути дружиною і музою» — переказ');
+  assert.match(u.groups[2].title, /^Частина I · Розділ 1\./);
+  for (const s of strings(u)) assert.doesNotMatch(s, /[ыэёъЫЭЁЪ]/, s.slice(0, 80));
+  assert.notEqual(valyaevaWifeItem('woman', 'ru').lead, valyaevaWifeItem('man', 'ru').lead);
+  assert.match(valyaevaWifeItem('man', 'ru').lead, /Прочитай, чтобы понять/);
+  assert.match(valyaevaWifeItem('man', 'ua').lead, /Прочитай, щоб зрозуміти/);
+  assert.doesNotMatch(valyaevaWifeItem('woman', 'ru').lead, /частями|у роботі/);
   assert.match(valyaevaWifeItem('woman', 'en').lead, /^English version in development/);
 });
 
-test('Валяева «Жена и муза»: её слова, притча и письма — дословно', () => {
-  const all = JSON.stringify(valyaevaWifeItem('woman', 'ru'));
+test('Валяева «Жена и муза»: её слова, притчи, стихи и письма — дословно', () => {
+  const book = valyaevaWifeItem('woman', 'ru');
+  const all = JSON.stringify(book);
   for (const q of [
-    'Я тебя больше не люблю',
+    'Непросто просто быть ЗА мужем.',
     'Обычная семья — это эскалатор, спускающийся вниз. А любовь — на верхней площадке.',
-    'Опция рыцарства активируется автоматически, если рядом появляется принцесса',
     'Иди домой и ищи путь к сердцу мужа так, как искала путь к сердцу тигра. Теперь ты знаешь, что делать',
-    'за любые свои отношения вы несете 100% ответственности',
-    'Не “мне должны”, а “я могу”, понимаете?',
+    'Проходи, дорогой гость. Моя жена как раз собирается печь пирог…',
+    'Подумай — и прости прежде, чем обидеться',
+    'Рядом с ней — ведь она в тебя верит',
+    'Я получил все, что мне было нужно.',
+    'Счастье можно почувствовать только так. И НИКАК иначе',
+    'Носить платья и юбки, становиться женственнее с каждым днем.',
   ]) assert.ok(all.includes(q), q);
-  // письма читательниц — целиком, подписаны
-  const end = valyaevaWifeItem('woman', 'ru').groups.at(-1);
-  assert.deepEqual(end.sections.filter((s) => /^Письмо/.test(s.title)).map((s) => s.title.match(/Письмо (\S+)/)[1]), ['Алёны,', 'Виктории,', 'Дарьи,']);
+  const letters = (r) => book.groups.find((g) => g.title.startsWith(`Часть ${r} · Заключение`)).sections.filter((s) => /^Письмо/.test(s.title)).length;
+  assert.deepEqual(ROMAN.map(letters), [3, 4, 4, 4, 2, 4], 'письма читательниц в заключениях частей');
+  const quiz = book.groups.find((g) => g.title.startsWith('Подарок 2'));
+  assert.deepEqual(quiz.sections.filter((s) => /^Часть/.test(s.title)).map((s) => s.entries.length), Array(8).fill(13), 'тест: 8 частей по 12 утверждений + итог');
+  assert.equal(book.groups.find((g) => g.title.startsWith('Подарок 3')).sections[0].entries.length, 145);
 });
 
 import { BY_KEY } from '../js/photos/catalog.js';
