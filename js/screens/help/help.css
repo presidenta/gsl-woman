@@ -81,6 +81,11 @@
   padding: var(--sp-3) calc(var(--sp-2) - 1px);
 }
 
+/* Папка по ссылке из задания (#…&folder=) встаёт под шапкой, а не за ней — как плашки (fold-end.css) */
+.help__folder[data-folder] {
+  scroll-margin-top: 84px;
+}
+
 .help__folder-summary {
   display: flex;
   align-items: center;

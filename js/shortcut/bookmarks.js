@@ -23,10 +23,10 @@ export const isReading = (name) => Boolean(name) && !NOT_READING.has(name);
 
 const all = () => read(KEY, {}) || {};
 const view = () => document.getElementById('view');
-/** Адрес без «открой плашку» (?open=…): закладка сама знает, что открыть. */
+/** Адрес без «открой плашку» (?open=…, &folder=…): закладка сама знает, что открыть. */
 export function place(hash = location.hash) {
   const [base, query = ''] = hash.split('?');
-  const keep = query.split('&').filter((p) => p && !p.startsWith('open='));
+  const keep = query.split('&').filter((p) => p && !p.startsWith('open=') && !p.startsWith('folder='));
   return keep.length ? `${base}?${keep.join('&')}` : base;
 }
 /** Текст узла без ленточек на нём: подпись «Место отмечено» не должна попасть в «где закладка». */

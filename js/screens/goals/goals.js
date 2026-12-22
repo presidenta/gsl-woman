@@ -23,7 +23,7 @@ import { isAdmin } from '../../preview/preview.js';
 import { read as readStore } from '../../core/store.js';
 import { get as settingsGet } from '../../settings/settings.js';
 import { st } from '../../share/texts.js';
-import { itemPlate, openPlate } from '../help/help.js';
+import { itemPlate, openPlate, openFolder } from '../help/help.js';
 import { intimLink } from '../intim/intim.js';
 import { secretPlate } from '../../secret/secret.js';
 import { photoStrip } from '../../media/photo-field.js';
@@ -393,4 +393,6 @@ export function onEnter() {
   // «Пять путей к сердцу ребёнка» — внутри плашки «Дети»: раскрыть и её
   if (key === 'kidsheart') openPlate('kids');
   openPlate(key);
+  // &folder=<id> — ещё и папка внутри плашки (ссылка из задания: «Ещё слова на «й»» → compl-words, 22.12.2026)
+  if (q.get('folder')) openFolder(q.get('folder'));
 }

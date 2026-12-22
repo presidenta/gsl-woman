@@ -362,6 +362,8 @@ function sayItem(s) {
   return h('li', { class: 'say' },
     h('span', { class: 'say__label' }, s.label),
     h('q', { class: 'say__text' }, s.text),
+    // link — переход в раздел приложения (сервер: «Ещё слова на «й»» → папка «Комплиментов», 22.12.2026)
+    s.link ? h('a', { class: 'say__link', href: s.link.href }, s.link.text) : null,
   );
 }
 

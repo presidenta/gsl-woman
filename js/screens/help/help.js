@@ -133,6 +133,13 @@ export function folderBody(g, verdicts) {
     по случаям жизни, владелец 29.11.2026). */
 const openAt = (item, i) => item.openFolders === true || (Number.isInteger(item.openFolders) && i < item.openFolders);
 
+/** Папка, которую надо раскрыть и показать при следующей отрисовке: ссылка из задания квеста ведёт прямо в неё
+    (#/goals?open=compliments&folder=compl-words — «Слова на «й» — ему», 22.12.2026). У папки с сервера — поле id. */
+let wantFolder = null;
+export function openFolder(id) {
+  wantFolder = id;
+}
+
 /** Папка внутри пункта: с заголовком — раскрывается по нажатию; без заголовка — просто список. */
 export function folder(g, { open = false, verdicts, photo = null } = {}) {
   const body = folderBody(g, verdicts);
@@ -147,6 +154,19 @@ export function folder(g, { open = false, verdicts, photo = null } = {}) {
     h('div', { class: `help__folder-body${hp}` }, ...body),
   );
   node.open = open;
+  if (g.id) {
+    node.dataset.folder = g.id;
+    // Показать, когда папка уже на экране: программа может прийти позже, чем открылся адрес, а экран — перерисоваться
+    // ещё раз до прокрутки; поэтому папку ищем заново, а «открыть» держим, пока не прокрутили
+    if (wantFolder === g.id) {
+      node.open = true;
+      setTimeout(() => {
+        if (wantFolder !== g.id) return;
+        wantFolder = null;
+        document.querySelector(`[data-folder="${CSS.escape(g.id)}"]`)?.scrollIntoView({ block: 'start' });
+      }, 0);
+    }
+  }
   return node;
 }
 
