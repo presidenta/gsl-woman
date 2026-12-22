@@ -172,11 +172,34 @@ function drawForm() {
   );
 }
 
+/* «Попросить открыть интим» (владелец 22.12.2026): интим участника под замком — гость просит; участнику приходит
+   уведомление и пометка в «Нашем итоге», открыть он может именно этому человеку. Ответ «уже открыто» — итог заново. */
+function askNode() {
+  if (state.intimAsked) return h('p', { class: 'faint anketa-ask__done' }, `✓ ${at('intimAsked', { them: info.from.name })}`);
+  const btn = h('button', {
+    type: 'button', class: 'btn btn--ghost anketa-ask',
+    onclick: async () => {
+      btn.disabled = true;
+      try {
+        const r = await api(`/api/anketa/${token}/${state.id}/ask-intim`, { secret: state.secret });
+        if (r.open) result = (await api(`/api/anketa/${token}/${state.id}`, { secret: state.secret, lang })).result;
+        else state.intimAsked = true;
+        save();
+        draw();
+      } catch {
+        btn.disabled = false;
+        btn.textContent = at('guestError');
+      }
+    },
+  }, at('intimAsk'));
+  return btn;
+}
+
 function drawResult() {
   const nodes = [...header()];
   if (state.joined) nodes.push(h('p', { class: 'card anketa-ok' }, at('guestJoined')));
   nodes.push(h('h2', { class: 'caps plates__heading' }, at('resultsTitle')));
-  nodes.push(result ? resultView(result, info.from.name) : h('p', { class: 'faint' }, at('guestResultWait', { name: info.from.name })));
+  nodes.push(result ? resultView(result, info.from.name, { ask: askNode() }) : h('p', { class: 'faint' }, at('guestResultWait', { name: info.from.name })));
   nodes.push(h('button', { type: 'button', class: 'btn btn--ghost btn--block anketa-edit', onclick: () => { mode = 'form'; draw(); scrollTo(0, 0); } }, at('guestEdit')));
   if (!state.joined) {
     nodes.push(h('section', { class: 'card anketa-cta' },
@@ -208,6 +231,7 @@ async function start() {
       const r = await api(`/api/anketa/${token}/${state.id}`, { secret: state.secret, lang });
       result = r.result;
       state.joined = r.joined;
+      state.intimAsked = r.intimAsked === true;
     } catch {
       Object.assign(state, { id: null, secret: null });
       mode = 'form';

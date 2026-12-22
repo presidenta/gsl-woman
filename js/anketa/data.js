@@ -119,4 +119,6 @@ export const hide = (id) => request(`/api/gsl/anketa/guests/${id}/hide`, { body:
 export const GROUPS = ['partner', 'meet', 'other'];
 /** Перенести человека в раздел итога. */
 export const group = (id, grp) => request(`/api/gsl/anketa/guests/${id}/group`, { body: { group: grp } });
+/** Открыть (закрыть) свои интимные ответы именно этому человеку — на его просьбу «Попросить открыть» (22.12.2026). */
+export const intimFor = (id, open) => request(`/api/gsl/anketa/guests/${id}/intim`, { body: { open } });
 export const KEY_NAME = KEY;

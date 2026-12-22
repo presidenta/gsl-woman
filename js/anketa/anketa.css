@@ -88,6 +88,11 @@
 .anketa-group { display: flex; align-items: baseline; gap: var(--sp-2); margin: var(--sp-3) 0 0; color: var(--c-gold, currentColor); }
 .anketa-group__n { font-size: var(--fs-xs); opacity: .7; }
 .anketa-person__note { display: block; margin-top: 2px; font-size: var(--fs-xs); font-weight: 400; opacity: .8; }
+/* «Попросить открыть интим» (22.12.2026): просьба гостя — золотом у имени; кнопки — под замком и над итогом */
+.anketa-person__ask { color: var(--c-gold); font-weight: 700; opacity: 1; }
+.anketa-ask { margin-top: var(--sp-2); }
+.anketa-ask__done { margin-top: var(--sp-2); }
+.anketa-intim-for { margin: var(--sp-2) 0 var(--sp-3); }
 .anketa-move { display: flex; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-3); }
 .anketa-move__cap { flex: none; font-size: var(--fs-xs); }
 .anketa-move .select { flex: 1; min-width: 0; }

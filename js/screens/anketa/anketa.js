@@ -57,20 +57,43 @@ function load(ctx) {
 /* Раскрытые люди — переживают перерисовку (перенос в раздел, синхронизация) */
 const openPeople = new Set();
 
-function personResult({ id, name, tag, note, result, wait, move, onHide }) {
+function personResult({ id, name, tag, note, ask, result, wait, move, intim, onHide }) {
   const node = h('details', { class: 'help__folder anketa-person' },
     h('summary', { class: 'help__folder-summary' },
       h('span', { class: 'help__folder-title' }, name, tag ? h('span', { class: 'chip chip--muted anketa-tag' }, tag) : null,
         // «Попросил у администратора доступ к приложению» — словами, а не значком (владелец 01.12.2026)
-        note ? h('span', { class: 'anketa-person__note' }, note) : null),
+        note ? h('span', { class: 'anketa-person__note' }, note) : null,
+        // «Просит открыть интим» — красной строкой, чтобы просьбу было видно, не раскрывая человека (22.12.2026)
+        ask ? h('span', { class: 'anketa-person__note anketa-person__ask' }, `🔒 ${ask}`) : null),
       result ? h('span', { class: 'help__count' }, at('totals', { a: result.totals.together, b: result.totals.tryIt, c: result.totals.talk })) : null),
     h('div', { class: 'help__folder-body' },
       move || null,
+      intim || null,
       result ? resultView(result, name) : h('p', { class: 'faint' }, wait),
       onHide ? h('button', { type: 'button', class: 'link-btn anketa-hide', onclick: onHide }, at('hide')) : null));
   node.open = openPeople.has(id);
   node.addEventListener('toggle', () => (node.open ? openPeople.add(id) : openPeople.delete(id)));
   return node;
+}
+
+/** Открыть мой интим именно этому человеку (он попросил) или закрыть снова. Общий показ по ссылке включён — кнопки нет:
+    и так видно всем (галочка в анкете). */
+function intimButton(g, ctx) {
+  if (data.shareIntim() || (!g.askIntim && !g.intimOpen)) return null;
+  const open = !g.intimOpen;
+  return h('button', {
+    type: 'button', class: `btn ${open ? 'btn--gold' : 'btn--ghost'} anketa-intim-for`,
+    onclick: async () => {
+      try {
+        await data.intimFor(g.id, open);
+        results = { ...results, guests: results.guests.map((x) => (x.id === g.id ? { ...x, intimOpen: open, askIntim: false } : x)) };
+        toast({ title: at(open ? 'intimOpened' : 'intimClosed', { name: g.name }) });
+        ctx.rerender();
+      } catch {
+        toast({ title: at('offline') });
+      }
+    },
+  }, at(open ? 'intimOpenFor' : 'intimCloseFor', { gender: g.gender }));
 }
 
 /** «Раздел: [Другие ▾]» — перенести человека в пару, друзья, бизнес, родные, дети, другие. */
@@ -111,7 +134,9 @@ function resultsCard(ctx) {
     for (const g of results.guests) {
       (by[g.group] || by.other).push(personResult({
         id: g.id, name: g.name, note: g.joined ? at('joinedNote', { gender: g.gender }) : null, result: g.result, wait: at('resultsMineFirst'),
+        ask: g.askIntim ? at('askNote') : null,
         move: moveSelect(g, ctx),
+        intim: intimButton(g, ctx),
         onHide: async () => {
           if (!confirm(at('hideAsk', { name: g.name }))) return;
           try { await data.hide(g.id); results = { ...results, guests: results.guests.filter((x) => x.id !== g.id) }; ctx.rerender(); } catch { toast({ title: at('offline') }); }

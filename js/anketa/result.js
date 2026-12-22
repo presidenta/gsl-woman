@@ -30,10 +30,12 @@ function exchangeView(list) {
     h('span', { class: 'anketa-res__status', dataset: { status: s.status } }, at(s.status)))));
 }
 
-function blockView(b, them) {
+function blockView(b, them, opts = {}) {
   const parts = [];
   if (b.locked) {
     parts.push(h('p', { class: 'faint anketa-res__locked' }, `🔒 ${at('intimLocked', { them })}`));
+    // Страница гостя: «Попросить открыть» или «Просьба отправлена» (opts.ask — узел от страницы, 22.12.2026)
+    if (opts.ask) parts.push(opts.ask);
   } else if (b.pending) {
     // Раздел виден всегда (18.12.2026); общего пока нет — кто ещё заполняет
     const f = b.filled || {};
@@ -57,13 +59,13 @@ function blockView(b, them) {
     h('div', { class: 'help__folder-body' }, ...parts));
 }
 
-/** Весь итог: строка «совпало · попробовать · обсудить» и блоки. */
-export function resultView(result, them) {
+/** Весь итог: строка «совпало · попробовать · обсудить» и блоки. opts.ask — узел под замком интима (страница гостя). */
+export function resultView(result, them, opts = {}) {
   const t = result.totals;
   return h('div', { class: 'anketa-res' },
     h('p', { class: 'anketa-res__totals' },
       h('span', { class: 'anketa-res__num anketa-res__num--together' }, String(t.together), ' ', at('together').toLowerCase()),
       h('span', { class: 'anketa-res__num anketa-res__num--try' }, String(t.tryIt), ' ', at('tryIt').toLowerCase()),
       h('span', { class: 'anketa-res__num anketa-res__num--talk' }, String(t.talk), ' ', at('talk').toLowerCase())),
-    ...result.blocks.map((b) => blockView(b, them)));
+    ...result.blocks.map((b) => blockView(b, them, opts)));
 }
