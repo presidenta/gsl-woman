@@ -1051,8 +1051,8 @@ self.GSL_HASHES = {
   './js/books/kids-heart/ua/p7.js': 'b53c6b41fe79dc07',
   './js/books/kids-heart/ua.js': 'f18bdde71a2c17af',
   './js/books/valyaeva-wife/index.js': 'a398e5aae2dda566',
-  './js/books/valyaeva-wife/parts/p1.js': '459bc7c037895230',
-  './js/books/valyaeva-wife/parts/p2.js': 'ee49c5fac37ff796',
+  './js/books/valyaeva-wife/parts/p1.js': '7be95d23d0b5a273',
+  './js/books/valyaeva-wife/parts/p2.js': '8fd332209e7b6fb4',
   './js/books/valyaeva-wife/ru.js': '8e05efce754d756f',
   './js/books/valyaeva-woman/index.js': 'ca57d6be25829c27',
   './js/books/valyaeva-woman/parts/ch33-year.js': '96979ce301e827e4',
@@ -1486,5 +1486,5 @@ self.GSL_HASHES = {
   './styles/fonts.css': '899e20dab4cad9ce',
   './styles/side-man.css': 'c922467f5496ea84',
   './styles/tokens.css': 'c9c543a269cf6544',
-  './version.js': '58f9335965cee8cb',
+  './version.js': '3044eab1fee8268d',
 };
