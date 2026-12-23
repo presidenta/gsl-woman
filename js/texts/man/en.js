@@ -917,8 +917,6 @@ export default {
   repeat: {
     title: 'Scheduled review',
     lead: 'Skills from past weeks that are due again — so they stay with you for good. Do at least one.',
-    from: 'from week {week}',
-    tier: { month: 'monthly', two: 'every 2 months', three: 'every 3 months' },
   },
   // «Библиотека» и «Красный флаг» — свои экраны (владелец 15.11.2026)
   archive: {

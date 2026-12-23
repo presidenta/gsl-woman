@@ -484,15 +484,6 @@
   font-size: var(--fs-lg);
 }
 
-.repeat__tier {
-  flex: none;
-  padding: 2px var(--sp-2);
-  border: 1px solid var(--c-line-strong);
-  border-radius: var(--r-pill);
-  color: var(--c-gold);
-  font-size: var(--fs-xs);
-  white-space: nowrap;
-}
 
 .repeat__from {
   margin: var(--sp-1) 0 0;

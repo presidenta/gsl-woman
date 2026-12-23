@@ -23,7 +23,8 @@ export function dueRepeats(weeks, week) {
   weeks.forEach((w, i) => {
     const fromWeek = i + 1;
     if (fromWeek >= week) return;
-    for (const task of w.tasks || []) {
+    // Второе задание дня (поле second недели, js/task-more/) повторяется так же, как задания недели
+    for (const task of [...(w.tasks || []), ...(w.second ? [w.second] : [])]) {
       const step = INTERVAL_WEEKS[task.repeat];
       if (!step || (week - fromWeek) % step !== 0 || seen.has(task.title)) continue;
       seen.add(task.title);

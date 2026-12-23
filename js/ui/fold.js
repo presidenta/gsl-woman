@@ -2,6 +2,7 @@ import { h, svg } from '../core/dom.js';
 import { t, plural } from '../core/i18n.js';
 import { read, write } from '../core/store.js';
 import { icons } from './icons.js';
+import { endButton, backTo } from '../fold-end/fold-end.js';
 
 /* СВОРАЧИВАЕМАЯ КАРТОЧКА (владелец 13.11.2026: «стрелочка вниз сворачивает весь раздел; свёрнут — стоит только
    стакан, сбоку короткий текст; нажал стрелочку — всё развернулось, выполнил, закрыл»).
@@ -84,6 +85,16 @@ export function foldCard({ id, cls = '', icon, title, teaser = '', lead = '', ke
     ),
   );
   const node = h('section', { class: `card fold ${cls}${points > 0 ? ' is-done' : ''}${rank ? ` fold--rank-${rank}` : ''}`.trim() }, head, panel);
+
+  /* «⌃ СВЕРНУТЬ» ВНИЗУ — у каждой карточки (владелец 23.12.2026: «закрыть делаем в каждой вкладке… в конце открытого
+     окошка, как в книжках, абсолютно для всех разделов»): золотая черта и кнопка, как у глав (js/fold-end/). Нажал —
+     карточка свернулась, экран вернулся к её шапке. */
+  inner.append(endButton(title, () => {
+    open = false;
+    remember(id, false);
+    apply();
+    backTo(head);
+  }));
 
   /* Вид (класс, подписи, inert) — СРАЗУ при создании, а не в микрозадаче. Раньше карточка строилась закрытой, а
      раскрывалась после отрисовки: при каждой перерисовке экрана (сообщение партнёра, запись с сервера) все открытые

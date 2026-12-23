@@ -49,9 +49,10 @@ test('сумма дня складывается из всех отметок', 
   deeds.toggle(ISO, 'evening'); // «Мы поговорили» — вопрос на вечер (evening/)
   deeds.toggle(ISO, 'stem'); // «Сделал» — стержень недели (stem/)
   deeds.toggle(ISO, 'street'); // «Получилось» — уличное упражнение недели (street/)
+  deeds.toggle(ISO, 'second'); // «Получилось» — второе задание дня (task-more/, 374)
   const s = dayScore(ISO, 2, [{ day: 2, kind: 'task', level: 'min' }], { talk: true });
-  assert.deepEqual(s.parts, { water: 1, minute: 3, task: 1, imsg: 0, love: 1, evening: 1, stem: 1, talk: 1, thanks: 0, intim: 0, tender: 0, street: 1, kegel: 2, steps: 2, night: 1, sleep: 0, skirt: 0, search: 0 });
-  assert.equal(s.total, 15);
+  assert.deepEqual(s.parts, { water: 1, minute: 3, task: 1, imsg: 0, love: 1, evening: 1, stem: 1, talk: 1, thanks: 0, intim: 0, tender: 0, street: 1, second: 1, kegel: 2, steps: 2, night: 1, sleep: 0, skirt: 0, search: 0 });
+  assert.equal(s.total, 16);
 });
 
 // «В поиске» на «Сегодня» (15.11.2026): отметила хоть один шаг недели сегодня — +1 балл; убрала все — балла нет

@@ -34,6 +34,8 @@ export function weekPlan(week, lang) {
     intro: w.intro || '',
     // Задания — в словах профиля отношений (profile/, владелец 14.11.2026): у каждого из четырёх свои слова
     tasks: w.tasks.map((t) => applyTask(t, currentProfile())),
+    // Второе задание дня (js/task-more/, владелец 23.12.2026): одно в неделю, в день second.day, той же темы
+    second: w.second ? applyTask(w.second, currentProfile()) : null,
     flow: w.flow,
     // Уличное упражнение недели (сервер gsl/street/, владелец 01.12.2026) — в словах профиля; у «в поиске» без «только в паре»
     street: streetFor(w.street),
@@ -119,6 +121,8 @@ export function dayPlan(day, lang) {
     // Повтор по графику (repeats.js): в дни практики — навыки прошлых недель, к которым пора вернуться
     repeats: repeatsOf(week, n, lang),
     ...plan,
+    // Второе задание — только в свой день и только в день задания
+    second: kind === 'task' && plan.second?.day === n ? plan.second : null,
   };
 }
 

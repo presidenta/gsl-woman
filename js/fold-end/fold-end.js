@@ -10,7 +10,8 @@ import { icons } from '../ui/icons.js';
    Стыковка: main.js → foldEnd.decorate(view) после каждой отрисовки; раздел, который открыли позже, получает конец
    при открытии (событие toggle). */
 
-const FOLDS = 'details.help__folder, details.plate--panel';
+// С 374 — любая раскрывашка приложения (владелец 23.12.2026: «абсолютно в каждом окошке»); до того — папки и плашки
+const FOLDS = 'details';
 const WORD = { ru: 'Свернуть', ua: 'Згорнути', en: 'Collapse' };
 export const word = () => WORD[getLang()] || WORD.ua;
 
@@ -24,22 +25,31 @@ function titleOf(d) {
 /** Свернуть раздел и вернуть экран к его заголовку, если он ушёл вверх. */
 function fold(d) {
   d.open = false;
-  const head = d.querySelector(':scope > summary');
-  if (head && head.getBoundingClientRect().top < 0) {
-    const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-    head.scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'auto' });
+  backTo(d.querySelector(':scope > summary'));
+}
+
+/** Вернуть экран к шапке, если она ушла вверх, и поставить на неё фокус. */
+export function backTo(head) {
+  if (!head) return;
+  if (head.getBoundingClientRect().top < 0) {
+    head.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
-  head?.focus({ preventScroll: true });
+  head.focus?.({ preventScroll: true });
+}
+
+/* Черта с кнопкой «⌃ Свернуть» — ОДНА на всё приложение (владелец 23.12.2026: «стандартный код, абсолютно для всех
+   разделов»): её берут папки и плашки (end), карточки «Сегодня» (ui/fold.js), задание целиком в повторе (task-more/). */
+export function endButton(title, onClose) {
+  return h('div', { class: 'fold-end' },
+    h('button', { type: 'button', class: 'fold-end__btn', 'aria-label': title ? `${word()}: ${title}` : word(), onclick: onClose },
+      svg(icons.chevronRight, 'fold-end__icon'),
+      h('span', {}, word())));
 }
 
 /** Конец раздела — последним в раскрывашке: виден, только когда она открыта. */
 export function end(d) {
   if (!d.matches?.(FOLDS) || d.querySelector(':scope > .fold-end')) return;
-  const title = titleOf(d);
-  d.append(h('div', { class: 'fold-end' },
-    h('button', { type: 'button', class: 'fold-end__btn', 'aria-label': title ? `${word()}: ${title}` : word(), onclick: () => fold(d) },
-      svg(icons.chevronRight, 'fold-end__icon'),
-      h('span', {}, word()))));
+  d.append(endButton(titleOf(d), () => fold(d)));
 }
 
 /** После отрисовки экрана: конец — у каждого раздела для чтения (и у вложенных глав). */
@@ -48,4 +58,5 @@ export function decorate(v) {
 }
 
 // Раздел, нарисованный позже (книга подгрузилась, плашка в ленте), — получает конец, когда его открыли
-document.addEventListener('toggle', (e) => { if (e.target.open) end(e.target); }, true);
+// globalThis.document?. — модуль теперь берёт и ui/fold.js, а проверки грузят его без страницы
+globalThis.document?.addEventListener('toggle', (e) => { if (e.target.open) end(e.target); }, true);

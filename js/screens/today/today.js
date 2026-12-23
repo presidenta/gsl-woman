@@ -38,6 +38,10 @@ import { secretCard } from '../../secret/secret.js';
 import { eveningCard } from '../../evening/evening.js';
 import { stemCard } from '../../stem/stem.js';
 import { streetCard } from '../../street/street.js';
+// Задание с добавками (более подробно, «Как это бывает в жизни», «Заметь и скажи», комплименты, «Зачем…»), второе задание
+// дня и повтор со стрелочкой — js/task-more/ (владелец 23.12.2026)
+import { moreBlocks, lifeBlock, noticeBlock, complBlock, whyBlock, oftenLine, listenTitle } from '../../task-more/blocks.js';
+import { secondCard, repeatCard } from '../../task-more/cards.js';
 // «В поиске» — карточка дня: шаги недели (search/) тем же списком, что на экране «В поиске»
 import * as searchSteps from '../../search/steps.js';
 import { st } from '../../search/texts.js';
@@ -278,6 +282,9 @@ function taskCard(ctx, plan) {
     keepLead: true,
     points: taskPoints(ctx.entries, plan.day),
     body: [
+    // «Слушать» — у каждого задания: кусок data-listen получает свою кнопку в начале (js/listen/), название — из невидимого h3
+    h('div', { 'data-listen': '', class: 'tm-listen' },
+    listenTitle(task.title),
     plan.intro ? h('p', { class: 'task__intro' }, plan.intro) : null,
     h('p', { class: 'task__text' }, task.text),
     // Что на что заменяем (владелец 14.11.2026: «оставь то, что мы заменяем, чтобы было понятно») — «Телефон → её глаза»
@@ -288,6 +295,9 @@ function taskCard(ctx, plan) {
         h('ol', { class: 'task__how' }, ...task.how.map((step) => h('li', {}, step))),
       )
       : null,
+    // Что добавлено к заданию и история из жизни (js/task-more/)
+    ...moreBlocks(task, plan.profile),
+    lifeBlock(task, plan.profile),
     quoteBlock(task.quote),
     // Задание на голос — микрофон: записать и прослушать себя (js/voice-check/, владелец 17.11.2026)
     task.voice ? voiceCheck(plan.day) : null,
@@ -314,7 +324,12 @@ function taskCard(ctx, plan) {
         h('ul', { class: 'task__say' }, ...task.say.map(sayItem)),
       )
       : null,
+    noticeBlock(task, plan.profile),
+    complBlock(task, plan.profile),
+    whyBlock(task, plan.profile),
     askBlock(task.ask),
+    oftenLine(),
+    ),
     markLevels(ctx, plan, 'task'),
     h('div', { class: 'card__actions' },
       h('button', {
@@ -378,6 +393,8 @@ function flowCard(ctx, plan) {
     lead: plan.tasks.map((ex) => ex.title).join(' · ') || t('today.flowLead'),
     points: taskPoints(ctx.entries, plan.day),
     body: [
+    h('div', { 'data-listen': '', class: 'tm-listen' },
+    listenTitle(t('kinds.flow')),
     h('p', { class: 'task__text' }, plan.flow || t('today.flowLead')),
     plan.flow ? h('p', { class: 'card__text' }, t('today.flowLead')) : null,
     // Что сказать в дни практики — как в карточке задания (у недели 5: имя любимого и слова ему)
@@ -395,6 +412,7 @@ function flowCard(ctx, plan) {
       )
       : null,
     askBlock(plan.flowAsk),
+    ),
     markLevels(ctx, plan, 'flow'),
     h('div', { class: 'card__actions' },
       h('button', {
@@ -403,30 +421,6 @@ function flowCard(ctx, plan) {
         onclick: () => openEntry({ day: plan.day, kind: 'flow', exercises: plan.tasks }),
       }, svg(icons.plus), t('today.record')),
     ),
-    ],
-  }).node;
-}
-
-/* Повтор по графику (program/repeats.js, владелец 15.11.2026): в дни практики — навыки прошлых недель, к которым
-   пора вернуться (главные — раз в месяц, важные — раз в два, остальные — раз в три). Не больше трёх в день. */
-function repeatCard(plan) {
-  if (!plan.repeats?.length) return null;
-  return foldCard({
-    id: 'repeat',
-    cls: 'repeat',
-    icon: icons.refresh,
-    title: t('repeat.title'),
-    lead: plan.repeats.map((r) => r.task.title).join(' · '),
-    body: [
-      h('p', { class: 'card__text' }, t('repeat.lead')),
-      h('ul', { class: 'repeat__list' }, ...plan.repeats.map((r) => h('li', { class: 'repeat__item' },
-        h('div', { class: 'repeat__head' },
-          h('strong', { class: 'repeat__title' }, r.task.title),
-          h('span', { class: 'repeat__tier' }, t(`repeat.tier.${r.tier}`)),
-        ),
-        h('p', { class: 'card__text' }, r.task.text),
-        h('p', { class: 'faint repeat__from' }, t('repeat.from', { week: r.fromWeek })),
-      ))),
     ],
   }).node;
 }
@@ -611,6 +605,8 @@ export function render(view, ctx) {
       // (включается там же, по галочке), но стоит в утреннем порядке, а не внизу вместе с Кегелем и шагами
       open.health && sectionPicked('health', 'minute', ctx.settings) ? morningCard(ctx, plan) : null,
       main,
+      // Второе задание дня — сразу под заданием дня, в свой день недели (js/task-more/)
+      secondCard(ctx, plan),
       /* КУБКИ 1–2–3 ПОДРЯД (владелец 09.12.2026: «ключевое — в приоритете: 1, 2, 3, всё остальное потом, как бонус»):
          за делом дня сразу «Я-сообщение» и «Пять языков любви» — без заголовка «Отношения» между ними; они по-прежнему
          пункты раздела «Отношения» и включаются там же. Остальные пункты раздела — ниже, под его заголовком. */
