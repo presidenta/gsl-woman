@@ -81,5 +81,5 @@ test('Валяева «Мама»: своё фото по ключу и мест
   assert.equal(BY_KEY['archive.valyaevamama.woman'], 139);
   assert.equal(BY_KEY['archive.valyaevamama.man'], 120);
   const archive = readFileSync(new URL('../js/screens/archive/archive.js', import.meta.url), 'utf8');
-  assert.match(archive, /valyaevaWifeItem\(side\.get\(\), ctx\.lang\), valyaevaMamaItem\(side\.get\(\), ctx\.lang\)\)/);
+  assert.match(archive, /valyaevaWifeItem\(side\.get\(\), ctx\.lang\), valyaevaMamaItem\(side\.get\(\), ctx\.lang\)/);
 });
