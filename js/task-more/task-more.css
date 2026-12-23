@@ -50,3 +50,6 @@
 
 /* Шапка карточки после «Свернуть» не прячется под верхней панелью */
 .fold__head { scroll-margin-top: 84px; }
+/* Строка роли в конце задания (поле role) — золотым курсивом, отдельно от «Зачем…» */
+.tm-role { margin-top: var(--sp-3, 12px); }
+.tm-role .card__text { margin: 4px 0; font-style: italic; color: var(--c-gold); }

@@ -1,0 +1,11 @@
+/* «Вдохновение дня» (js/inspire/): пока не прочитано — красная рамка и точка, как у срочного (--rgb-urgent) */
+.inspire.is-fresh {
+  border: 2px solid rgb(var(--rgb-urgent));
+  box-shadow: 0 0 14px rgba(var(--rgb-urgent), 0.3);
+}
+.inspire.is-fresh .fold__title, .inspire.is-fresh .fold__lead { color: rgb(var(--rgb-urgent)); }
+.inspire__dot {
+  display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%;
+  background: rgb(var(--rgb-urgent));
+}
+.inspire__text .card__text { margin: 8px 0; font-style: italic; line-height: 1.55; }

@@ -40,7 +40,8 @@ import { stemCard } from '../../stem/stem.js';
 import { streetCard } from '../../street/street.js';
 // Задание с добавками (более подробно, «Как это бывает в жизни», «Заметь и скажи», комплименты, «Зачем…»), второе задание
 // дня и повтор со стрелочкой — js/task-more/ (владелец 23.12.2026)
-import { moreBlocks, lifeBlock, noticeBlock, complBlock, whyBlock, oftenLine, listenTitle } from '../../task-more/blocks.js';
+import { moreBlocks, lifeBlock, noticeBlock, complBlock, whyBlock, roleBlock, oftenLine, listenTitle } from '../../task-more/blocks.js';
+import { inspireCard } from '../../inspire/card.js';
 import { secondCard, repeatCard } from '../../task-more/cards.js';
 // «В поиске» — карточка дня: шаги недели (search/) тем же списком, что на экране «В поиске»
 import * as searchSteps from '../../search/steps.js';
@@ -327,6 +328,7 @@ function taskCard(ctx, plan) {
     noticeBlock(task, plan.profile),
     complBlock(task, plan.profile),
     whyBlock(task, plan.profile),
+    roleBlock(task, plan.profile),
     askBlock(task.ask),
     oftenLine(),
     ),
@@ -596,6 +598,8 @@ export function render(view, ctx) {
       header(ctx, plan, summary, buttons),
       // Напоминания выключены, а включить их можно — красная плашка сразу под шапкой (js/reminders/nudge.js, 25.11.2026)
       remindNudge(ctx),
+      // «Вдохновение дня» — в свои дни, красным, пока не прочитано (js/inspire/, владелец 23.12.2026)
+      inspireCard(ctx, plan),
       // Новое от близкого (пара, семья) — сразу на виду; «Срочно» — красным
       live(usCard),
       catchUp(ctx, summary),

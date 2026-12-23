@@ -8,7 +8,8 @@ import { tm } from './texts.js';
      life   — [абзацы] — «Как это бывает в жизни»: история целиком, с образом и с тем, как можно иначе;
      notice — { lead?, say: [{ label, text }] } — «Заметь и скажи» (у мужчин: что она сделала для него);
      compl  — { items: [...], solo?: [...], link? } — комплименты из сборника слово в слово; solo — на «Вы», для «в поиске»;
-     why    — [абзацы] — «Зачем она это делает» (у женщин — «Зачем это нужно»).
+     why    — [абзацы] — «Зачем она это делает» (у женщин — «Зачем это нужно»);
+     role   — [абзацы] — строка роли в конце задания, золотым курсивом.
    Абзац, пункт и шаг — строка или { b?, text, extra?, only? }: b — жирное начало, extra — [{ text, only }] —
    предложения в конце, видные не всем (например, «играй свою роль, даже если смешно» — только паре).
    only — кому видно: список профилей (married, together, dating, single) или 'pair' (married и together). */
@@ -101,6 +102,13 @@ export function whyBlock(task, profile = currentProfile()) {
     ...text.map((x) => para(x, profile)));
 }
 
+/** Строка роли в конце задания (поле role; у мужчин — «она старается для тебя, ответь своей ролью», 23.12.2026). */
+export function roleBlock(task, profile = currentProfile()) {
+  const text = visible(task?.role, profile);
+  if (!text.length) return null;
+  return h('div', { class: 'tm-role' }, ...text.map((x) => para(x, profile)));
+}
+
 /** Строка в конце задания (владелец 23.12.2026: «повтор не раз в месяц, а повторяй как можно чаще»). */
 export const oftenLine = () => h('p', { class: 'tm-often' }, tm('often'));
 
@@ -127,5 +135,6 @@ export function fullTask(task, profile = currentProfile()) {
     noticeBlock(task, profile),
     complBlock(task, profile),
     whyBlock(task, profile),
+    roleBlock(task, profile),
   ];
 }

@@ -4,6 +4,7 @@ import { t, list, getLang } from '../core/i18n.js';
 import { dayPlan } from '../program/index.js';
 import { ideaFor, groupIdeas } from '../love/love.js';
 import { skirtNotice } from '../skirt-month/notice.js';
+import { noticeLine as inspireLine } from '../inspire/inspire.js';
 
 /* РАСПИСАНИЕ НАПОМИНАНИЙ — что и когда сказать. Только считает, ничего не отправляет.
 
@@ -50,6 +51,9 @@ function morning(plan, s) {
   // Месяц «Юбка и платье» (skirt-month/): утром — напомнить, в свободные дни и выходные — позвать ответить
   const skirt = skirtNotice(plan, getLang());
   if (skirt) body += `\n${skirt}`;
+  // «Вдохновение дня» (js/inspire/) — только в своё утро и только этой строкой: отдельных уведомлений нет
+  // (владелец 23.12.2026: «мы не должны спамить телефон»)
+  if (plan.inspire) body += `\n${inspireLine(plan.inspire)}`;
   return { title: named, body };
 }
 

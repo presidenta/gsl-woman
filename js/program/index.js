@@ -5,6 +5,7 @@ import { applyTask, applyImsg, current as currentProfile } from '../profile/prof
 import { repeatsForDay } from './repeats.js';
 import * as settings from '../settings/settings.js';
 import { streetFor } from '../street/street.js';
+import { forProfile as inspireFor, ofDay as inspireOfDay } from '../inspire/inspire.js';
 
 /* ПРОГРАММА: что делать в день N. Экраны и напоминания спрашивают только отсюда — сами в данные
    не лезут. Тексты — на сервере «Кванта» (source.js: приходят после входа и хранятся на телефоне);
@@ -36,6 +37,8 @@ export function weekPlan(week, lang) {
     tasks: w.tasks.map((t) => applyTask(t, currentProfile())),
     // Второе задание дня (js/task-more/, владелец 23.12.2026): одно в неделю, в день second.day, той же темы
     second: w.second ? applyTask(w.second, currentProfile()) : null,
+    // «Вдохновение дня» (js/inspire/, владелец 23.12.2026): несколько дней в неделю, видные этому профилю
+    inspire: inspireFor(w.inspire, currentProfile()),
     flow: w.flow,
     // Уличное упражнение недели (сервер gsl/street/, владелец 01.12.2026) — в словах профиля; у «в поиске» без «только в паре»
     street: streetFor(w.street),
@@ -123,6 +126,8 @@ export function dayPlan(day, lang) {
     ...plan,
     // Второе задание — только в свой день и только в день задания
     second: kind === 'task' && plan.second?.day === n ? plan.second : null,
+    // Вдохновение этого дня или null — карточка на «Сегодня» и строка в утреннем напоминании
+    inspire: inspireOfDay(plan.inspire, n),
   };
 }
 
