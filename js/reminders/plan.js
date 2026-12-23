@@ -32,7 +32,10 @@ function morning(plan, s) {
   const named = s.name ? t('notice.morning.titleNamed', { name: s.name }) : t('notice.morning.title');
   let body;
   if (plan.kind === 'call') body = t(plan.review ? 'notice.morning.callReview' : 'notice.morning.call');
-  else if (plan.kind === 'flow') body = t('notice.morning.flow');
+  // День повторов (4-й и 5-й, program/repeats.js): назвать навыки, к которым сегодня возвращаемся (владелец, 23.12.2026)
+  else if (plan.kind === 'flow' && plan.repeats?.length) {
+    body = t('notice.morning.repeat', { list: plan.repeats.map((r) => `«${r.task.title}»`).join(', ') });
+  } else if (plan.kind === 'flow') body = t('notice.morning.flow');
   else if (plan.kind === 'rest') body = t('notice.morning.rest');
   else body = s.showTaskInNotice ? `«${plan.task.title}» — ${plan.task.text}` : t('notice.morning.task');
   // Язык любви выбран — каждое утро одно дело на его языке (владелец, 12.11.2026)

@@ -1162,6 +1162,7 @@ export default {
       titleNamed: 'Good morning, {name}',
       task: 'Your “I⁺ • Love” quest of the day is waiting for you. Start with a glass of warm water, and in 10–15 minutes — a minute of energy.',
       flow: 'Free flow: a glass of warm water, a minute of energy and one thing in the love language.',
+      repeat: 'Today is a review day — we return to skills you have already practised: {list}. Repetition is the mother of learning.',
       call: 'Today is the week review and your call with your mentor.',
       callReview: 'Today is the month review, your call with your mentor and a live testimonial.',
     },

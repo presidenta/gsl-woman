@@ -2,7 +2,7 @@ import { TASK_DAYS, WEEK_DAYS, WEEKS, MONTH_WEEKS } from '../config.js';
 import { weekOf, dayInWeek, monthOf, inProgram } from '../core/dates.js';
 import { langData } from './source.js';
 import { applyTask, applyImsg, current as currentProfile } from '../profile/profile.js';
-import { dueRepeats, tiersForDay } from './repeats.js';
+import { repeatsForDay } from './repeats.js';
 import * as settings from '../settings/settings.js';
 import { streetFor } from '../street/street.js';
 
@@ -133,7 +133,7 @@ function teaserOf(kind, n, plan) {
 
 function repeatsOf(week, n, lang) {
   const weeks = data(lang)?.weeks || [];
-  return dueRepeats(weeks, week, tiersForDay(n)).map((r) => ({ ...r, task: applyTask(r.task, currentProfile()) }));
+  return repeatsForDay(weeks, week, n).map((r) => ({ ...r, task: applyTask(r.task, currentProfile()) }));
 }
 
 /** Короткое имя дела дня — для заголовка напоминания и записи. */
