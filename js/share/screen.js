@@ -22,7 +22,7 @@ let loading = false;
 let pulledAt = 0;
 let mineAt = 0;
 const openPeople = new Set();
-const openMine = new Set(['birth']); // «Моя анкета»: данные рождения раскрыты
+const openMine = new Set(); // «Моя анкета»: всё закрыто, человек открывает сам (376)
 
 const isResult = () => location.hash.includes('?result');
 

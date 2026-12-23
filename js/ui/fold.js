@@ -1,6 +1,6 @@
 import { h, svg } from '../core/dom.js';
 import { t, plural } from '../core/i18n.js';
-import { read, write } from '../core/store.js';
+import { read, remove } from '../core/store.js';
 import { icons } from './icons.js';
 import { endButton, backTo } from '../fold-end/fold-end.js';
 
@@ -9,26 +9,30 @@ import { endButton, backTo } from '../fold-end/fold-end.js';
 
    Свёрнута: слева маленький рисунок (стакан, фигура), рядом название и одна строка, справа отметка «сделано» и
    стрелка. Развёрнута: название остаётся шапкой, ниже — весь раздел. Нажатие на шапку раскрывает и сворачивает;
-   движение — по высоте, плавно. По умолчанию свёрнута. Что раскрыто — помнит этот телефон (ключ fold): это вид,
-   а не данные, на сервер не уходит.
+   движение — по высоте, плавно. По умолчанию свёрнута; что раскрыто — помнится только до нового запуска (376).
 
    Рисунок в шапке и в разделе — ОДИН И ТОТ ЖЕ узел: в стакане и фигуре свои id градиентов, две копии на странице
    спутали бы заливки. Карточка сама переносит его — onToggle(open) получает, куда положить: thumb или раздел. */
 
-const KEY = 'fold';
+/* ПО УМОЛЧАНИЮ ВСЁ ЗАКРЫТО (376, владелец 23.12.2026: «все плашки закрыты всегда; человек сам себе открывает то, что
+   ему нужно, — мужчина, женщина, роли нет; чтобы мало места на экране занимало»). Раскрытое помнится только пока
+   приложение открыто — экран перерисовывается на каждую запись, и открытая карточка не должна схлопываться. Новый
+   запуск — всё снова закрыто. Прежняя запись на телефоне (ключ fold, до 376 помнила раскрытое навсегда) — стирается. */
+const OLD_KEY = 'fold';
+const opened = new Set();
+let oldGone = false;
 
-function saved() {
-  const s = read(KEY, {});
-  return s && typeof s === 'object' ? s : {};
-}
-
-export const isOpen = (id) => saved()[id] === true;
+export const isOpen = (id) => opened.has(id);
 
 function remember(id, open) {
-  const s = { ...saved() };
-  if (open) s[id] = true;
-  else delete s[id];
-  write(KEY, s);
+  if (open) opened.add(id);
+  else opened.delete(id);
+}
+
+function forgetOld() {
+  if (oldGone) return;
+  oldGone = true;
+  if (read(OLD_KEY, null) !== null) remove(OLD_KEY);
 }
 
 /* КУБОК ПРИОРИТЕТА (318–319, владелец 08.12.2026: «олимпийская система — 1 золото, 2 серебро, 3 бронза»; 319 — по
@@ -60,6 +64,7 @@ const quoteInner = (s) => s.replace(/«/g, '„').replace(/»/g, '“');
  * для рисунка в шапке; onToggle(open) зовётся при каждом раскрытии и сворачивании (и сразу при создании).
  */
 export function foldCard({ id, cls = '', icon, title, teaser = '', lead = '', keepLead = false, status = null, points = 0, body = [], onToggle = null, above = null, rank = 0 }) {
+  forgetOld();
   let open = isOpen(id);
   const thumb = h('span', { class: 'fold__thumb', 'aria-hidden': 'true' });
   const inner = h('div', { class: 'fold__inner' }, ...body);

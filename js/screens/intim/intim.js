@@ -14,7 +14,7 @@ import { it } from '../../intim/texts.js';
    задания на выходные. Видят все — в паре и каждый для себя. Данные — поле
    intim программы (planner: gsl/intim/), модуль — js/intim/. Раскрытые плашки и папки переживают перерисовку. */
 
-const opened = new Set(['safety']);
+const opened = new Set(); // всё закрыто, человек открывает сам (376; до того «Красный флаг» был раскрыт)
 function keep(node, id) {
   if (opened.has(id)) node.open = true;
   node.addEventListener('toggle', () => (node.open ? opened.add(id) : opened.delete(id)));

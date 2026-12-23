@@ -31,7 +31,7 @@ applyLang();
 const page = document.getElementById('page');
 const token = decodeURIComponent(location.hash.slice(1)).replace(/[^A-Za-z0-9_-]/g, '');
 const KEY = `gsl-share-guest:${token}`;
-const open = new Set(['birth']);
+const open = new Set(); // всё закрыто (376)
 
 let info = null; // { kind, from }
 let state = load(); // { name, gender, birth: { date, time, city }, love, id, secret, joined, join, email, phone, step }

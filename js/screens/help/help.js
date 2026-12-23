@@ -129,9 +129,6 @@ export function folderBody(g, verdicts) {
   ];
 }
 
-/** openFolders у пункта: true — раскрыты все папки; число N — первые N (комплименты: первая, остальные — разделами
-    по случаям жизни, владелец 29.11.2026). */
-const openAt = (item, i) => item.openFolders === true || (Number.isInteger(item.openFolders) && i < item.openFolders);
 
 /** Папка, которую надо раскрыть и показать при следующей отрисовке: ссылка из задания квеста ведёт прямо в неё
     (#/goals?open=compliments&folder=compl-words — «Слова на «й» — ему», 22.12.2026). У папки с сервера — поле id. */
@@ -269,7 +266,8 @@ export function itemPlate(item, ctx, verdicts, { photo = null, before = [], extr
       // Главы книжечки — со своим фото (photos/catalog.js → CHAPTERS, у него и у неё — разные); у прочих — без фото
       ...before, // «Анкеты»: «Единая анкета партнёра» — первой (screens/goals/, 26.11.2026)
       ...(rulesPart ? rulesPart.nodes : item.groups.map((g, i) => {
-        const make = () => folder(g, { open: openAt(item, i), verdicts, photo: photoNode(chapter(item.key, i)) });
+        // Все папки закрыты (376): поле openFolders с сервера больше не раскрывает — человек открывает сам
+        const make = () => folder(g, { open: false, verdicts, photo: photoNode(chapter(item.key, i)) });
         const id = groupLock(item.key, i, item.groups, archive, item.oneLock); // замок папки — js/locks/ids.js (archive — книги по 2 главы)
         return id ? gate(id, make, g.title) : make();
       })),

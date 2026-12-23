@@ -16,7 +16,7 @@ import * as wishes from './wishes.js';
    Совпадение — когда одному приятно, а второй хочет это сделать. В каждом списке — «＋ своё».
    Раскрытые разделы помнит этот экран. */
 
-const open = new Set(['rest']);
+const open = new Set(); // всё закрыто (376)
 const MARK_ICON = { yes: '+', maybe: '±', pass: '−', give: '✦' };
 
 const markLabel = (m) => (m === 'give' ? t('us.wishes.giveMark') : t(`us.wishes.${m}`));

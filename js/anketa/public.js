@@ -32,7 +32,7 @@ applyLang();
 const page = document.getElementById('page');
 const token = decodeURIComponent(location.hash.slice(1)).replace(/[^A-Za-z0-9_-]/g, '');
 const KEY = `gsl-anketa-guest:${token}`;
-const open = new Set(['life']);
+const open = new Set(); // всё закрыто (376)
 
 let info = null; // { from, forms }
 let state = load();
