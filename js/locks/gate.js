@@ -35,9 +35,10 @@ function markOpen(node) {
   // Стандартный замок части, открытый (art.js; владелец 04.12.2026: на плашках — один аккуратный, без разнобоя)
   const mark = h('span', { class: 'lk-open', 'aria-hidden': 'true' }, lockImg('open'));
   mark.setAttribute('title', lt('openMark'));
-  // Шапка — первая в пункте (своя), стрелку ищем только в ней: внутри пункта могут быть чужие плашки
-  const head = node.querySelector('summary, .plate__head');
-  const arrow = head?.querySelector(':scope > .plate__arrow');
+  // Шапка — первая в пункте (своя), стрелку ищем только в ней: внутри пункта могут быть чужие плашки.
+  // .help__folder-summary — строка-ссылка анкеты (goals.js, 24.12.2026: открытая ключом анкета была без замка)
+  const head = node.querySelector('summary, .plate__head, .help__folder-summary');
+  const arrow = head?.querySelector(':scope > .plate__arrow, :scope > .surveys__arrow');
   if (arrow) arrow.before(mark); // своя клетка в шапке (look.css), стрелка поворачивается без него
   else if (head) head.append(mark);
   else { node.classList.add('lk-has-lock'); mark.classList.add('lk-open--corner'); node.append(mark); }

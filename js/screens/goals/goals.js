@@ -342,7 +342,11 @@ function surveysPlate(ctx) {
   const titles = { honest: ht('title', part), about: st('title'), ...Object.fromEntries(bookList.map((n) => [n.id, n.title])) };
   const before = order.filter((id) => nodes[id]).flatMap((id) => {
     const lock = `surveys.${id}`;
-    return FREE.includes(id) || isAdmin() || surveysUsed(id) || locks.isOpen(lock) ? nodes[id] : [gate(lock, () => null, titles[id])];
+    if (FREE.includes(id) || isAdmin()) return nodes[id];
+    // Открыта ключом — первая строка с открытым замком, как у всех пунктов (проверка «Проверкой мужчиной» 24.12.2026:
+    // открытая анкета стояла без замка); уже заполнена, а замок закрыт — без замка, как была
+    if (locks.isOpen(lock)) return [gate(lock, () => nodes[id][0], titles[id]), ...nodes[id].slice(1)];
+    return surveysUsed(id) ? nodes[id] : [gate(lock, () => null, titles[id])];
   });
   const openCount = order.filter((id) => nodes[id]).length; // «ответы» — итоги, не анкеты
   return itemPlate(item, ctx, null, {

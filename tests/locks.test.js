@@ -51,6 +51,14 @@ test('цели: восемь папок по срокам, у каждой за�
   assert.match(src('js/screens/goals/goals.js'), /gate\(`goal\.\$\{x\}`/);
 });
 
+test('анкета, открытая ключом, — с открытым замком в строке, как все пункты (24.12.2026)', () => {
+  const goals = src('js/screens/goals/goals.js');
+  assert.match(goals, /if \(locks\.isOpen\(lock\)\) return \[gate\(lock, \(\) => nodes\[id\]\[0\], titles\[id\]\)/);
+  const gateSrc = src('js/locks/gate.js');
+  assert.ok(gateSrc.includes("'summary, .plate__head, .help__folder-summary'"), 'строка-ссылка анкеты — шапка пункта');
+  assert.ok(gateSrc.includes(':scope > .surveys__arrow'), 'замок — перед стрелкой анкеты');
+});
+
 test('этап 4: замки в «Первом свидании», «Вопросах», «Комплиментах», «Детях», «Секретных», «Интиме»', async () => {
   const { groupLock } = await import('../js/locks/ids.js');
   assert.equal(groupLock('compliments', 0), 'compliments.1');
