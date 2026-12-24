@@ -1,0 +1,26 @@
+/* LOVE AND FAMILY — THE LINE FOR THE COUPLE. The same text as for one person (texts/en.js, arcana[n].love); where it
+   speaks of one person, it speaks of the couple (owner, 24.12.2026). Language: en. */
+export default {
+  1: 'The couple leads and renews the relationship, can charm with words. It matters to speak honestly and not to play with each other.',
+  2: 'A sensitive, deep bond; trust and personal space for each are needed. In the minus — silent resentment instead of talking.',
+  3: 'A warm home and care. It matters for the woman not to dissolve into being a “mum” to the man and the children, but to stay a woman.',
+  4: 'Support and protection, clear rules. It matters to combine strength with warmth and not to give orders at home as at work.',
+  5: 'The couple values marriage, fidelity and family foundations. It matters not to bring each other up, but to be by each other’s side.',
+  6: 'The main theme of life is relationships and honestly choosing each other. It matters to choose and not live in an endless choice.',
+  7: 'Dynamics, trips and goals together. It matters not to turn the relationship into a race or a contest.',
+  8: 'Equality and honest agreements. It matters not to keep “accounts” of who owes whom more.',
+  9: 'Each needs personal quiet to recover; it matters to stay in warm contact with each other.',
+  10: 'Ease and change together; it matters not to hold the relationship by force and to trust its course.',
+  11: 'Passion, devotion, the ability to hold the union together in hard times. It matters not to press on each other by force.',
+  12: 'It matters to give each other from abundance rather than sacrifice oneself to keep the bond.',
+  13: 'The relationship goes through renewals. It matters to change forms, not destroy the union.',
+  14: 'An even tone, care, the ability to smooth sharp edges. It matters not to suppress one’s feelings for the sake of peace.',
+  15: 'Strong attraction and passion. It matters not to slide into control, jealousy and codependency.',
+  16: 'An honest talk clears the relationship of illusions. It matters to build together, not to destroy in anger.',
+  17: 'Romance, shared dreams, supporting each other’s growth. It matters not to demand admiration all the time.',
+  18: 'Clarity and directness matter, so as not to imagine things for each other and live in suspicion.',
+  19: 'Warmth and joy at home. It matters to share the light, not demand that everything revolve around one of you.',
+  20: 'A strong theme of family and inherited scenarios of both. Each accepting their own parents heals the couple.',
+  21: 'A partnership of equals, shared horizons, respect for each other’s freedom.',
+  22: 'Liveliness and joy; it matters to stay reliable and keep agreements with each other.',
+};

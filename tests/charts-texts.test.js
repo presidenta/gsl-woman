@@ -161,6 +161,23 @@ test('Матрица пары: у каждого места — что оно з
   }
 });
 
+// Тексты мест для пары (24.12.2026, js/charts/matrix/pair-places/): то же устройство, что у человека, на трёх языках;
+// в описаниях — пары, а не «люди, рождённые…» (владелец: «не люди рождённые, а пары с энергией…»)
+import { PAIR_PLACES, PAIR_LOVE } from '../js/charts/matrix/pair-places/index.js';
+test('Матрица пары, места: тот же текст «про пару» — ключи как у человека, три языка, 22 числа; «люди, рождённые» не осталось', () => {
+  for (const [name, sets] of Object.entries(PAIR_PLACES)) {
+    sameKeys(sets, `пара, место ${name}`);
+    for (const l of ['ru', 'ua', 'en']) assert.deepEqual(shape(sets[l]).sort(), shape({ ui: PLACES[name][l].ui, text: PLACES[name][l].text, ...(PLACES[name][l].intro ? { intro: PLACES[name][l].intro } : {}) }).sort(), `пара ${name} ${l}: устройство как у человека`);
+  }
+  sameKeys(PAIR_LOVE, 'пара, любовь');
+  for (let n = 1; n <= 22; n++) assert.ok(PAIR_LOVE.ru[n], `любовь: нет числа ${n}`);
+  const all = (sets, l) => JSON.stringify(Object.values(sets).map((s) => s[l]));
+  assert.doesNotMatch(all(PAIR_PLACES, 'ru'), /Люди,? рожд[её]нн/);
+  assert.doesNotMatch(all(PAIR_PLACES, 'ua'), /Люди,? народжен/);
+  assert.doesNotMatch(all(PAIR_PLACES, 'en'), /People born/);
+  assert.match(PAIR_PLACES.codes.ru.text[21].about[0], /^Пары, созданные в энергиях 21-го кода/);
+});
+
 test('Human Design пары: тип пары для всех типов, все 9 центров (определён / открыт), уроки всех видов каналов', () => {
   for (const t of Object.keys(HD.ru.types)) assert.ok(HDP.ru.typeInPair[t], `тип ${t}`);
   for (const c of Object.keys(CENTERS)) assert.ok(HDP.ru.centers[c]?.defined && HDP.ru.centers[c]?.open, `центр ${c}`);

@@ -4,6 +4,7 @@ import { TX } from './texts/index.js';
 import { openZoom } from '../../zoom/zoom.js'; // рисунок на весь экран с увеличением (235)
 import { PL } from './places/index.js'; // тексты по местам матрицы: хвост, работа… (229) // тексты на языке приложения (218)
 import { MP } from './pair/index.js'; // пара: что значит каждое место для союза (04.12.2026)
+import { PPL, PLOVE } from './pair-places/index.js'; // тексты мест для пары: «пары с энергией…», не «люди» (24.12.2026)
 const fold = (title, ...body) => h('details', { class: 'help__folder' }, h('summary', { class: 'help__folder-summary' }, h('span', { class: 'help__folder-title' }, title)), h('div', { class: 'help__folder-body' }, ...body));
 const para = (b, t) => (t ? h('p', {}, h('b', {}, b), ' ', t) : null);
 /* Раздел под рисунком — свёрнут (владелец 27.11.2026: «экран короткий, не видно, откуда цифры»); открыт только один,
@@ -25,11 +26,13 @@ function arcanaBlock(T, label, n, about = null) {
 }
 const short = (T, n) => `${n} — ${T.arcana[n].name}`;
 
+/* Блоки мест берут тексты из L: у человека — PL (places/), у пары — PPL (pair-places/, тот же текст «про пару»). */
+
 /** Кармический хвост «Г2-Г1-Г»: вступление, классическая программа (если есть) и у каждого числа — только текст хвоста
    (ячейка places/tail, 229): что принесено из прошлого и как проработать. */
-function tailBlock(T, tail) {
+function tailBlock(T, tail, L = PL) {
   const U = T.ui;
-  const X = PL('tail');
+  const X = L('tail');
   const prog = T.tails[tail.join('-')];
   return h('div', { class: 'chart__item' }, h('p', { class: 'caps' }, `${X.ui.title}: ${tail.join(' · ')}`),
     ...X.intro.map((t) => h('p', { class: 'faint' }, t)),
@@ -39,10 +42,10 @@ function tailBlock(T, tail) {
 
 /** Центр (Д) — главная цифра матрицы (владелец 27.11.2026: «то, что там есть, и ещё полное описание аркана»): где черпает
    силы (ячейка center) + полное описание аркана (ячейка codes: описание, рекомендации, над чем работать) + занятия (work). */
-function centerBlock(T, n) {
-  const C = PL('center');
-  const X = PL('codes');
-  const W = PL('work');
+function centerBlock(T, n, L = PL) {
+  const C = L('center');
+  const X = L('codes');
+  const W = L('work');
   const A = X.text[n];
   return h('div', { class: 'chart__item' }, h('p', { class: 'caps' }, `${C.ui.title}: ${short(T, n)}`), h('p', { class: 'faint' }, C.ui.lead),
     para(C.ui.power, C.text[n]),
@@ -67,23 +70,23 @@ function purposeBlocks(T, P) {
 
 /** Верх матрицы — Б и Б1 (таланты, ангелы: что даётся сейчас): только текст верха (ячейка places/top, 232).
    Третья сверху (Б2) — отдельный блок «работа» сразу после. */
-function topBlock(T, b, b1) {
-  const X = PL('top');
+function topBlock(T, b, b1, L = PL) {
+  const X = L('top');
   const one = (label, n) => h('div', {}, h('p', {}, h('b', {}, `${label}: ${short(T, n)}`)), ...X.text[n].about.map((t) => h('p', {}, t)));
   return h('div', { class: 'chart__item' }, h('p', { class: 'caps' }, `${X.ui.title}: ${b} · ${b1}`), h('p', { class: 'faint' }, X.ui.lead),
     ...(b1 === b ? [one(`${X.ui.b} · ${X.ui.b1}`, b)] : [one(X.ui.b, b), one(X.ui.b1, b1)])); // одно число на обоих местах — текст один раз
 }
 
 /** Работа — третья цифра сверху (Б2): только текст о работе (ячейка places/work, 229). */
-function workBlock(n) {
-  const X = PL('work');
+function workBlock(n, L = PL) {
+  const X = L('work');
   return h('div', { class: 'chart__item' }, h('p', { class: 'caps' }, `${X.ui.title}: ${n}`), h('p', { class: 'faint' }, X.ui.lead), h('p', {}, X.text[n]));
 }
 
 /** Вход в денежный канал (В2): только текст о деньгах (ячейка places/money, 231). Пол человека матрица не знает,
    поэтому у 3 и 4 — оба текста: для женщины и для мужчины. */
-function moneyBlock(T, n) {
-  const X = PL('money');
+function moneyBlock(T, n, L = PL) {
+  const X = L('money');
   const M = X.text[n];
   return h('div', { class: 'chart__item' }, h('p', { class: 'caps' }, `${X.ui.title}: ${short(T, n)}`), h('p', { class: 'faint' }, X.ui.lead),
     M.intro ? h('p', {}, M.intro) : null, para(X.ui.prof, M.prof), para(X.ui.woman, M.woman), para(X.ui.man, M.man), para(X.ui.block, M.block));
@@ -91,9 +94,9 @@ function moneyBlock(T, n) {
 
 /** Минус главных точек (А, Б, В, Г): текст «над чем работать» (ячейка places/minus, 234) + «как проработать» —
    рекомендации из полного описания аркана (ячейка codes). Одно число на нескольких точках — текст один раз. */
-function minusBlocks(T, p) {
-  const X = PL('minus');
-  const C = PL('codes');
+function minusBlocks(T, p, L = PL) {
+  const X = L('minus');
+  const C = L('codes');
   const keys = ['A', 'B', 'C', 'D'];
   const nums = [...new Set(keys.map((k) => p[k]))];
   return [h('p', { class: 'faint' }, X.ui.lead), ...nums.map((n) => {
@@ -339,9 +342,9 @@ function frame(M, key) {
   return [h('p', { class: 'mx__pair-for' }, h('b', {}, M.ui.forPair), ' ', what), h('p', { class: 'mx__pair-for' }, h('b', {}, M.ui.together), ' ', how)];
 }
 
-/** Полное описание аркана (PDF «22 кода», ячейка codes): описание, рекомендации, над чем работать. */
+/** Полное описание аркана для пары (PDF «22 кода», ячейка codes — текст «про пару»): описание, рекомендации, над чем работать. */
 function fullArcana(T, label, n, about = null) {
-  const X = PL('codes');
+  const X = PPL('codes');
   const A = X.text[n];
   return h('div', { class: 'chart__item' }, h('p', { class: 'caps' }, `${label}: ${short(T, n)}`), about ? h('p', { class: 'faint' }, about) : null,
     h('p', {}, h('b', {}, `${X.ui.title}: ${A.title}`)), ...A.about.map((t) => h('p', {}, t)), para(X.ui.recs, A.recs), para(X.ui.minus, A.minus));
@@ -349,7 +352,7 @@ function fullArcana(T, label, n, about = null) {
 
 /** Предназначения союза: подпись пары, формула и духовное послание числа (places/purpose); повтор числа — один раз. */
 function pairPurposes(T, P, pp) {
-  const X = PL('purpose');
+  const X = PPL('purpose');
   const seen = new Set();
   return ['personal', 'sky', 'earth', 'social', 'spiritual'].map((k) => {
     const n = P[k];
@@ -367,16 +370,16 @@ function pairDecoding(r, T) {
   const U = T.ui;
   const lm = r.loveMoney;
   const tail = [r.rays.d.x2, r.rays.d.x1, p.D]; // хвост пары — та же запись Г2-Г1-Г
-  const PLc = (k) => PL(k).ui.cap;
+  const PLc = (k) => PPL(k).ui.cap;
   return fold(U.pairDecoding,
     h('p', { class: 'faint' }, M.ui.lead),
-    fold(pp.center[0], ...frame(M, 'center'), centerBlock(T, p.E)),
+    fold(pp.center[0], ...frame(M, 'center'), centerBlock(T, p.E, PPL)),
     fold(M.ui.main, ...['a', 'b', 'c', 'd'].map((k) => h('div', {}, ...frame(M, k), fullArcana(T, pp[k][0], p[k.toUpperCase()], pp[k][1])))),
-    fold(PLc('tail'), ...frame(M, 'tail'), tailBlock(T, tail)),
-    fold(PLc('minus'), ...frame(M, 'minus'), ...minusBlocks(T, p)),
-    fold(M.ui.love, ...frame(M, 'love'), fullArcana(T, pp.love[0], lm.love, pp.love[1]), para(U.loveL, T.arcana[lm.love].love)),
-    fold(PLc('money'), ...frame(M, 'money'), moneyBlock(T, r.rays.c.x2), fullArcana(T, pp.money[0], lm.money, pp.money[1])),
-    fold(PLc('work'), ...frame(M, 'work'), workBlock(r.rays.b.x2)),
-    fold(PLc('top'), ...frame(M, 'top'), topBlock(T, p.B, r.rays.b.x1)),
+    fold(PLc('tail'), ...frame(M, 'tail'), tailBlock(T, tail, PPL)),
+    fold(PLc('minus'), ...frame(M, 'minus'), ...minusBlocks(T, p, PPL)),
+    fold(M.ui.love, ...frame(M, 'love'), fullArcana(T, pp.love[0], lm.love, pp.love[1]), para(U.loveL, PLOVE()[lm.love])),
+    fold(PLc('money'), ...frame(M, 'money'), moneyBlock(T, r.rays.c.x2, PPL), fullArcana(T, pp.money[0], lm.money, pp.money[1])),
+    fold(PLc('work'), ...frame(M, 'work'), workBlock(r.rays.b.x2, PPL)),
+    fold(PLc('top'), ...frame(M, 'top'), topBlock(T, p.B, r.rays.b.x1, PPL)),
     fold(PLc('purpose'), ...frame(M, 'purpose'), ...pairPurposes(T, r.purposes, pp)));
 }
