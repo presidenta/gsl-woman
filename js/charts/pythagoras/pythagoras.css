@@ -19,6 +19,8 @@
 .charts__person + .charts__person { margin-top: 6px; }
 .charts__open { flex: 1; display: flex; justify-content: space-between; gap: var(--sp-2); padding: 10px 12px; border: 1px solid var(--c-line); border-radius: var(--r-md); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .charts__del { flex: none; width: 36px; height: 36px; border: 1px solid var(--c-line); border-radius: 50%; background: none; color: var(--c-text-dim); font-size: 1rem; cursor: pointer; }
+.charts__edit[aria-expanded="true"] { border-color: var(--c-gold); color: var(--c-gold); }
+.charts__edit-form { margin: 6px 0 10px; padding: 12px; border: 1px solid var(--c-line); border-radius: var(--r-md); }
 .charts__head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
 .charts__back { margin-bottom: var(--sp-2); }
 /* Итоги линий — два столбика, число сразу за названием; наведение/касание подсвечивает клетки и линию (220) */

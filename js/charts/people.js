@@ -19,6 +19,18 @@ export function add(p) {
   return item;
 }
 
+/** Правка записи (владелец 25.12.2026: «можно редактировать этот раздел»): имя, дата, время, город; раздел и id —
+    прежние. Пустое имя — снова «без имени» на языке экрана. */
+export function update(id, p) {
+  let item = null;
+  write(KEY, list().map((x) => {
+    if (x.id !== id) return x;
+    item = { ...x, name: String(p.name || '').trim().slice(0, 40) || p.noName || '—', date: p.date || '', time: p.time || '', city: p.city || null };
+    return item;
+  }));
+  return item;
+}
+
 export const remove = (id) => write(KEY, list().filter((p) => p.id !== id));
 
 /** Данные над расчётом: «Имя · 26.10.1990 · 14:30 · Киев»; noDate — «дата не указана» на языке экрана. */

@@ -6,7 +6,7 @@ import { matrixCard, pairCard } from '../../charts/matrix/view.js';
 import { hdCard, pairHdCard } from '../../charts/hd/view.js';
 import { platePanel } from '../../ui/plate.js';
 import { icons } from '../../ui/icons.js';
-import { STX } from './texts.js'; // надписи на трёх языках (218)
+import { STX, SETS } from './texts.js'; // надписи на трёх языках (218)
 import { gate } from '../../locks/gate.js';
 // Партнёр из связанной пары — сам в разделе «Пара», его данные — из его анкеты (js/together/, владелец 04.12.2026)
 import { chartsPartner } from '../../together/share.js';
@@ -35,6 +35,7 @@ function fold(id, icon, card, rename = null) {
    союза с рисунком (квадрат, матрица, бодиграф двоих). У каждого человека — крестик с подтверждением удаления.
    selected: null — список разделов; 'me' или id — разбор человека. */
 let selected = null;
+let editing = null; // id человека, чья строка открыта на правку (карандаш ✎), — 25.12.2026
 const GROUP_ICONS = { partner: icons.heart, friend: icons.chats, business: icons.goals, family: icons.home, child: icons.sun, other: icons.sparkle };
 
 function me(S) {
@@ -49,34 +50,45 @@ function askRemove(ctx, S, p) {
   go(ctx, null);
 }
 
+const editBtn = (ctx, S, p) => h('button', { type: 'button', class: 'charts__del charts__edit', 'aria-label': S.edit, title: S.edit, 'aria-expanded': String(editing === p.id),
+  onclick: () => { editing = editing === p.id ? null : p.id; ctx.rerender(); } }, '✎');
+
 const delBtn = (ctx, S, p) => h('button', { type: 'button', class: 'charts__del', 'aria-label': S.remove, title: S.remove, onclick: () => askRemove(ctx, S, p) }, '✕');
 
-/** Строка человека: имя и дата — открыть разбор; крестик — удалить (с подтверждением). У «я» и партнёра из пары крестика нет. */
+/** Строка человека: имя и дата — открыть разбор; карандаш — поправить; крестик — удалить (с подтверждением).
+    У «я» и партнёра из пары ни карандаша, ни крестика: их данные — из анкеты. */
 function personRow(ctx, S, p) {
   const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(p.date || '');
   return h('div', { class: 'charts__person' },
     h('button', { type: 'button', class: 'charts__open', onclick: () => go(ctx, p.id) },
       h('b', {}, p.id === 'me' ? S.me : p.name), h('span', { class: 'faint' }, d ? `${d[3]}.${d[2]}.${d[1]}` : S.noDate),
       p.fromPair ? h('span', { class: 'faint anketa-person__note' }, gt('charts.fromPair')) : null),
+    p.id === 'me' || p.fromPair ? null : editBtn(ctx, S, p),
     p.id === 'me' || p.fromPair ? null : delBtn(ctx, S, p));
 }
 
 /** Все люди: партнёр из пары — первым, потом добавленные руками. */
 const everyone = () => [chartsPartner(), ...people.list()].filter(Boolean);
 
-/** Добавление в раздел: роль человека = раздел, где нажали «＋ Добавить». */
-function addForm(ctx, S, role) {
+/* Подпись «без имени» на любом языке — в поле правки не подставляем, там пусто и видно подсказку «Имя». */
+const NO_NAMES = new Set(['—', ...['ru', 'ua', 'en'].map((l) => SETS[l].noName)]);
+
+/** Поля человека — одни и те же для «＋ Добавить» и для правки (✎). was — запись, которую правят; onSave(данные). */
+function personFields(ctx, S, was, saveText, onSave) {
   const zones = typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : ['Europe/Kyiv'];
-  const here = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const name = h('input', { class: 'input', placeholder: S.name, maxlength: '40' });
-  const date = dateField(''); // руками или число → месяц → год (18.12.2026)
-  const time = h('input', { class: 'input', type: 'time' });
-  const tz = h('select', { class: 'input' }, ...zones.map((z) => h('option', { value: z, selected: z === here }, z)));
+  const wasCity = was && was.city && typeof was.city === 'object' ? was.city : null;
+  const zone = wasCity?.tz || Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const name = h('input', { class: 'input', placeholder: S.name, maxlength: '40', value: was && !NO_NAMES.has(was.name) ? was.name : '' });
+  const date = dateField(was?.date || ''); // руками или число → месяц → год (18.12.2026)
+  const time = h('input', { class: 'input', type: 'time', value: was?.time || '' });
+  const tz = h('select', { class: 'input' }, ...zones.map((z) => h('option', { value: z, selected: z === zone }, z)));
+  if (![...tz.options].some((o) => o.value === zone)) { tz.append(h('option', { value: zone }, zone)); tz.value = zone; }
   /* Город — из списка с сервера, как в анкете (владелец 24.12.2026: «почему город не выбирается… не показывает координаты»).
-     Выбрали из списка — координаты и часовой пояс города; пояса нет среди браузерных (Europe/Kyiv при Europe/Kiev) — добавляем. */
-  let place;
+     Выбрали из списка — координаты и часовой пояс города; пояса нет среди браузерных (Europe/Kyiv при Europe/Kiev) — добавляем.
+     Прежний город: выбранный из списка (с координатами) — как есть, введённый руками — текстом. */
+  let place = wasCity ? (typeof wasCity.lat === 'number' ? wasCity : wasCity.text || undefined) : (typeof was?.city === 'string' ? was.city : undefined);
   const city = placeInput({
-    value: undefined, lang: ctx.lang,
+    value: place, lang: ctx.lang,
     geo: async (q) => (await request(`/api/geo/places?q=${encodeURIComponent(q)}&lang=${ctx.lang}`)).places || [],
     set: (v) => {
       place = v;
@@ -85,19 +97,32 @@ function addForm(ctx, S, role) {
       tz.value = v.tz;
     },
   });
-  const save = h('button', { type: 'button', class: 'btn btn--gold' }, S.addBtn);
+  const save = h('button', { type: 'button', class: 'btn btn--gold' }, saveText);
   save.addEventListener('click', () => {
     if (!date.value) { date.focus(); return; }
     const where = place && typeof place === 'object' ? { ...place, tz: tz.value } : { text: place || '', tz: tz.value };
-    const p = people.add({ name: name.value, noName: S.noName, role, date: date.value, time: time.value, city: where });
-    go(ctx, p.id);
+    onSave({ name: name.value, noName: S.noName, date: date.value, time: time.value, city: where });
   });
+  return [name,
+    h('label', { class: 'field__label' }, S.date), date,
+    h('label', { class: 'field__label' }, S.time), time,
+    h('label', { class: 'field__label' }, S.city), ...city, h('label', { class: 'field__label' }, S.tz), tz, save];
+}
+
+/** Добавление в раздел: роль человека = раздел, где нажали «＋ Добавить». */
+function addForm(ctx, S, role) {
+  const fields = personFields(ctx, S, null, S.addBtn, (d) => go(ctx, people.add({ ...d, role }).id));
   return h('details', { class: 'help__folder' },
     h('summary', { class: 'help__folder-summary' }, h('span', { class: 'help__folder-title' }, S.add)),
-    h('div', { class: 'help__folder-body charts__form' }, name,
-      h('label', { class: 'field__label' }, S.date), date,
-      h('label', { class: 'field__label' }, S.time), time,
-      h('label', { class: 'field__label' }, S.city), ...city, h('label', { class: 'field__label' }, S.tz), tz, save));
+    h('div', { class: 'help__folder-body charts__form' }, ...fields));
+}
+
+/** Правка под строкой человека (✎): те же поля, уже заполненные; раздел не меняется. Сохранили — форма закрывается. */
+function editForm(ctx, S, p) {
+  const close = () => { editing = null; ctx.rerender(); };
+  const fields = personFields(ctx, S, p, S.saveBtn, (d) => { people.update(p.id, d); close(); });
+  return h('div', { class: 'charts__form charts__edit-form' }, ...fields,
+    h('button', { type: 'button', class: 'link-btn' , onclick: close }, S.cancel));
 }
 
 /** Список: «Я» и шесть папок-разделов с людьми. */
@@ -112,7 +137,7 @@ function listView(view, ctx, S, mine) {
       const list = all.filter((p) => (p.role || 'other') === g);
       const node = platePanel({
         icon: GROUP_ICONS[g], title: S.groups[g], chip: list.length ? String(list.length) : null, open: opened.has(`g-${g}`),
-        body: [...(list.length ? list.map((p) => personRow(ctx, S, p)) : [h('p', { class: 'faint' }, S.empty)]), addForm(ctx, S, g)],
+        body: [...(list.length ? list.flatMap((p) => [personRow(ctx, S, p), editing === p.id && !p.fromPair ? editForm(ctx, S, p) : null].filter(Boolean)) : [h('p', { class: 'faint' }, S.empty)]), addForm(ctx, S, g)],
       });
       node.addEventListener('toggle', () => (node.open ? opened.add(`g-${g}`) : opened.delete(`g-${g}`)));
       return node;
