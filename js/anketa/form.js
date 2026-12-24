@@ -72,9 +72,9 @@ function countryName(cc, lang) {
 /* ГОРОД РОЖДЕНИЯ (владелец 26.11.2026: «база с готовыми городами, автоподбор при вводе — город, посёлок; для правильного
    расчёта карт»). Подсказки — с сервера (planner src/geo/, GeoNames: СНГ и Балтия — все пункты с сёлами, Европа — от
    500 жителей, мир — от 15 000). Выбрала из списка — в ответе подпись, координаты и часовой пояс; ввела своё — текст.
-   opts.geo(q) — подсказки [{ id, name, region, cc, lat, lon, tz }]; нет сети — поле просто принимает текст. */
-function placeField(item, key, opts, set) {
-  const v = opts.get(key);
+   geo(q) — подсказки [{ id, name, region, cc, lat, lon, tz }]; нет сети — поле просто принимает текст.
+   placeInput — само поле со списком, без подписи: им же пользуется «Добавить человека» в разборе по дате (js/screens/charts/). */
+export function placeInput({ value: v, set, geo, lang }) {
   const el = h('input', {
     class: 'input anketa-input', type: 'text', value: typeof v === 'string' ? v : v?.text || '',
     maxlength: '160', placeholder: at('placePh'), autocomplete: 'off',
@@ -83,7 +83,7 @@ function placeField(item, key, opts, set) {
   const where = h('p', { class: 'faint anketa-geo__where' });
   const showWhere = (val) => {
     if (val && typeof val === 'object') where.textContent = `📍 ${val.lat.toFixed(2)}, ${val.lon.toFixed(2)}${val.tz ? ` · ${val.tz}` : ''}`;
-    else where.textContent = val && opts.geo ? at('placePick') : '';
+    else where.textContent = val && geo ? at('placePick') : '';
   };
   showWhere(v);
   let timer = null;
@@ -100,14 +100,14 @@ function placeField(item, key, opts, set) {
     set(q || undefined);
     showWhere(q || undefined);
     clearTimeout(timer);
-    if (!opts.geo || q.length < 2) { list.hidden = true; return; }
+    if (!geo || q.length < 2) { list.hidden = true; return; }
     timer = setTimeout(async () => {
       const mine = ++seq;
       let found = [];
-      try { found = await opts.geo(q); } catch { found = []; }
+      try { found = await geo(q); } catch { found = []; }
       if (mine !== seq) return; // пришёл ответ на старые буквы — уже не нужен
       list.replaceChildren(...found.map((p) => {
-        const sub = [p.region, countryName(p.cc, opts.lang)].filter(Boolean).join(', ');
+        const sub = [p.region, countryName(p.cc, lang)].filter(Boolean).join(', ');
         const text = [p.name, sub].filter(Boolean).join(', ');
         return h('button', { type: 'button', class: 'anketa-geo__item', role: 'option', onclick: () => pickPlace(p, text) },
           h('span', { class: 'anketa-geo__name' }, p.name), sub ? h('span', { class: 'anketa-geo__region' }, sub) : null);
@@ -115,8 +115,11 @@ function placeField(item, key, opts, set) {
       list.hidden = !found.length;
     }, 250);
   });
-  return h('div', { class: 'anketa-q' }, ...label(item.label), el, list, where,
-    opts.geo ? h('p', { class: 'faint anketa-geo__credit' }, at('placeCredit')) : null);
+  return [el, list, where, geo ? h('p', { class: 'faint anketa-geo__credit' }, at('placeCredit')) : null];
+}
+
+function placeField(item, key, opts, set) {
+  return h('div', { class: 'anketa-q' }, ...label(item.label), ...placeInput({ value: opts.get(key), set, geo: opts.geo, lang: opts.lang }));
 }
 
 const label = (text, hint) => [h('p', { class: 'anketa-q__label' }, text), hint ? h('p', { class: 'faint anketa-q__hint' }, hint) : null];

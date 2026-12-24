@@ -13,6 +13,8 @@ import { chartsPartner } from '../../together/share.js';
 import { gt } from '../../together/texts.js';
 import { liveInto } from '../../ui/live.js';
 import { dateField } from '../../date-field/date-field.js';
+import { placeInput } from '../../anketa/form.js'; // город из списка, как в анкете (24.12.2026)
+import { request } from '../../account/session.js';
 
 /* Каждая карта — плашкой со стрелкой (владелец 27.11.2026: «три раздела, каждый открыть по потребности»): заголовок карточки
    становится названием плашки, остальное — внутри. Раскрытые помнятся между перерисовками. */
@@ -69,12 +71,25 @@ function addForm(ctx, S, role) {
   const name = h('input', { class: 'input', placeholder: S.name, maxlength: '40' });
   const date = dateField(''); // руками или число → месяц → год (18.12.2026)
   const time = h('input', { class: 'input', type: 'time' });
-  const city = h('input', { class: 'input', placeholder: S.city, maxlength: '80' });
   const tz = h('select', { class: 'input' }, ...zones.map((z) => h('option', { value: z, selected: z === here }, z)));
+  /* Город — из списка с сервера, как в анкете (владелец 24.12.2026: «почему город не выбирается… не показывает координаты»).
+     Выбрали из списка — координаты и часовой пояс города; пояса нет среди браузерных (Europe/Kyiv при Europe/Kiev) — добавляем. */
+  let place;
+  const city = placeInput({
+    value: undefined, lang: ctx.lang,
+    geo: async (q) => (await request(`/api/geo/places?q=${encodeURIComponent(q)}&lang=${ctx.lang}`)).places || [],
+    set: (v) => {
+      place = v;
+      if (!v || typeof v !== 'object' || !v.tz) return;
+      if (![...tz.options].some((o) => o.value === v.tz)) tz.append(h('option', { value: v.tz }, v.tz));
+      tz.value = v.tz;
+    },
+  });
   const save = h('button', { type: 'button', class: 'btn btn--gold' }, S.addBtn);
   save.addEventListener('click', () => {
     if (!date.value) { date.focus(); return; }
-    const p = people.add({ name: name.value, noName: S.noName, role, date: date.value, time: time.value, city: { text: city.value.trim(), tz: tz.value } });
+    const where = place && typeof place === 'object' ? { ...place, tz: tz.value } : { text: place || '', tz: tz.value };
+    const p = people.add({ name: name.value, noName: S.noName, role, date: date.value, time: time.value, city: where });
     go(ctx, p.id);
   });
   return h('details', { class: 'help__folder' },
@@ -82,7 +97,7 @@ function addForm(ctx, S, role) {
     h('div', { class: 'help__folder-body charts__form' }, name,
       h('label', { class: 'field__label' }, S.date), date,
       h('label', { class: 'field__label' }, S.time), time,
-      city, h('label', { class: 'field__label' }, S.tz), tz, save));
+      h('label', { class: 'field__label' }, S.city), ...city, h('label', { class: 'field__label' }, S.tz), tz, save));
 }
 
 /** Список: «Я» и шесть папок-разделов с людьми. */
