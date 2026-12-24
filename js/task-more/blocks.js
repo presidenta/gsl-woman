@@ -38,6 +38,10 @@ const listOf = (tag, cls, list, profile) => {
   return shownList.length ? h(tag, { class: cls }, ...shownList.map((x) => h('li', {}, ...inline(x, profile)))) : null;
 };
 
+/** «Как делать»: шаг — строка или { b, text, only } (жирное начало, кому видно). Одно место для задания дня и
+    второго задания: шаги-объекты раньше печатались как «[object Object]» (проверка 24.12.2026). */
+export const howList = (list, profile = currentProfile()) => listOf('ol', 'task__how', list, profile);
+
 export const sayLine = (s) => h('li', { class: 'say' },
   s.label ? h('span', { class: 'say__label' }, s.label) : null,
   h('q', { class: 'say__text' }, s.text || (s.kpk || []).join(' ')));
@@ -122,7 +126,7 @@ export function fullTask(task, profile = currentProfile()) {
     h('p', { class: 'task__text' }, task.text),
     task.how?.length ? h('div', { class: 'task__block' },
       h('p', { class: 'caps task__block-title' }, tm('how')),
-      h('ol', { class: 'task__how' }, ...task.how.map((s) => h('li', {}, s)))) : null,
+      howList(task.how, profile)) : null,
     ...moreBlocks(task, profile),
     lifeBlock(task, profile),
     task.levels ? h('ul', { class: 'task__levels' }, ...['min', 'full', 'max'].map((k, i) => (task.levels[k] ? h('li', {},

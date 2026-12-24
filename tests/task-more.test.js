@@ -53,3 +53,24 @@ test('повтор: стрелочка в кружке с подсказкой, 
   assert.match(cards, /endButton\(r\.task\.title/);
   assert.match(read('js/task-more/task-more.css'), /\.tm-arrow:hover::after/);
 });
+
+test('«Как делать»: шаг-объект { b, text } рисуется словами, а не «[object Object]»; only скрывает чужое (проверка 24.12.2026)', async () => {
+  // крошечная подделка DOM — только то, что нужно h()
+  class FakeNode { constructor(text = '') { this.text = text; this.kids = []; } get textContent() { return this.text + this.kids.map((k) => k.textContent).join(''); } }
+  class FakeEl extends FakeNode { constructor(tag) { super(); this.tag = tag; } append(...k) { this.kids.push(...k); } setAttribute() {} addEventListener() {} }
+  const saved = { document: globalThis.document, Node: globalThis.Node };
+  globalThis.Node = FakeNode;
+  globalThis.document = { createElement: (t) => new FakeEl(t), createTextNode: (s) => new FakeNode(s) };
+  try {
+    const { howList } = await import('../js/task-more/blocks.js');
+    const ol = howList([{ b: 'Решимость.', text: 'Реши одно дело.' }, 'Просто шаг.', { text: 'Только паре.', only: 'pair' }], 'single');
+    assert.equal(ol.tag, 'ol');
+    assert.equal(ol.kids.length, 2, 'шаг «только паре» одному не виден');
+    assert.equal(ol.kids[0].textContent, 'Решимость. Реши одно дело.');
+    assert.ok(!ol.textContent.includes('[object'), ol.textContent);
+  } finally {
+    globalThis.document = saved.document; globalThis.Node = saved.Node;
+  }
+  const today = read('js/screens/today/today.js');
+  assert.match(today, /howList\(task\.how, plan\.profile\)/, 'задание дня рисует шаги тем же howList');
+});

@@ -40,7 +40,7 @@ import { stemCard } from '../../stem/stem.js';
 import { streetCard } from '../../street/street.js';
 // Задание с добавками (более подробно, «Как это бывает в жизни», «Заметь и скажи», комплименты, «Зачем…»), второе задание
 // дня и повтор со стрелочкой — js/task-more/ (владелец 23.12.2026)
-import { moreBlocks, lifeBlock, noticeBlock, complBlock, whyBlock, roleBlock, oftenLine, listenTitle } from '../../task-more/blocks.js';
+import { howList, moreBlocks, lifeBlock, noticeBlock, complBlock, whyBlock, roleBlock, oftenLine, listenTitle } from '../../task-more/blocks.js';
 import { inspireCard } from '../../inspire/card.js';
 import { secondCard, repeatCard } from '../../task-more/cards.js';
 // «В поиске» — карточка дня: шаги недели (search/) тем же списком, что на экране «В поиске»
@@ -293,7 +293,7 @@ function taskCard(ctx, plan) {
     task.how?.length
       ? h('div', { class: 'task__block' },
         h('p', { class: 'caps task__block-title' }, t('today.howTitle')),
-        h('ol', { class: 'task__how' }, ...task.how.map((step) => h('li', {}, step))),
+        howList(task.how, plan.profile),
       )
       : null,
     // Что добавлено к заданию и история из жизни (js/task-more/)
