@@ -18,6 +18,7 @@ export const TM = {
     variantB: 'вариант Б',
     today: 'Сегодня — {title}',
     from: 'из недели {week}',
+    giftLead: 'Ты дошла до этого дня — и сегодня у тебя подарок: задание, которое может изменить жизнь.',
   },
   ua: {
     life: 'Як це буває в житті',
@@ -33,6 +34,7 @@ export const TM = {
     variantB: 'варіант Б',
     today: 'Сьогодні — {title}',
     from: 'з тижня {week}',
+    giftLead: 'Ти дійшла до цього дня — і сьогодні в тебе подарунок: завдання, яке може змінити життя.',
   },
   en: {
     life: 'How it happens in real life',
@@ -48,6 +50,7 @@ export const TM = {
     variantB: 'version B',
     today: 'Today — {title}',
     from: 'from week {week}',
+    giftLead: 'You have made it to this day — and today you get a gift: a task that can change your life.',
   },
 };
 
@@ -56,16 +59,19 @@ export const TM_MAN = {
     compl: 'Комплименты ей — выбери и скажи, глядя в глаза',
     complMore: 'Ещё — в «Комплименты ей»',
     why: 'Зачем она это делает',
+    giftLead: 'Ты дошёл до этого дня — и сегодня у тебя подарок: задание, которое может изменить жизнь.',
   },
   ua: {
     compl: 'Компліменти їй — обери і скажи, дивлячись в очі',
     complMore: 'Ще — у «Компліменти їй»',
     why: 'Навіщо вона це робить',
+    giftLead: 'Ти дійшов до цього дня — і сьогодні в тебе подарунок: завдання, яке може змінити життя.',
   },
   en: {
     compl: 'Compliments for her — pick one and say it, looking into her eyes',
     complMore: 'More — in “Compliments for her”',
     why: 'Why she does it',
+    giftLead: 'You have made it to this day — and today you get a gift: a task that can change your life.',
   },
 };
 

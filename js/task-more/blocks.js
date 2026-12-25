@@ -4,7 +4,8 @@ import { tm } from './texts.js';
 
 /* БЛОКИ ЗАДАНИЯ (владелец 23.12.2026, «Раков в квесте»): к заданию только ДОБАВЛЯЕМ — его текст, шаги, уровни и фразы
    остаются, как были. Поля с сервера, все необязательные:
-     more   — [{ title, lead?, steps?, items?, after?, say?, only? }] — «И ещё — …» (золотая рамка);
+     more   — [{ title, lead?, steps?, items?, after?, say?, only?, gift? }] — «И ещё — …» (золотая рамка);
+              gift: true — «подарок дня» (задание Ракова): значок 🎁, двойная рамка, строка «Ты дошла до этого дня…»;
      life   — [абзацы] — «Как это бывает в жизни»: история целиком, с образом и с тем, как можно иначе;
      notice — { lead?, say: [{ label, text }] } — «Заметь и скажи» (у мужчин: что она сделала для него);
      compl  — { items: [...], solo?: [...], link? } — комплименты из сборника слово в слово; solo — на «Вы», для «в поиске»;
@@ -51,10 +52,12 @@ const sayList = (list, profile) => {
   return shownList.length ? h('ul', { class: 'task__say' }, ...shownList.map(sayLine)) : null;
 };
 
-/** «И ещё — …»: то, что добавлено к заданию. */
+/** «И ещё — …»: то, что добавлено к заданию. gift — «подарок дня» (задания Ракова, владелец 25.12.2026: «это бонус,
+    плюшка: дошла до этого дня — и сегодня у тебя ещё одно задание»): значок, своя рамка и строка-подарок. */
 export function moreBlocks(task, profile = currentProfile()) {
-  return visible(task?.more, profile).map((m) => h('div', { class: 'tm-more' },
-    m.title ? h('p', { class: 'caps tm-more__title' }, m.title) : null,
+  return visible(task?.more, profile).map((m) => h('div', { class: m.gift ? 'tm-more tm-gift' : 'tm-more' },
+    m.title ? h('p', { class: 'caps tm-more__title' }, m.gift ? `🎁 ${m.title}` : m.title) : null,
+    m.gift ? h('p', { class: 'tm-gift__lead' }, tm('giftLead')) : null,
     ...visible(m.lead, profile).map((x) => para(x, profile)),
     listOf('ol', 'tm-steps', m.steps, profile),
     listOf('ul', 'tm-items', m.items, profile),

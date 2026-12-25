@@ -23,10 +23,21 @@ test('кому видно: без only — всем; «pair» — жена и «
 test('надписи на трёх языках, ключи совпадают; у мужчины — свои «Комплименты ей» и «Зачем она это делает»', () => {
   const keys = Object.keys(TM.ru).sort();
   for (const lang of ['ua', 'en']) assert.deepEqual(Object.keys(TM[lang]).sort(), keys, lang);
-  for (const lang of ['ru', 'ua', 'en']) assert.deepEqual(Object.keys(TM_MAN[lang]).sort(), ['complMore', 'compl', 'why'].sort(), lang);
+  for (const lang of ['ru', 'ua', 'en']) assert.deepEqual(Object.keys(TM_MAN[lang]).sort(), ['complMore', 'compl', 'why', 'giftLead'].sort(), lang);
   assert.equal(TM.ru.often, 'По возможности повторяй как можно чаще.');
   assert.equal(TM_MAN.ru.why, 'Зачем она это делает');
   assert.equal(TM.ru.open, 'Открыть задание полностью');
+});
+
+test('подарок дня (gift, задания Ракова, 25.12.2026): значок, своя рамка и строка «Ты дошла / дошёл до этого дня…»', () => {
+  const blocks = read('js/task-more/blocks.js');
+  assert.match(blocks, /m\.gift \? 'tm-more tm-gift' : 'tm-more'/);
+  assert.match(blocks, /m\.gift \? h\('p', \{ class: 'tm-gift__lead' \}, tm\('giftLead'\)\)/);
+  assert.match(read('js/task-more/task-more.css'), /\.tm-gift \{/);
+  assert.match(TM.ru.giftLead, /^Ты дошла до этого дня/);
+  assert.match(TM_MAN.ru.giftLead, /^Ты дошёл до этого дня/);
+  assert.match(TM.ua.giftLead, /^Ти дійшла/);
+  assert.ok(!/домашн/i.test(Object.values(TM).map((x) => x.giftLead).join(' ')), 'не «домашнее задание»');
 });
 
 test('второе задание дня повторяется по своему ритму, как задания недели', () => {

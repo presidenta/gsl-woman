@@ -12,6 +12,13 @@
 .tm-steps, .tm-items { margin: 6px 0; padding-left: 20px; }
 .tm-steps li, .tm-items li { margin: 6px 0; line-height: 1.5; }
 .tm-compl__list li { font-style: italic; }
+/* Подарок дня (gift: задания Ракова, 25.12.2026) — двойная золотая рамка и тёплый отлив, строка-подарок курсивом */
+.tm-gift {
+  border: 2px solid var(--c-gold);
+  background: linear-gradient(135deg, rgba(var(--rgb-gold), .16), rgba(var(--rgb-rose), .08));
+  box-shadow: 0 0 0 3px rgba(var(--rgb-gold), .10);
+}
+.tm-gift__lead { margin: 2px 0 6px; font-style: italic; color: var(--c-gold); font-size: .92rem; }
 .tm-compl__more { display: inline-block; margin-top: 4px; font-size: .82rem; color: var(--c-gold); text-decoration: none; border-bottom: 1px dotted currentColor; }
 
 .tm-life {
