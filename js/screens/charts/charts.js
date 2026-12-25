@@ -117,11 +117,20 @@ function addForm(ctx, S, role) {
     h('div', { class: 'help__folder-body charts__form' }, ...fields));
 }
 
-/** Правка под строкой человека (✎): те же поля, уже заполненные; раздел не меняется. Сохранили — форма закрывается. */
+/** Правка под строкой человека (✎): те же поля, уже заполненные, и «Раздел» — перенести человека в другую папку
+    (владелец 25.12.2026: «из пары в друзья или в любой другой раздел», чтобы в паре остался один). Сохранили — форма
+    закрывается, человек — в выбранном разделе, его папка раскрыта. */
 function editForm(ctx, S, p) {
   const close = () => { editing = null; ctx.rerender(); };
-  const fields = personFields(ctx, S, p, S.saveBtn, (d) => { people.update(p.id, d); close(); });
-  return h('div', { class: 'charts__form charts__edit-form' }, ...fields,
+  const group = h('select', { class: 'input charts__group' },
+    ...people.ROLES.map((g) => h('option', { value: g, selected: g === (p.role || 'other') }, S.groups[g])));
+  const fields = personFields(ctx, S, p, S.saveBtn, (d) => {
+    people.update(p.id, { ...d, role: group.value });
+    opened.add(`g-${group.value}`);
+    close();
+  });
+  return h('div', { class: 'charts__form charts__edit-form' }, ...fields.slice(0, -1),
+    h('label', { class: 'field__label' }, S.group), group, fields.at(-1),
     h('button', { type: 'button', class: 'link-btn' , onclick: close }, S.cancel));
 }
 

@@ -1,5 +1,5 @@
 // Люди «Разбора по дате рождения» (js/charts/people.js): правка записи (✎, сборка 389, владелец 25.12.2026 —
-// «можно редактировать этот раздел»). Меняются имя, дата, время, город; раздел, id и пометка ссылки — прежние.
+// «можно редактировать этот раздел»). Меняются имя, дата, время, город и раздел (перенос); id и пометка ссылки — прежние.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as store from '../js/core/store.js';
@@ -26,4 +26,17 @@ test('правка: «Без імені» получает имя, раздел 
   // чужого id нет — ничего не меняется
   assert.equal(people.update('нет-такого', { name: 'X', date: '2000-01-01' }), null);
   assert.equal(people.list().length, 2);
+});
+
+test('перенос в другой раздел: из «Пары» в «Друзья» — в паре остаётся один; неизвестный раздел не меняет прежний', () => {
+  store._useBackend(fakeStorage());
+  const a = people.add({ name: 'Андрій', role: 'partner', date: '1985-01-01' });
+  for (const t = Date.now(); Date.now() === t;);
+  const b = people.add({ name: 'Ігор', role: 'partner', date: '1987-02-02' });
+  const moved = people.update(b.id, { name: 'Ігор', date: '1987-02-02', role: 'friend' });
+  assert.equal(moved.role, 'friend');
+  assert.equal(moved.id, b.id);
+  assert.deepEqual(people.list().filter((p) => p.role === 'partner').map((p) => p.id), [a.id]);
+  assert.equal(people.update(b.id, { name: 'Ігор', date: '1987-02-02', role: 'nonsense' }).role, 'friend');
+  assert.equal(people.update(b.id, { name: 'Ігор', date: '1987-02-02' }).role, 'friend');
 });
