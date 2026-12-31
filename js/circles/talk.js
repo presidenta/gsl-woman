@@ -61,6 +61,8 @@ export function talkCard(ctx, plan) {
     photoOf('talk'), // карточки с вопросами у костра — js/photos/
     // Четыре вопроса выходного (js/weekend-talk/, владелец 29.11.2026): как мы · тема недели · мой шаг · дело —
     // вместо шести «Итогов недели» и трёх вопросов темы («10 вопросов на выходные — каторга»)
+    // «В поиске» — кому задать эти вопросы, пока пары нет (владелец 01.01.2027)
+    ctx.settings.profile === 'single' && !s.pair ? h('p', { class: 'card__text' }, wt(ctx.lang).single[side.get() === 'man' ? 'man' : 'woman']) : null,
     h('p', { class: 'card__text faint' }, wt(ctx.lang).lead),
     h('ol', { class: 'talk__questions talk__questions--weekend' }, ...weekendQuestions({ week: plan.week, talk: plan.talk, side: side.get(), lang: ctx.lang })
       .map((q) => h('li', {},

@@ -4,6 +4,10 @@
 export const TEXTS = {
   ru: {
     title: 'Четыре вопроса выходного',
+    single: { // «в поиске» (владелец 01.01.2027)
+      woman: 'Пока ты без пары, задай эти вопросы близкому человеку или ответь на них письменно. Так ты заранее поймёшь, о чём важно говорить с любимым.',
+      man: 'Пока ты без пары, задай эти вопросы близкому человеку или ответь на них письменно. Так ты заранее поймёшь, о чём важно говорить с любимой.',
+    },
     lead: 'Каждые выходные — четыре вопроса: три главных и вопрос о деле. Легко, по очереди: один говорит, другой слушает до конца и благодарит.',
     how: 'Как мы',
     howAlt: [
@@ -31,6 +35,10 @@ export const TEXTS = {
   },
   ua: {
     title: 'Чотири запитання вихідного',
+    single: { // «в поиске» (владелец 01.01.2027)
+      woman: 'Поки ти без пари, постав ці запитання близькій людині або дай на них відповідь письмово. Так ти заздалегідь зрозумієш, про що важливо говорити з коханим.',
+      man: 'Поки ти без пари, постав ці запитання близькій людині або дай на них відповідь письмово. Так ти заздалегідь зрозумієш, про що важливо говорити з коханою.',
+    },
     lead: 'Щовихідних — чотири запитання: три головні та запитання про справу. Легко, по черзі: один говорить, інший слухає до кінця й дякує.',
     how: 'Як ми',
     howAlt: [
@@ -58,6 +66,10 @@ export const TEXTS = {
   },
   en: {
     title: 'Four weekend questions',
+    single: { // «в поиске» (владелец 01.01.2027)
+      woman: 'While you’re single, ask someone close these questions or answer them in writing. That way you’ll know in advance what matters to talk about with the man you love.',
+      man: 'While you’re single, ask someone close these questions or answer them in writing. That way you’ll know in advance what matters to talk about with the woman you love.',
+    },
     lead: 'Every weekend — four questions: three main ones and one about each other’s work. Keep it light and take turns: one talks, the other listens to the end and says thank you.',
     how: 'How are we',
     howAlt: [

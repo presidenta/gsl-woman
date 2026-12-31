@@ -32,6 +32,7 @@
 .intim-weekend__levels { list-style: none; margin: var(--sp-3) 0; padding: 0; display: grid; gap: 6px; }
 .intim-weekend__levels b { color: var(--c-gold); }
 .intim-weekend__solo { margin-top: var(--sp-2); }
+.intim-weekend__own { margin-bottom: var(--sp-2); }
 .intim-weekend__other { color: var(--c-gold); font-weight: 700; }
 .intim-weekend__link { margin-top: var(--sp-2); }
 /* Плюс в кнопке — цветом букв кнопки (золото-вырезка в тексте кнопки его прячет) */

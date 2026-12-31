@@ -11,7 +11,8 @@ import { it } from './texts.js';
 /* ИНТИМ-КВЕСТ ВЫХОДНОГО (владелец 21.11.2026: «хотя бы раз в неделю — в субботу или воскресенье, когда дни
    разгружены»): карточка на «Сегодня» в 6-й и 7-й день недели программы, в разделе «Отношения». Одно задание на
    неделю (24, дальше по кругу), три уровня, «Сделали» — +1 балл в тот день, когда нажали (score/deeds, вид intim);
-   отмечено в субботу — в воскресенье карточка показывает, что сделано. Без пары — строка solo. */
+   отмечено в субботу — в воскресенье карточка показывает, что сделано. Без пары — строка solo: у профиля
+   «в поиске» — первой, до задания (владелец 01.01.2027), у остальных, кто не связан с парой, — внизу, как было. */
 
 export const DEED = 'intim';
 const showsOn = (plan) => plan?.dayInWeek === 6 || plan?.dayInWeek === 7;
@@ -30,6 +31,8 @@ export function weekendCard(ctx, plan) {
   const today = deeds.isDone(ctx.todayIso, DEED);
   const other = !today && deeds.isDone(otherDay(ctx.todayIso, plan.dayInWeek), DEED);
   const levels = it('levels');
+  const own = ctx.settings.profile === 'single';
+  const solo = pairNow() ? null : h('p', { class: own ? 'card__text intim-weekend__own' : 'faint intim-weekend__solo' }, intim.weekend.solo);
   return foldCard({
     id: 'intim',
     cls: 'intim-weekend',
@@ -38,13 +41,14 @@ export function weekendCard(ctx, plan) {
     lead: task.title,
     points: today ? 1 : 0,
     body: [
+      own ? solo : null,
       h('p', { class: 'faint' }, intim.weekend.lead),
       h('h2', { class: 'card__title' }, task.title),
       h('p', { class: 'card__text' }, task.text),
       h('p', { class: 'caps intim-weekend__caps' }, it('how')),
       h('ol', { class: 'intim-weekend__how' }, ...task.how.map((s) => h('li', {}, s))),
       h('ul', { class: 'intim-weekend__levels' }, ...task.levels.map((s, i) => h('li', {}, h('b', {}, `${levels[i]}: `), s))),
-      pairNow() ? null : h('p', { class: 'faint intim-weekend__solo' }, intim.weekend.solo),
+      own ? null : solo,
       other ? h('p', { class: 'intim-weekend__other' }, it('doneOther')) : null,
       h('button', {
         type: 'button',
