@@ -1,0 +1,32 @@
+/* Поле даты «ДД.ММ.РРРР» и календарь по шагам число → месяц → год (date-field.js). */
+
+.date-field { position: relative; display: grid; gap: 6px; min-width: 0; }
+.date-field__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: center; }
+.date-field__input { min-width: 0; width: 100%; max-width: 11em; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+.date-field__input.is-bad { border-color: #ff6658; }
+.date-field__btn {
+  display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border-radius: var(--r-md);
+  border: 1px solid var(--c-line-strong); background: var(--c-surface); color: var(--c-gold); cursor: pointer;
+}
+.date-field__btn svg { width: 22px; height: 22px; }
+
+.date-field__panel {
+  position: absolute; top: calc(100% + 4px); right: 0; z-index: 30; width: min(320px, 86vw);
+  padding: var(--sp-2); border: 1px solid var(--c-line-strong); border-radius: var(--r-md);
+  background: var(--c-surface); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+.date-field__panel[hidden] { display: none; }
+.date-field__head { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-2); }
+.date-field__head b { color: var(--c-gold); }
+.date-field__back { border: 0; background: none; color: var(--c-text-dim); font: inherit; font-size: var(--fs-sm); cursor: pointer; padding: 4px 0; }
+
+.date-field__grid { display: grid; gap: 4px; }
+.date-field__grid--days { grid-template-columns: repeat(7, 1fr); }
+.date-field__grid--months { grid-template-columns: repeat(3, 1fr); }
+.date-field__grid--years { grid-template-columns: repeat(4, 1fr); max-height: 260px; overflow-y: auto; }
+.date-field__cell {
+  min-height: 38px; padding: 0 4px; border: 1px solid var(--c-line); border-radius: var(--r-sm, 8px);
+  background: none; color: var(--c-text); font: inherit; font-size: var(--fs-sm); cursor: pointer;
+}
+.date-field__cell:hover, .date-field__cell:focus-visible { border-color: var(--c-gold); color: var(--c-gold); outline: none; }
+.date-field__cell:disabled { opacity: 0.3; cursor: default; border-color: transparent; }

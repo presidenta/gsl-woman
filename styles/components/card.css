@@ -1,0 +1,129 @@
+/* КАРТОЧКИ, ЗНАЧКИ И МЕТКИ.
+   .card — основная поверхность. .card--hero — главная карточка экрана: тонкая металлическая рамка
+   (градиент под прозрачной заливкой) и розовое свечение сверху. */
+
+/* Внутреннее поле 16 px, а не 22: текст шире на телефоне (владелец 15.11.2026: «очень узко, как колбаса») */
+.card {
+  position: relative;
+  padding: var(--sp-4);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-lg);
+  background: var(--c-surface);
+  box-shadow: var(--sh-card);
+}
+
+.card + .card {
+  margin-top: var(--sp-4);
+}
+
+.card--hero {
+  /* Главная рамка — та же светящаяся кромка, что у кнопок (владелец 18.11.2026: «одинаковая, как у всех кнопок, яркая»):
+     перелив --rim и свечение --glow-rim; цвет — токены части (золото у мужской, розовое золото у женской) */
+  border: 1.5px solid transparent;
+  background:
+    var(--g-rose-glow) padding-box,
+    linear-gradient(var(--c-bg-raise), var(--c-bg-raise)) padding-box,
+    var(--rim) border-box;
+  box-shadow: var(--glow-rim);
+  overflow: hidden;
+}
+
+.card--soft {
+  background: var(--g-gold-soft);
+}
+
+.card__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-3);
+}
+
+.card__title {
+  font-family: var(--f-display);
+  font-size: var(--fs-xl);
+  font-weight: 600;
+  line-height: var(--lh-tight);
+}
+
+.card__text {
+  margin-top: var(--sp-2);
+  color: var(--c-text-dim);
+}
+
+.card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  margin-top: var(--sp-5);
+}
+
+/* Значок в кружке у заголовка карточки */
+.card__icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--g-gold-soft);
+  border: 1px solid var(--c-line-strong);
+  color: var(--c-gold);
+  flex: none;
+}
+
+/* Значки крупнее (владелец 15.11.2026: «непонятно, что это значок») */
+.card__icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+/* Метка-пилюля: «Неделя 2», «Минимум», «Сделано» */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--c-line-strong);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-gold);
+  white-space: nowrap;
+}
+
+.chip--solid {
+  border: 0;
+  background: var(--g-gold-smooth);
+  color: var(--c-on-gold);
+  font-weight: 800;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 4px 14px -6px rgba(var(--rgb-glow), 0.7);
+}
+
+.chip--muted {
+  color: var(--c-text-faint);
+  border-color: var(--c-line);
+}
+
+.divider {
+  height: 1px;
+  margin: var(--sp-5) 0;
+  border: 0;
+  background: linear-gradient(90deg, transparent, var(--c-line-strong), transparent);
+}
+
+/* Пустое состояние списка */
+.empty {
+  padding: var(--sp-6) var(--sp-4);
+  text-align: center;
+  color: var(--c-text-faint);
+}
+
+.empty__title {
+  font-family: var(--f-display);
+  font-size: var(--fs-xl);
+  color: var(--c-text-dim);
+  margin-bottom: var(--sp-2);
+}

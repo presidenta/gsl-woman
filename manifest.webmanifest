@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "GSL (W+M)⁺ — квест для чоловіків і жінок, а також їхніх батьків",
+  "short_name": "GSL (W+M)⁺",
+  "description": "GSL Woman+ і GSL Man+: щоденні завдання квесту, нагадування і твоя історія змін.",
+  "start_url": "./#/today",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#150c11",
+  "theme_color": "#150c11",
+  "lang": "uk",
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

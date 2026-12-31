@@ -1,0 +1,350 @@
+/* ЭКРАН «ПОМОЩЬ»: библиотека — разделы раскрываются по нажатию. Цвета и отступы — только токены. */
+
+.help__intro {
+  margin: 0 0 var(--sp-4);
+  color: var(--c-text-dim);
+}
+
+.help__meet,
+.help__item {
+  margin-top: var(--sp-3);
+}
+
+.help__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  cursor: pointer;
+  list-style: none;
+}
+
+.help__summary::-webkit-details-marker {
+  display: none;
+}
+
+.help__title {
+  flex: 1;
+  font-family: var(--f-display);
+  font-size: var(--fs-lg);
+}
+
+.help__chevron {
+  width: 1.1em;
+  height: 1.1em;
+  transition: transform var(--t-fast) var(--ease);
+}
+
+.help__item[open] .help__chevron {
+  transform: rotate(90deg);
+}
+
+.help__lead {
+  margin-top: var(--sp-3);
+}
+
+.help__group {
+  margin-top: var(--sp-4);
+}
+
+.help__group-title {
+  margin: 0 0 var(--sp-2);
+}
+
+.help__list {
+  margin: 0;
+  padding-left: var(--sp-5);
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.help__entry {
+  display: grid;
+  gap: var(--sp-1);
+}
+
+.help__text {
+  color: var(--c-text);
+}
+
+.help__note {
+  color: var(--c-text-dim);
+  font-size: var(--fs-sm);
+}
+
+/* Папки внутри пункта (например, «Три вопроса», «Карта любви») — раскрываются по нажатию */
+/* Рамка папки выступает в поле карточки, а текст внутри стоит по одной линии с текстом карточки — без второго
+   отступа, текст во всю ширину (владелец 15.11.2026: «текст по размеру внешнего квадрата») */
+.help__folder {
+  margin: var(--sp-3) calc(-1 * var(--sp-2)) 0;
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-md);
+  padding: var(--sp-3) calc(var(--sp-2) - 1px);
+}
+
+/* Папка по ссылке из задания (#…&folder=) встаёт под шапкой, а не за ней — как плашки (fold-end.css) */
+.help__folder[data-folder] {
+  scroll-margin-top: 84px;
+}
+
+.help__folder-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  cursor: pointer;
+  list-style: none;
+  font-weight: 600;
+}
+
+.help__folder-summary::-webkit-details-marker {
+  display: none;
+}
+
+.help__folder[open] > .help__folder-summary .help__chevron {
+  transform: rotate(90deg);
+}
+
+.help__folder-body {
+  margin-top: var(--sp-3);
+}
+
+.help__section + .help__section {
+  margin-top: var(--sp-5);
+}
+
+.help__section-title {
+  margin: 0 0 var(--sp-2);
+  font-family: var(--f-display);
+  font-size: var(--fs-md);
+  color: var(--c-gold);
+}
+
+.help__section-lead {
+  margin: 0 0 var(--sp-3);
+  color: var(--c-text-dim);
+}
+
+/* «Как понимать ответ» — подсказка под вопросом */
+.help__read {
+  margin: var(--sp-1) 0 0;
+  padding: var(--sp-2) var(--sp-3);
+  border-left: 2px solid var(--c-gold);
+  color: var(--c-text-dim);
+  font-size: var(--fs-sm);
+}
+
+.help__read-label {
+  color: var(--c-gold);
+}
+
+.help__sources {
+  margin-top: var(--sp-3);
+  font-size: var(--fs-sm);
+  color: var(--c-text-dim);
+}
+
+.help__source-list {
+  margin: var(--sp-1) 0 0;
+  padding-left: var(--sp-5);
+  display: grid;
+  gap: var(--sp-1);
+}
+
+.help__source-list a {
+  color: var(--c-gold);
+}
+
+/* «Правила нашего дома»: строка правила — текст (нажать — изменить) и «−»; ниже поле и «＋» */
+.help__rules {
+  margin: var(--sp-3) 0 0;
+  padding-left: var(--sp-5);
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.help__rule {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.help__rule-text {
+  flex: 1;
+  min-width: 0;
+  padding: var(--sp-1) 0;
+  border: 0;
+  background: none;
+  color: var(--c-text);
+  font: inherit;
+  text-align: left;
+  cursor: text;
+}
+
+.help__rule-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.help__rule-btn {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border: 1px solid var(--c-line-strong);
+  border-radius: var(--r-pill);
+  background: none;
+  color: var(--c-gold);
+  cursor: pointer;
+}
+
+.help__rule-btn svg {
+  width: 1.2em;
+  height: 1.2em;
+}
+
+.help__rule-add {
+  display: flex;
+  gap: var(--sp-2);
+  margin-top: var(--sp-4);
+}
+
+/* Крестик у правила — без круга, тихий; ярче — когда на него наводят или нажимают */
+.help__rule-x {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-text-faint);
+  cursor: pointer;
+  transition: color var(--t-fast) var(--ease);
+}
+
+.help__rule-x svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+
+.help__rule-x:hover,
+.help__rule-x:focus-visible,
+.help__rule-x:active {
+  color: var(--c-flag-red);
+}
+
+/* Число на плашке: «3 вопроса», «36 вопросов» */
+.help__count {
+  flex: none;
+  padding: 2px var(--sp-2);
+  border: 1px solid var(--c-line-strong);
+  border-radius: var(--r-pill);
+  color: var(--c-gold);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.help__folder-title {
+  flex: 1;
+}
+
+.help__section-title .help__count {
+  margin-left: var(--sp-2);
+  vertical-align: middle;
+}
+
+/* Флаги под вопросом и итог — общий вид, styles/components/flags.css */
+.help__flags-hint {
+  margin: 0 0 var(--sp-3);
+}
+
+
+/* Фигура типа — в полный рост слева, текст её обтекает (с 80; владелец 15.11.2026: «увеличь, текст вокруг фото,
+   без пустоты; голову и фигуру не обрезать») */
+.help__entry--figure {
+  display: flow-root;
+}
+
+.help__entry--figure .help__text,
+.help__entry--figure .help__note {
+  display: block;
+}
+
+.help__entry--figure .help__note { margin-top: var(--sp-1); }
+
+.help__figure {
+  float: left;
+  width: 42%;
+  max-width: 170px;
+  height: auto;
+  margin: 2px var(--sp-3) var(--sp-2) 0;
+  border-radius: var(--r-md);
+  border: 1px solid var(--c-line);
+  background: var(--c-surface-2, rgba(255, 255, 255, 0.04));
+}
+
+/* Лучший выбор («Какой быть — твой выбор»: муза и плюс) — золотом; остальные — тише */
+.help__entry--best {
+  padding: var(--sp-2);
+  border: 1px solid var(--c-line-strong);
+  border-radius: var(--r-md);
+  background: var(--g-gold-soft);
+}
+
+.help__entry--best .help__text { color: var(--c-gold); font-weight: 600; }
+.help__entry--best .help__figure { border-color: var(--c-line-strong); }
+
+/* Кто автор — строкой над вопросами («По трактовке Павла Ракова — …») */
+.help__by {
+  margin: 0 0 var(--sp-2);
+  font-size: var(--fs-xs);
+  color: var(--c-gold);
+}
+
+/* Список с фигурами — без отступа нумерации: фигура сама отмечает запись, текст шире */
+.help__list:has(> .help__entry--figure) {
+  padding-left: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--sp-4);
+}
+
+/* Название типа в тексте — золотом (вместо подписи под фото, 15.11.2026) */
+.key-word {
+  color: var(--c-gold);
+  font-weight: 600;
+  font-style: normal;
+}
+
+/* Книжечка «Библиотеки» (пункт energy, 22.11.2026) — текст как в книге: точки вместо номеров, абзацы без значков,
+   вложенный список под пунктом, абзац после списка; во вступлении главы может быть два абзаца (перенос строки) */
+.help__section-lead { white-space: pre-line; }
+.help__list--dots { list-style: disc; }
+.help__list--plain { list-style: none; padding-left: 0; }
+.help__sub {
+  margin: var(--sp-1) 0 0;
+  padding-left: var(--sp-4);
+  display: grid;
+  gap: var(--sp-1);
+  list-style: circle;
+  color: var(--c-text);
+  font-size: var(--fs-sm);
+}
+.help__after { margin: var(--sp-3) 0 0; }
+/* Пункт — сетка (.help__entry), а у сетки нет значка списка: в книжечке точки и номера вернуть, как в тексте */
+/* Сильнее правил обтекания фото (photos.css: .has-photo … display: block — там значки пропадают): та же сила + класс */
+.help__list.help__list.help__list:is(.help__list--dots, .help__list--num) {
+  padding-left: var(--sp-5);
+  list-style-position: outside;
+}
+.help__list:is(.help__list--dots, .help__list--num) > .help__entry.help__entry:not(.help__entry--figure) { display: list-item; }
+.help__list:is(.help__list--dots, .help__list--num) > .help__entry > .help__sub { margin-top: var(--sp-1); }
+/* Номер и точка — в строку с текстом пункта (обтекание фото ставило текст блоком под номер) */
+.help__list.help__list:is(.help__list--dots, .help__list--num) > .help__entry.help__entry > .help__text { display: inline; }
+
+/* «Анкеты» в «Артефактах»: ссылка на «Пять языков любви» — строкой как папка, стрелка справа (с 177) */
+.surveys__link { display: block; color: inherit; text-decoration: none; }
+.surveys__link .help__folder-title { flex: 1; }
+.surveys__arrow { width: 18px; height: 18px; flex: none; color: var(--c-gold); }

@@ -1,0 +1,1 @@
+var n=["ua","ru","en"],e="ru",s=["morning","noon","evening"],c={morning:"08:00",noon:"13:00",evening:"20:00"},r=["min","full","max"],E="gsl-woman:";var o=globalThis.location,t=o?.protocol==="http:"&&["localhost","127.0.0.1"].includes(o.hostname),p=t?"http://localhost:8580":"https://game.coreviaflow.com/genesisystem";export{n as a,e as b,s as c,c as d,r as e,E as f,p as g};

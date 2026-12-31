@@ -1,0 +1,14 @@
+{
+  "name": "gsl-woman",
+  "private": true,
+  "type": "module",
+  "description": "GSL Woman — приложение-напоминание для женского тренинга. Исходники — чистые модули; телефону — собранное в dist/ (npm run files).",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "files": "node tools/files.mjs",
+    "icons": "python tools/icons.py"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.2"
+  }
+}

@@ -1,0 +1,238 @@
+/* АККАУНТ: кружок фото, «кто вошёл» в шапке, карточка в настройках.
+   Кружок — фото в золотом ободке; нет фото — буква металлом на тёмном. */
+
+.avatar {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--c-bg-raise);
+  box-shadow: 0 0 0 1.5px var(--c-gold-deep), 0 0 0 3px var(--c-bg), 0 0 0 4px rgba(var(--rgb-gold), 0.35);
+}
+
+.avatar--sm {
+  width: 36px;
+  height: 36px;
+}
+
+.avatar--lg {
+  width: 76px;
+  height: 76px;
+}
+
+.avatar__letter {
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-style: italic;
+  background: var(--g-gold-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.avatar--sm .avatar__letter {
+  font-size: 19px;
+}
+
+.avatar--lg .avatar__letter {
+  font-size: 38px;
+}
+
+.avatar__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* В шапке */
+/* Карточка в настройках */
+.account {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'photo who actions' 'photo links links';
+  align-items: center;
+  padding-top: var(--sp-5);
+  padding-bottom: var(--sp-5);
+  column-gap: var(--sp-4);
+  row-gap: 6px;
+  overflow: hidden;
+}
+
+.account__glow {
+  grid-area: 1 / 1 / -1 / -1;
+}
+
+.account__photo {
+  grid-area: photo;
+  align-self: center;
+}
+
+.account__glow {
+  position: absolute;
+  inset: 0;
+  background: var(--g-rose-glow);
+  pointer-events: none;
+}
+
+.account__photo {
+  position: relative;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+}
+
+.account__cam {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--g-gold-smooth);
+  color: var(--c-on-gold);
+  box-shadow: 0 0 0 3px var(--c-bg-raise), 0 6px 16px -6px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.account__cam svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 2.1;
+}
+
+.account__who {
+  grid-area: who;
+  position: relative;
+  display: grid;
+  align-self: end;
+  min-width: 0;
+  gap: 3px;
+}
+
+/* Фото есть: «📷 Сменить фото · Убрать» — одна тонкая строка под кабинетом; нет — «Добавить фото» */
+.account__links {
+  grid-area: links;
+  position: relative;
+  display: flex;
+  align-items: center;
+  align-self: start;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.account__links .account__link {
+  margin-top: 0;
+  text-decoration: none;
+}
+
+.account__links .account__link:hover,
+.account__links .account__link:focus-visible {
+  text-decoration: underline;
+}
+
+/* Нажатие на фото — лёгкий отклик: фото само по себе кнопка «сменить» */
+.account__photo .avatar {
+  transition: transform var(--t-fast, 0.15s) var(--ease, ease);
+}
+
+.account__photo:active .avatar {
+  transform: scale(0.97);
+}
+
+.account__links .account__link--change {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--c-gold);
+}
+
+.account__link-icon svg {
+  display: block;
+  width: 13px;
+  height: 13px;
+  stroke-width: 2;
+}
+
+.account__dot {
+  color: var(--c-text-faint);
+  font-size: var(--fs-xs);
+}
+
+.account__link {
+  justify-self: start;
+  margin-top: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-text-faint);
+  font-size: var(--fs-xs);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* «Обновить» и «Выйти» — два квадратных значка без слов в правом верхнем углу, как кнопка обновления «Кванта»
+   (.upd-btn.head-btn в его app.css): 36×36, тонкая золотая рамка, тёмный фон, значок линией, при касании — свечение.
+   Подписи — во всплывающей подсказке и для экранного чтеца (владелец 12.11.2026). */
+.account__actions {
+  grid-area: actions;
+  position: relative;
+  display: flex;
+  align-self: start;
+  gap: var(--sp-2);
+}
+
+.account__icon {
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(var(--rgb-gold), 0.4);
+  border-radius: 11px;
+  background: rgba(var(--rgb-bg), 0.94);
+  color: var(--c-champagne);
+  transition: border-color 0.2s, box-shadow 0.3s;
+}
+
+.account__icon svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 2;
+}
+
+@media (hover: hover) {
+  .account__icon:hover {
+    border-color: var(--c-gold);
+    box-shadow: 0 0 12px rgba(var(--rgb-gold), 0.4);
+  }
+}
+
+.account__icon:active {
+  border-color: var(--c-gold);
+  box-shadow: 0 0 14px rgba(var(--rgb-gold), 0.55);
+}
+
+/* Телефон: фото и значки компактнее, чтобы имя и «Кабинет № 1» стояли целиком */
+@media (max-width: 420px) {
+  .account {
+    column-gap: var(--sp-3);
+  }
+
+  .account .avatar--lg {
+    width: 64px;
+    height: 64px;
+  }
+
+  .account .avatar--lg .avatar__letter {
+    font-size: 32px;
+  }
+
+  .account__actions {
+    gap: 6px;
+  }
+}

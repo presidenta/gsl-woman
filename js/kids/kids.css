@@ -1,0 +1,1009 @@
+/* ДЕТСКИЙ КАБИНЕТ — вид (js/kids/). Телефон ребёнка: <html data-side="kid"> (kid-app.js) — ночное синее небо и тёплое
+   золото: ярче и веселее взрослых частей, те же токены (styles/tokens.css), компоненты ничего о части не знают.
+   Дела семьи в чате и вкладка «Дети» у родителя — в цветах его части. */
+
+:root[data-side="kid"] {
+  --c-bg: #0d1430;
+  --c-bg-raise: #17204a;
+  --c-surface: rgba(220, 232, 255, 0.06);
+  --c-surface-strong: rgba(220, 232, 255, 0.11);
+  --c-line: rgba(255, 214, 120, 0.18);
+  --c-line-strong: rgba(255, 214, 120, 0.42);
+  --c-scrim: rgba(5, 8, 22, 0.7);
+
+  --c-text: #f4f6ff;
+  --c-text-dim: #c3cbe8;
+  --c-text-faint: #8d97bf;
+  --c-on-gold: #2a1c02;
+
+  --c-gold: #ffd36e;
+  --c-gold-deep: #f0a72e;
+  --c-rose: #ff9db0;
+  --c-champagne: #ffe9b8;
+
+  --rgb-gold: 255, 211, 110;
+  --rgb-bg: 13, 20, 48;
+  --rgb-raise: 23, 32, 74;
+  --rgb-ink: 5, 8, 22;
+  --rgb-rose: 255, 157, 176;
+  --rgb-on-gold: 42, 28, 2;
+  --rgb-glow: 255, 190, 90;
+
+  --g-gold: linear-gradient(118deg, #fff2c4 0%, #ffd36e 30%, #f0a72e 55%, #ffe08f 78%, #f5b13c 100%);
+  --g-gold-smooth: linear-gradient(135deg, #fff2c4 0%, #ffd36e 35%, #f0a72e 70%, #ffe08f 100%);
+  --g-gold-text: linear-gradient(100deg, #ffe08f 0%, #ffc94a 45%, #fff2c4 60%, #f5b13c 100%);
+  --g-page:
+    radial-gradient(90% 55% at 85% -10%, rgba(255, 211, 110, 0.16), transparent 60%),
+    radial-gradient(80% 50% at -10% 20%, rgba(110, 200, 255, 0.12), transparent 60%),
+    radial-gradient(120% 70% at 50% 110%, rgba(120, 90, 255, 0.18), transparent 60%),
+    var(--c-bg);
+}
+
+/* ---------- Ворота: вход, ожидание, кабинет закрыт ---------- */
+
+.kid-app--gate {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: var(--sp-5) var(--gutter);
+}
+
+.kid-gate {
+  width: min(100%, 420px);
+  display: grid;
+  gap: var(--sp-3);
+  text-align: center;
+}
+
+.kid-gate .field {
+  text-align: left;
+}
+
+.kid-gate__icon {
+  font-size: 56px;
+  line-height: 1;
+}
+
+.kid-gate__icon--wait {
+  animation: kid-sway 2.4s ease-in-out infinite;
+}
+
+.kid-gate__name {
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  color: var(--c-gold);
+}
+
+.kid-gate__err {
+  color: var(--c-rose);
+  font-weight: 600;
+}
+
+.kid-code {
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-weight: 800;
+  text-align: center;
+}
+
+@keyframes kid-sway {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(8deg); }
+}
+
+/* ---------- Каркас ---------- */
+
+.kid-header {
+  gap: var(--sp-2);
+}
+
+.kid-header__level {
+  font-size: 26px;
+}
+
+.kid-header__name {
+  font-weight: 800;
+  font-size: var(--fs-md);
+}
+
+.kid-header__stars {
+  font-weight: 800;
+  font-size: var(--fs-md);
+}
+
+.kid-header__brand {
+  font-weight: 800;
+  font-size: var(--fs-sm);
+  letter-spacing: 0.06em;
+  margin-left: var(--sp-2);
+}
+
+.kid-nav__icon {
+  font-size: 22px;
+  line-height: 1;
+  filter: grayscale(0.6);
+  opacity: 0.75;
+}
+
+.kid-nav .app-nav__item[aria-current='page'] .kid-nav__icon {
+  filter: none;
+  opacity: 1;
+  transform: scale(1.12);
+}
+
+.kid-view > * + * {
+  margin-top: var(--sp-4);
+}
+
+.kid-lead {
+  margin-top: 0;
+}
+
+.kid-logout {
+  margin-top: var(--sp-6);
+}
+
+/* ---------- Ступень и звёзды ---------- */
+
+.kid-level {
+  text-align: center;
+  display: grid;
+  gap: var(--sp-2);
+  justify-items: center;
+}
+
+.kid-level__tree {
+  font-size: 72px;
+  line-height: 1;
+  animation: kid-grow 3.2s ease-in-out infinite;
+}
+
+.kid-level__stars {
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+}
+
+@keyframes kid-grow {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+.kid-bar {
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--c-surface-strong);
+  overflow: hidden;
+}
+
+.kid-bar__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--g-gold-smooth);
+  box-shadow: 0 0 12px rgba(var(--rgb-gold), 0.6);
+}
+
+/* ---------- Строки: задания, навыки, мечты ---------- */
+
+.kid-rows {
+  list-style: none;
+  margin: var(--sp-3) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.kid-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3);
+  border-radius: var(--r-md, 14px);
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+}
+
+.kid-row--skill {
+  flex-wrap: wrap;
+}
+
+.kid-row--wait {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.kid-row--wait .kid-row__main {
+  flex: none;
+}
+
+.kid-row__icon {
+  font-size: 24px;
+  flex: none;
+}
+
+.kid-row {
+  flex-wrap: wrap;
+}
+
+.kid-row__title {
+  flex: 1 1 140px;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.kid-row__main {
+  flex: 1 1 180px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kid-row__meta {
+  font-size: var(--fs-xs);
+}
+
+.kid-row__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.kid-row__btn {
+  min-height: 38px;
+  padding-inline: var(--sp-3);
+  font-size: var(--fs-sm);
+}
+
+.kid-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  background: var(--c-surface-strong);
+  color: var(--c-text-dim);
+  width: fit-content;
+}
+
+.kid-badge.is-ok,
+.kid-badge.is-bought {
+  background: rgba(var(--rgb-gold), 0.18);
+  color: var(--c-gold);
+}
+
+.kid-badge.is-wait,
+.kid-badge.is-planned {
+  background: rgba(110, 200, 255, 0.16);
+  color: #9fdcff;
+}
+
+.kid-dream.is-month {
+  border-color: var(--c-line-strong);
+  box-shadow: 0 0 18px -8px rgba(var(--rgb-gold), 0.7);
+}
+
+.kid-dream.is-done .kid-row__title {
+  color: var(--c-gold);
+}
+
+.kid-dream__note {
+  font-style: italic;
+  color: var(--c-text-dim);
+}
+
+.kid-dream--parent .kid-chips {
+  margin-top: var(--sp-1);
+}
+
+/* ---------- Кнопки-фишки и звёзды ---------- */
+
+.kid-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin: var(--sp-2) 0;
+}
+
+.kid-chip {
+  border: 1px solid var(--c-line);
+  background: var(--c-surface);
+  color: var(--c-text-dim);
+  border-radius: 999px;
+  padding: 7px 13px;
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+
+.kid-chip.is-on {
+  background: rgba(var(--rgb-gold), 0.2);
+  border-color: var(--c-line-strong);
+  color: var(--c-gold);
+  font-weight: 700;
+}
+
+.kid-chip.is-static {
+  cursor: default;
+}
+
+.kid-stars-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.kid-stars-pick__n {
+  border: 1px solid var(--c-line);
+  background: var(--c-surface);
+  color: var(--c-text-dim);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.kid-stars-pick__n[aria-checked='true'] {
+  background: rgba(var(--rgb-gold), 0.22);
+  border-color: var(--c-line-strong);
+  color: var(--c-gold);
+}
+
+.kid-confirm {
+  width: 100%;
+  display: grid;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+
+.kid-confirm__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+/* ---------- Дела семьи в чате ---------- */
+
+.kid-task {
+  align-self: stretch;
+  max-width: 100%;
+  border: 1px dashed var(--c-line-strong);
+  background: rgba(var(--rgb-gold), 0.06);
+}
+
+.kid-task.is-done {
+  border-style: solid;
+  opacity: 0.85;
+}
+
+.kid-task__text {
+  font-weight: 700;
+  margin: 2px 0;
+}
+
+.kid-task__stars {
+  font-size: var(--fs-xs);
+  color: var(--c-gold);
+  font-weight: 700;
+}
+
+.kid-task__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+
+.kid-task__who {
+  font-size: var(--fs-sm);
+  color: var(--c-text-dim);
+}
+
+.kid-task__take {
+  margin-top: var(--sp-2);
+}
+
+.kid-task__done {
+  margin-top: var(--sp-1);
+  color: var(--c-gold);
+  font-weight: 700;
+  font-size: var(--fs-sm);
+}
+
+.kid-task-quick {
+  border-style: dashed;
+}
+
+.kid-task-new {
+  display: grid;
+  gap: var(--sp-2);
+  margin: var(--sp-3) 0;
+  padding: var(--sp-3);
+  border-radius: var(--r-md, 14px);
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+}
+
+.kid-task-new .kid-chips {
+  max-height: 128px;
+  overflow-y: auto;
+}
+
+/* ---------- Звёзды семьи ---------- */
+
+.kid-score {
+  list-style: none;
+  margin: var(--sp-3) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--sp-1);
+}
+
+.kid-score__row {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: 10px;
+  background: var(--c-surface);
+  font-weight: 600;
+}
+
+.kid-score__row.is-me {
+  border: 1px solid var(--c-line-strong);
+}
+
+.kid-help .steps__row,
+.kid-pass .steps__row,
+.kid-game .steps__row,
+.kid-start .steps__row,
+.kid-dream .steps__row,
+.kid-view .steps__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+
+/* ---------- Живые игры ---------- */
+
+.kid-game__meta {
+  font-size: var(--fs-sm);
+  margin: 0;
+}
+
+.kid-game__grows {
+  font-size: var(--fs-sm);
+  color: var(--c-gold);
+  margin: 4px 0 var(--sp-2);
+}
+
+.kid-game__rules summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--c-text-dim);
+  margin-bottom: var(--sp-2);
+}
+
+.kid-game__rules p {
+  margin: 0 0 var(--sp-2);
+  line-height: 1.5;
+}
+
+.kid-start {
+  display: grid;
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+}
+
+.kid-result {
+  text-align: center;
+  display: grid;
+  gap: var(--sp-2);
+  justify-items: center;
+}
+
+/* Игра идёт: весь экран — таймер, телефон отдыхает */
+.kid-play {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  padding: var(--sp-6) var(--gutter);
+  text-align: center;
+  background: var(--g-page);
+}
+
+.kid-play__icon {
+  font-size: 84px;
+  line-height: 1;
+  animation: kid-grow 2.6s ease-in-out infinite;
+}
+
+.kid-play__title {
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+}
+
+.kid-play__friends {
+  color: var(--c-text-dim);
+}
+
+.kid-play__clock {
+  font-size: clamp(56px, 18vw, 96px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--c-gold);
+  text-shadow: 0 0 28px rgba(var(--rgb-gold), 0.45);
+  line-height: 1;
+}
+
+.kid-play__opens {
+  font-weight: 700;
+  color: var(--c-rose);
+}
+
+.kid-play__opens.is-clean {
+  color: #9fe8b0;
+}
+
+.kid-play__back {
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: 12px;
+  background: rgba(var(--rgb-rose), 0.16);
+  color: var(--c-rose);
+  font-weight: 700;
+}
+
+.kid-play__lead {
+  max-width: 340px;
+  color: var(--c-text-dim);
+}
+
+.kid-play__finish {
+  max-width: 340px;
+  margin-top: var(--sp-4);
+}
+
+/* ---------- Кабинет родителя: «Семья» → «Дети» ---------- */
+
+.kid-parent > * + * {
+  margin-top: var(--sp-4);
+}
+
+.kid-card {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.kid-card__name {
+  font-size: var(--fs-xl);
+}
+
+.kid-sub {
+  font-size: var(--fs-md);
+  font-weight: 800;
+  margin: var(--sp-2) 0 0;
+  color: var(--c-gold);
+}
+
+.kid-login {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.kid-link {
+  word-break: break-all;
+  font-size: var(--fs-sm);
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: 10px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  user-select: all;
+}
+
+.kid-device {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: 12px;
+  background: var(--c-surface);
+}
+
+.kid-device.is-pending {
+  display: block;
+  border: 1px solid var(--c-line-strong);
+  background: rgba(var(--rgb-gold), 0.1);
+}
+
+.kid-device.is-pending p {
+  margin: 0 0 var(--sp-1);
+}
+
+.kid-close {
+  margin-top: var(--sp-2);
+}
+
+/* ---------- Мечта нашей семьи: общий котёл ---------- */
+
+.kid-pot {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.kid-pot.is-reached {
+  box-shadow: 0 0 40px -10px rgba(var(--rgb-gold), 0.8);
+}
+
+.kid-pot__icon {
+  font-size: 48px;
+  text-align: center;
+}
+
+.kid-pot__title {
+  font-size: var(--fs-xl);
+}
+
+.kid-pot__sum {
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+}
+
+.kid-pot__form {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.kid-pot__target {
+  max-width: 160px;
+}
+
+.kid-chip--icon {
+  font-size: 20px;
+  padding: 6px 10px;
+}
+
+.kid-road {
+  position: relative;
+  height: 64px;
+  margin: var(--sp-2) 18px 0;
+}
+
+.kid-road__track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 38px;
+  height: 12px;
+  border-radius: 999px;
+  background: repeating-linear-gradient(90deg, var(--c-surface-strong) 0 14px, transparent 14px 22px);
+  overflow: hidden;
+}
+
+.kid-road__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--g-gold-smooth);
+  box-shadow: 0 0 14px rgba(var(--rgb-gold), 0.7);
+  transition: width 0.8s ease;
+}
+
+.kid-road__home,
+.kid-road__goal,
+.kid-road__stop {
+  position: absolute;
+  top: 30px;
+  font-size: 22px;
+  line-height: 1;
+  transform: translateX(-50%);
+}
+
+.kid-road__home {
+  left: 0;
+}
+
+.kid-road__goal {
+  left: 100%;
+  font-size: 28px;
+  top: 24px;
+  filter: grayscale(0.5);
+}
+
+.kid-road__stop {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+.kid-road__stop.is-on,
+.kid-road__goal.is-on {
+  filter: none;
+  opacity: 1;
+}
+
+.kid-road__family {
+  position: absolute;
+  top: 0;
+  font-size: 26px;
+  transform: translateX(-50%);
+  animation: kid-walk 1.6s ease-in-out infinite;
+  transition: left 0.8s ease;
+}
+
+@keyframes kid-walk {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(-4px); }
+}
+
+.kid-pot__next,
+.kid-pot__stop,
+.kid-pot__today {
+  margin: 0;
+}
+
+.kid-pot__today {
+  font-weight: 700;
+  color: var(--c-gold);
+}
+
+.kid-pot__party {
+  text-align: center;
+  padding: var(--sp-3);
+  border-radius: 14px;
+  background: rgba(var(--rgb-gold), 0.12);
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.kid-pot__party-title {
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  color: var(--c-gold);
+}
+
+.kid-pot__history summary {
+  cursor: pointer;
+  color: var(--c-text-dim);
+  font-weight: 700;
+}
+
+.kid-shares {
+  display: flex;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--c-surface-strong);
+}
+
+.kid-shares__part.is-woman { background: var(--c-tone-woman); }
+.kid-shares__part.is-man { background: var(--c-tone-man); }
+.kid-shares__part.is-child { background: #7fd3ff; }
+.kid-shares__part + .kid-shares__part { border-left: 2px solid rgba(var(--rgb-bg), 0.9); }
+
+.kid-shares__list {
+  list-style: none;
+  margin: var(--sp-2) 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-3);
+  font-size: var(--fs-sm);
+}
+
+.kid-shares__list li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.kid-shares__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c-tone-woman);
+}
+
+.kid-shares__list .is-man .kid-shares__dot { background: var(--c-tone-man); }
+.kid-shares__list .is-child .kid-shares__dot { background: #7fd3ff; }
+
+/* Звезда от родителя в чате */
+.kid-award {
+  align-self: center;
+  max-width: 100%;
+  text-align: center;
+  border: 1px solid var(--c-line-strong);
+  background: rgba(var(--rgb-gold), 0.1);
+}
+
+.kid-award__line {
+  display: block;
+  font-weight: 800;
+  color: var(--c-gold);
+}
+
+.kid-award__text {
+  display: block;
+  font-size: var(--fs-sm);
+  color: var(--c-text-dim);
+}
+
+/* ---------- «Мечты»: вкладки, профессии, путь ---------- */
+
+.kid-subtabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+}
+
+.kid-subtab {
+  border: 0;
+  border-radius: 999px;
+  padding: 9px 6px;
+  background: none;
+  color: var(--c-text-dim);
+  font: inherit;
+  font-weight: 700;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+
+.kid-subtab.is-on {
+  background: var(--g-gold-smooth);
+  color: var(--c-on-gold);
+}
+
+.kid-profs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+}
+
+.kid-prof {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: var(--sp-2);
+  border-radius: 14px;
+  border: 1px solid var(--c-line);
+  background: var(--c-surface);
+  color: var(--c-text-dim);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.kid-prof__icon {
+  font-size: 28px;
+}
+
+.kid-prof.is-on {
+  border-color: var(--c-line-strong);
+  background: rgba(var(--rgb-gold), 0.16);
+  color: var(--c-gold);
+}
+
+.kid-prof:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.kid-career {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.kid-career__count {
+  font-weight: 800;
+  margin: 0;
+}
+
+.kid-career__all {
+  font-weight: 800;
+  color: var(--c-gold);
+}
+
+.kid-route {
+  counter-reset: none;
+}
+
+.kid-route__step.is-done .kid-row__title {
+  color: var(--c-gold);
+}
+
+.kid-route__mark {
+  flex: none;
+}
+
+.kid-career__remove {
+  width: fit-content;
+}
+
+/* ---------- Список игр: «−», своя игра, убранные ---------- */
+
+.kid-game {
+  position: relative;
+}
+
+.kid-game .card__title {
+  padding-right: 44px;
+}
+
+.kid-minus {
+  position: absolute;
+  top: var(--sp-3);
+  right: var(--sp-3);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--c-line-strong);
+  background: var(--c-surface);
+  color: var(--c-text-dim);
+  font: inherit;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.kid-row .kid-minus {
+  position: static;
+  flex: none;
+}
+
+.kid-game.is-custom {
+  border-color: var(--c-line-strong);
+}
+
+.kid-game__by {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--c-gold);
+}
+
+.kid-game-new {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.kid-game-new__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-2);
+}
+
+.kid-hidden summary,
+.kid-gamelist summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--c-text-dim);
+}
+
+/* Возраст ребёнка у родителя и «Моя суперсила для семьи» (ages.js) */
+.kid-age { display: grid; gap: 6px; margin: 8px 0; }
+.kid-age__title { margin: 0; }
+.kid-age__row { display: flex; gap: 6px; flex-wrap: wrap; }
+.kid-age__btn { min-height: 36px; padding: 0 12px; font-size: 13px; }
+.kid-age__hint { margin: 0; font-size: 13px; }
+.kid-power__slogan { margin: 0 0 6px; font-weight: 600; }
+.kid-setup { margin: 8px 0; padding: 8px 0; border-top: 1px solid var(--c-line, rgba(255,255,255,.1)); }
+.kid-setup__summary { cursor: pointer; font-weight: 600; min-height: 40px; display: flex; align-items: center; }
+.kid-show { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px; }
+.kid-show__row { display: flex; align-items: center; gap: 10px; min-height: 36px; }
+.kid-show__row input { width: 20px; height: 20px; }
+.kid-power__form { display: flex; gap: 6px; margin-top: 6px; }
+.kid-power__input { flex: 1; min-width: 0; }
+.kid-norm__input { width: 96px; margin-left: auto; }

@@ -1,0 +1,182 @@
+/* ПЛАШКА (js/ui/plate.js) — один вид для всех пунктов-разделов: значок в золотом круге 44 px, название крупным
+   шрифтом, строка пояснения обычным, под ней число; стрелка справа. Цвета и размеры — только токены. */
+
+.plate {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Отступ сверху — от всего, что выше (список целей, другая плашка); :where — не перебивает чужие отступы */
+:where(*) + .plate {
+  margin-top: var(--sp-3);
+}
+
+a.plate,
+.plate__head {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sp-3);
+  cursor: pointer;
+  list-style: none;
+}
+
+.plate__head::-webkit-details-marker {
+  display: none;
+}
+
+.plate--note {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.plate__icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--c-line-strong);
+  border-radius: 50%;
+  color: var(--c-gold);
+}
+
+/* Значок — 26 px в кружке 44 px (≈60 %): с 27.11.2026 крупнее (было 22 px, владелец: «значки чуть увеличить, чтобы
+   читались на телефоне; кружок — такой же») */
+.plate__icon svg {
+  width: 26px;
+  height: 26px;
+}
+
+/* Цифра шага вместо значка (plate.js → mark): золотой кружок, цифра крупно — видно, что шаги идут по порядку */
+.plate__icon--mark {
+  border-color: var(--c-gold);
+  font-family: var(--f-display);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: lining-nums; /* у заголовочного шрифта цифры «старинные»: 1 похожа на I, 3 уходит вниз */
+}
+
+.plate__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.plate__title {
+  font-family: var(--f-display);
+  font-size: var(--fs-lg);
+  line-height: 1.25;
+  color: var(--c-text);
+}
+
+.plate__lead {
+  font-size: var(--fs-sm);
+  line-height: 1.35;
+  color: var(--c-text-dim);
+}
+
+.plate__chip {
+  justify-self: start;
+  margin-top: var(--sp-1);
+  padding: 2px var(--sp-2);
+  border: 1px solid var(--c-line-strong);
+  border-radius: var(--r-pill);
+  color: var(--c-gold);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+
+.plate__arrow {
+  display: grid;
+  place-items: center;
+  color: var(--c-gold);
+}
+
+.plate__arrow svg {
+  width: 18px;
+  height: 18px;
+  transition: transform var(--t-fast) var(--ease);
+}
+
+.plate--panel[open] > .plate__head .plate__arrow svg {
+  transform: rotate(90deg);
+}
+
+.plate__body {
+  margin-top: var(--sp-4);
+}
+
+/* Подзаголовок группы плашек («Вопросы для разговора с ней») */
+.plates__heading {
+  margin: var(--sp-5) 0 var(--sp-2);
+}
+
+/* «Красный флаг — Оценивать запрещено» (владелец 15.11.2026): кружок и рамка — как у всех; флаг в кружке красный,
+   «Красный флаг» — обычным цветом, запрет через черточку — красным. Тот же красный флаг — у «Когда задание не
+   подходит» (владелец 21.11.2026), больше этого цвета нигде нет. */
+.plate--red .plate__icon {
+  color: var(--c-red-flag);
+}
+
+.plate__ban {
+  color: var(--c-red-flag);
+}
+
+/* Красная часть названия плашки: «Скорая помощь для пары» — «для пары» красным (владелец 29.11.2026) */
+.plate__red {
+  color: var(--c-red-flag);
+}
+
+/* Экран «Красный флаг» (screens/redflag/): тот же кружок с красным флагом рядом с заголовком */
+.redflag__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+.redflag__head .plate__icon {
+  flex: none;
+  color: var(--c-red-flag);
+}
+.redflag__title { margin: 0; }
+
+/* Имя автора в названии плашки — другим цветом («Павел Раков — Кто перед тобой?», «Роберт Гловер — …») */
+.plate__author {
+  color: var(--c-gold);
+}
+
+/* Гриф «Совершенно секретно» (книжечка о чакрах, владелец 22.11.2026; вид — дизайнер): тонкая красная рамка, лёгкий
+   наклон, «потёртая» краска; нажатию не мешает. Стоит над названием, от его левого края (владелец: в правом углу на
+   широком экране «съехал в сторону» — гриф держится за название, а не за угол карточки) */
+.plate--stamped { padding-top: 40px; }
+.plate--stamped .plate__text { position: relative; }
+.plate__stamp {
+    position: absolute;
+    top: -25px;
+    left: -2px;
+    transform-origin: 0 50%;
+    padding: 3px 8px 2px;
+    border: 1.5px solid currentColor;
+    border-radius: 3px;
+    color: var(--c-red-flag);
+    font-family: var(--f-body);
+    font-size: 9.5px;
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transform: rotate(-4deg);
+    opacity: 0.5;
+    mix-blend-mode: screen;
+    pointer-events: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-mask-image: var(--stamp-ink);
+    mask-image: var(--stamp-ink);
+    -webkit-mask-size: 120px 48px;
+    mask-size: 120px 48px;
+}

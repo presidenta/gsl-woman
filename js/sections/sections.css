@@ -1,0 +1,49 @@
+/* РАЗДЕЛЫ ДНЯ (js/sections/): маленькие круглые кнопки в шапке «Сегодня» — значок и подпись под ним, в одну строку,
+   и шестерёнка (владелец 17.11.2026: «на телефоне занимает много места… сделать маленькими, в одну строчку») */
+.day-sections {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 6px;
+  margin-top: var(--sp-4, 14px); padding-top: var(--sp-3, 10px);
+  border-top: 1px solid var(--c-line, rgba(255, 255, 255, .1));
+}
+.day-sections__btn {
+  flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 2px 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; opacity: .6;
+}
+.day-sections__ring {
+  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+  border: 1px solid var(--c-line-strong, rgba(255, 255, 255, .22));
+}
+.day-sections__icon svg { width: 17px; height: 17px; display: block; }
+.day-sections__name { font-size: 11px; line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.day-sections__btn.is-open { opacity: 1; }
+.day-sections__btn.is-open .day-sections__ring { border-color: var(--gold, #d9b56a); background: rgba(217, 181, 106, .16); }
+.day-sections__btn.is-open .day-sections__name { color: var(--gold, #d9b56a); font-weight: 600; }
+.day-sections__gear { flex: 0 0 auto; opacity: .75; }
+.day-sections__gear .day-sections__ring { border-style: dashed; }
+.day-sections__btn:focus-visible .day-sections__ring { outline: 2px solid var(--gold, #d9b56a); outline-offset: 2px; }
+
+.day-section__title { display: flex; align-items: center; gap: 8px; margin: 6px 4px 0; opacity: .8; }
+.day-section__icon svg { width: 16px; height: 16px; display: block; }
+
+/* Что выключено в разделе и «Включить» — мелко, внизу раздела */
+.day-section__off { display: grid; gap: 2px; margin: 0 4px; font-size: 13px; line-height: 1.4; color: var(--c-text-dim); }
+.day-section__off p { margin: 0; }
+.day-section__off .link-btn { font-size: inherit; min-height: 32px; padding: 4px 2px; }
+
+/* Настройки → «Разделы дня»: у раздела переключатель и под ним его пункты */
+.day-sections-setup__group { padding: 6px 0; border-top: 1px solid var(--c-line, rgba(255, 255, 255, .1)); }
+.day-sections-setup__items { padding-left: 14px; }
+.day-sections-setup__items.is-off { opacity: .45; }
+#day-sections-setup { scroll-margin-top: 84px; }
+.womanplus__list { margin: 6px 0; padding-left: 20px; display: grid; gap: 4px; }
+.womanplus__note { margin: 0; font-size: 13px; }
+.womanplus__mine { margin: 8px 0 0; }
+.womanplus__list--own li { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.womanplus__remove { min-width: 32px; min-height: 32px; border-radius: 50%; border: 1px solid var(--c-line-strong, rgba(255,255,255,.22)); background: none; color: inherit; font: inherit; cursor: pointer; }
+.womanplus__form { display: flex; gap: 6px; margin: 6px 0; }
+.womanplus__input { flex: 1; min-width: 0; }
+.womanplus__add { min-width: 44px; padding: 0; display: grid; place-items: center; }
+.womanplus__add svg { width: 18px; height: 18px; }
+
+/* Раздел дня без единой карточки (карточки — живые блоки, ui/live.js: пустой раздел может наполниться позже) не виден */
+.day-section:not(:has(> :not(.day-section__title))) { display: none; }

@@ -1,0 +1,1 @@
+var t=e=>`gsl-woman:again:${e}`;function n(e){try{if(!navigator.onLine||sessionStorage.getItem(t(e)))return!1;sessionStorage.setItem(t(e),"1")}catch{return!1}return location.reload(),!0}function o(e){try{sessionStorage.removeItem(t(e))}catch{}}export{n as a,o as b};

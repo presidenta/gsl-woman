@@ -1,0 +1,9 @@
+/* Шёпот на ночь, похвала, «Отложите дела» (js/kids-whisper/, README.md). Блок — тот же вид, что практики Чепмена (kp). */
+.kw-quote { margin: var(--sp-2) 0; padding-left: var(--sp-3); border-left: 2px solid var(--c-line-strong); }
+.kw-quote blockquote { margin: 0; font-style: italic; font-size: var(--fs-sm); color: var(--c-text-dim); }
+.kw-quote figcaption { margin-top: 4px; font-size: var(--fs-xs); color: var(--c-gold); }
+.kw-cap { margin: var(--sp-3) 0 var(--sp-1); font-size: var(--fs-sm); }
+.kw-list { margin: 0; padding-left: 1.2em; display: grid; gap: 2px; }
+.kw-phrases { margin: 0 0 var(--sp-3); padding-left: 1.4em; display: grid; gap: var(--sp-2); }
+.kw-girl { color: var(--c-gold); }
+.kw-when { font-size: var(--fs-sm); }

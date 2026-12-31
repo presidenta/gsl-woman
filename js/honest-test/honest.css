@@ -1,0 +1,17 @@
+/* «Честный тест» (README.md): вопросы — вид анкеты (js/anketa/anketa.css), здесь только личный итог */
+.honest-sum { display: grid; gap: var(--sp-3); margin-top: var(--sp-3); }
+.honest-sum p { margin: 0; }
+.honest-sum__lead { font-size: var(--fs-md, 1.1em); font-weight: 700; }
+.honest-sum__counts { font-weight: 700; }
+.honest-sum__sub { margin: var(--sp-2) 0 0; }
+.honest-sum__item { display: grid; gap: var(--sp-2); border-left: 2px solid var(--c-flag-green, currentColor); padding-left: var(--sp-3); }
+.honest-sum__item[data-status='skew'] { border-color: var(--c-flag-red, #ff6658); }
+.honest-sum__item[data-status='attention'],
+.honest-sum__item[data-status='open'] { border-color: var(--c-gold); }
+.honest-sum__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px var(--sp-3); }
+.honest-sum__status { font-size: var(--fs-sm); color: var(--c-flag-green); }
+.honest-sum__item[data-status='skew'] .honest-sum__status { color: var(--c-flag-red); }
+.honest-sum__item[data-status='attention'] .honest-sum__status,
+.honest-sum__item[data-status='open'] .honest-sum__status { color: var(--c-gold); }
+.honest-sum__list { margin: 0; padding-left: var(--sp-5); display: grid; gap: var(--sp-1); font-size: var(--fs-sm); }
+.honest-sum__memo { color: var(--c-gold); font-weight: 700; }

@@ -1,0 +1,122 @@
+/* Надписи анкеты «Карты рождения» по ссылке (README.md) на трёх языках. Общие слова гостевой страницы
+   (заявка на доступ, почта, «ссылка не найдена»…) — из надписей «Единой анкеты» (../anketa/texts.js), чтобы не
+   повторять. Язык — из <html lang>, как у анкеты. */
+import { anketaLang } from '../anketa/texts.js';
+
+const RU = {
+  title: 'Карты рождения (Квадрат Пифагора, Матрица Ладини, Human Design)',
+  plateLead: 'Короткая анкета по ссылке: дата, время и город рождения — паре, друзьям, партнёрам, родным',
+  lead: 'Короткая анкета о человеке: имя, дата, время и город рождения. По дате приложение само считает его карты: Пифагор, Матрица Ладини, Human Design.',
+  sendTitle: 'Отправить анкету',
+  sendLead: 'Своя постоянная ссылка: кто её откроет, заполнит без входа — и ответ появится у тебя ниже, в ответах.',
+  sendBtn: 'Отправить ссылку',
+  copyBtn: 'Скопировать ссылку',
+  copied: 'Ссылка скопирована',
+  shareText: 'Заполни короткую анкету — дата, время и город рождения: {url}',
+  offline: 'Нужен интернет — попробуй ещё раз, когда появится сеть.',
+  answersTitle: 'Карты рождения — ответы',
+  answersLinkLead: 'Кто заполнил по моей ссылке — по разделам: пара, друзья, бизнес, родные, дети',
+  answersLead: 'Все, кто заполнил анкету по твоей ссылке, — по разделам. Новые — в «Других»: перенеси человека в нужный раздел.',
+  answersNone: 'Пока ответов нет: отправь ссылку.',
+  'grp.partner': 'Пара', 'grp.friend': 'Друзья', 'grp.business': 'Бизнес', 'grp.family': 'Родные', 'grp.child': 'Дети', 'grp.other': 'Другие',
+  moveTo: 'Раздел', moved: 'Перенесено: «{group}»',
+  hide: 'Убрать из списка', hideAsk: 'Убрать «{name}» из списка?',
+  joinedNote: { female: 'Попросила у администратора доступ к приложению', male: 'Попросил у администратора доступ к приложению', other: 'Попросил(а) у администратора доступ к приложению' },
+  birth: 'Рождение', noDate: 'дата не указана',
+  openCharts: 'Открыть карты рождения',
+  chartsAdded: 'Добавлено в «Карты рождения», раздел «{group}»',
+  // Страница по ссылке
+  guestLead: '{name} приглашает тебя заполнить короткую анкету: имя, дата, время и город рождения.',
+  birthTitle: 'Данные рождения',
+  date: 'Дата рождения', time: 'Время рождения (если знаешь)', city: 'Город рождения',
+  next: 'Отправить',
+  needBirth: 'Напиши своё имя, отметь, кто ты, и дату рождения.',
+  doneTitle: 'Готово',
+  doneText: '{name} увидит твою дату рождения.',
+  edit: 'Изменить данные рождения',
+  joinSend: 'Отправить заявку',
+  myTitle: 'Моя анкета',
+  myLead: 'То же, что увидит гость: дата, время и город рождения — как в «Про меня». По дате приложение считает мои карты.',
+  toAnswers: 'Смотреть ответы',
+};
+
+const UA = {
+  title: 'Карти народження (Квадрат Піфагора, Матриця Ладіні, Human Design)',
+  plateLead: 'Коротка анкета за посиланням: дата, час і місто народження — парі, друзям, партнерам, рідним',
+  lead: 'Коротка анкета про людину: ім’я, дата, час і місто народження. За датою застосунок сам рахує її карти: Піфагор, Матриця Ладіні, Human Design.',
+  sendTitle: 'Надіслати анкету',
+  sendLead: 'Своє постійне посилання: хто його відкриє, заповнить без входу — і відповідь з’явиться в тебе нижче, у відповідях.',
+  sendBtn: 'Надіслати посилання',
+  copyBtn: 'Скопіювати посилання',
+  copied: 'Посилання скопійовано',
+  shareText: 'Заповни коротку анкету — дата, час і місто народження: {url}',
+  offline: 'Потрібен інтернет — спробуй ще раз, коли з’явиться мережа.',
+  answersTitle: 'Карти народження — відповіді',
+  answersLinkLead: 'Хто заповнив за моїм посиланням — за розділами: пара, друзі, бізнес, рідні, діти',
+  answersLead: 'Усі, хто заповнив анкету за твоїм посиланням, — за розділами. Нові — в «Інших»: перенеси людину в потрібний розділ.',
+  answersNone: 'Поки відповідей немає: надішли посилання.',
+  'grp.partner': 'Пара', 'grp.friend': 'Друзі', 'grp.business': 'Бізнес', 'grp.family': 'Рідні', 'grp.child': 'Діти', 'grp.other': 'Інші',
+  moveTo: 'Розділ', moved: 'Перенесено: «{group}»',
+  hide: 'Прибрати зі списку', hideAsk: 'Прибрати «{name}» зі списку?',
+  joinedNote: { female: 'Попросила в адміністратора доступ до застосунку', male: 'Попросив в адміністратора доступ до застосунку', other: 'Попросив(ла) в адміністратора доступ до застосунку' },
+  birth: 'Народження', noDate: 'дату не вказано',
+  openCharts: 'Відкрити карти народження',
+  chartsAdded: 'Додано до «Карт народження», розділ «{group}»',
+  guestLead: '{name} запрошує тебе заповнити коротку анкету: ім’я, дата, час і місто народження.',
+  birthTitle: 'Дані народження',
+  date: 'Дата народження', time: 'Час народження (якщо знаєш)', city: 'Місто народження',
+  next: 'Надіслати',
+  needBirth: 'Напиши своє ім’я, познач, хто ти, і дату народження.',
+  doneTitle: 'Готово',
+  doneText: '{name} побачить твою дату народження.',
+  edit: 'Змінити дані народження',
+  joinSend: 'Надіслати заявку',
+  myTitle: 'Моя анкета',
+  myLead: 'Те саме, що побачить гість: дата, час і місто народження — як у «Про мене». За датою застосунок рахує мої карти.',
+  toAnswers: 'Дивитися відповіді',
+};
+
+const EN = {
+  title: 'Birth charts (Pythagoras Square, Ladini Matrix, Human Design)',
+  plateLead: 'A short questionnaire by link: date, time and place of birth — for your partner, friends, partners, family',
+  lead: 'A short questionnaire about a person: name, date, time and place of birth. From the date the app calculates their charts: Pythagoras, Ladini Matrix, Human Design.',
+  sendTitle: 'Send the questionnaire',
+  sendLead: 'Your own permanent link: whoever opens it fills it in without signing in — and the answer appears below, in the answers.',
+  sendBtn: 'Send the link',
+  copyBtn: 'Copy the link',
+  copied: 'Link copied',
+  shareText: 'Fill in a short questionnaire — date, time and place of birth: {url}',
+  offline: 'You need the internet — try again when there is a connection.',
+  answersTitle: 'Birth charts — answers',
+  answersLinkLead: 'Who filled it in via my link — by section: couple, friends, business, family, children',
+  answersLead: 'Everyone who filled in the questionnaire via your link — by section. New people go to “Others”: move each person to the right section.',
+  answersNone: 'No answers yet: send the link.',
+  'grp.partner': 'Couple', 'grp.friend': 'Friends', 'grp.business': 'Business', 'grp.family': 'Family', 'grp.child': 'Children', 'grp.other': 'Others',
+  moveTo: 'Section', moved: 'Moved: “{group}”',
+  hide: 'Remove from the list', hideAsk: 'Remove “{name}” from the list?',
+  joinedNote: 'Asked the administrator for access to the app',
+  birth: 'Birth', noDate: 'date not given',
+  openCharts: 'Open the birth charts',
+  chartsAdded: 'Added to “Birth charts”, section “{group}”',
+  guestLead: '{name} invites you to fill in a short questionnaire: name, date, time and place of birth.',
+  birthTitle: 'Birth data',
+  date: 'Date of birth', time: 'Time of birth (if you know it)', city: 'City of birth',
+  next: 'Send',
+  needBirth: 'Write your name, choose who you are and your date of birth.',
+  doneTitle: 'Done',
+  doneText: '{name} will see your date of birth.',
+  edit: 'Change birth data',
+  joinSend: 'Send the request',
+  myTitle: 'My questionnaire',
+  myLead: 'The same as your guest will see: date, time and place of birth — as in “About me”. From the date the app calculates my charts.',
+  toAnswers: 'See the answers',
+};
+
+export const PACKS = { ru: RU, ua: UA, en: EN };
+
+/** Надпись; vars — подстановки {name}; vars.gender — слова { female, male, other }. Нет на языке — русская. */
+export function st(key, vars = {}) {
+  let v = PACKS[anketaLang()][key] ?? RU[key];
+  if (v && typeof v === 'object') v = v[vars.gender] || v.other;
+  return String(v).replace(/\{(\w+)\}/g, (_, k) => (k in vars ? vars[k] : `{${k}}`));
+}

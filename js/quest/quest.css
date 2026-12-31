@@ -1,0 +1,245 @@
+/* КВЕСТ «Я⁺ • ЛЮБОВЬ»: золотая метка названия, баннер приветствия и изумрудно-золотая сцена нейтральных экранов
+   (вход, выбор части — до того, как известно, женщина входит или мужчина). Цвета — свои, только здесь. */
+
+:root {
+  --q-emerald: #1f9b6a;
+  --q-emerald-deep: #0b3b2a;
+  --q-emerald-night: #061a13;
+}
+
+/* Метка «Я⁺ • Любовь». Золото — общее золото проекта (--g-gold-text: вырезка из фотографии; у женщин розовое,
+   у мужчин жёлтое — владелец 18.11.2026: «если золото, то только вырезанное с картинки»). Плюс — в степени, как
+   у «GSL Woman⁺», крупный и жирный, как буква (владелец: «в 2 раза больше… массивный, заметный»). */
+.quest-mark,
+.quest-mark__quoted {
+  white-space: nowrap;
+  /* Те же буквы, что у слов рядом (владелец: «буквы должны быть одинаковые… монолитно») — отличается только золото */
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  font-style: inherit;
+  background: var(--g-gold-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.quest-mark__plus {
+  display: inline-block;
+  position: relative;
+  top: -0.42em;
+  margin-left: 0.04em;
+  font-family: var(--f-body);
+  font-size: 0.66em;
+  font-style: normal;
+  font-weight: 800;
+  line-height: 1;
+  background: var(--g-gold-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.quest-mark__dot {
+  display: inline-block;
+  margin: 0 0.26em 0 0.18em;
+  font-weight: 800;
+}
+
+/* Заголовок экрана с меткой: «Совместные квесты «Я⁺ • Любовь»», «Настройка «Я⁺ • Любовь»», «Квест «Я⁺ • Любовь»» */
+.quest-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.35em;
+}
+
+.quest-title .quest-mark__quoted {
+  font-size: 1em;
+}
+
+/* Под названием в шапке — мелкая метка */
+.app-header__quest {
+  display: block;
+  font-size: 0.62em;
+  text-align: right;
+  line-height: 1.2;
+}
+
+/* ВХОД КВЕСТА — «из тёмного леса» (владелец 19.11.2026). Картинка — на всю ширину, по бокам ничем не закрыта;
+   снизу её же нижний край, отражённый и затемнённый, продолжает её вниз, как горы в полумраке. */
+.onboarding.quest-scene {
+  padding-top: 0;
+}
+
+.quest-hero {
+  position: relative;
+  isolation: isolate;
+  width: 100vw;
+  margin: 0 0 var(--sp-3, 12px) calc(50% - 50vw);
+}
+
+.quest-hero__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* Размытие — по нижним углам и по кромке под текстом; середина с нижней строкой («Новая концепция…») чёткая
+     (владелец 19.11.2026: «размытие по углам… чтобы не перекрывало текст — тогда монолитно») */
+  -webkit-mask-image:
+    linear-gradient(180deg, #000 0%, #000 95%, transparent 100%),
+    radial-gradient(120% 115% at 50% 22%, #000 62%, rgba(0, 0, 0, 0.35) 84%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(180deg, #000 0%, #000 95%, transparent 100%),
+    radial-gradient(120% 115% at 50% 22%, #000 62%, rgba(0, 0, 0, 0.35) 84%, transparent 100%);
+  mask-composite: intersect;
+}
+
+/* Продолжение картинки вниз: её нижний край зеркалом, размытый и тёмный, тает в фоне */
+.quest-hero__deep {
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  right: 0;
+  top: 60%;
+  height: 80%;
+  background-size: 100% auto;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  transform: scaleY(-1);
+  filter: blur(14px) brightness(0.45) saturate(1.4);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.55) 55%, #000 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.55) 55%, #000 100%);
+  pointer-events: none;
+}
+
+/* На широком окне — картинка до 1100 px, по центру окна */
+@media (min-width: 900px) {
+  .quest-hero {
+    width: min(100vw, 1100px);
+    margin-left: auto;
+    margin-right: auto;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
+
+/* Изумрудно-золотая сцена: фон на весь экран за содержимым */
+.quest-scene {
+  position: relative;
+  isolation: isolate;   /* свой слой: фон сцены (z-index: -1) рисуется над фоном страницы, а не под ним */
+}
+
+.quest-scene::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    /* по бокам — тёмная стена леса */
+    radial-gradient(70% 90% at -10% 70%, rgba(0, 0, 0, 0.92) 0%, transparent 62%),
+    radial-gradient(70% 90% at 110% 70%, rgba(0, 0, 0, 0.92) 0%, transparent 62%),
+    /* в просвете — благородный зелёный отлив */
+    radial-gradient(80% 45% at 50% 32%, rgba(24, 96, 64, 0.28) 0%, transparent 70%),
+    linear-gradient(180deg, #04140d 0%, #020b07 45%, #010504 100%);
+}
+
+.quest-scene .card {
+  border-color: rgba(var(--rgb-gold), 0.35);
+  background: rgba(6, 26, 19, 0.55);
+}
+
+.quest-scene .onboarding__tagline,
+.quest-scene .login__hint {
+  color: rgba(236, 226, 196, 0.75);
+}
+
+
+
+/* Буквы — как в полумраке: золото с объёмной тенью */
+.quest-scene .gold-text,
+.quest-scene .onboarding__tagline {
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 16px rgba(255, 210, 120, 0.14));
+}
+
+/* Компактно, чтобы страница дышала: название ниже, подписи плотнее */
+.quest-scene .onboarding__brand {
+  margin-top: 0;
+  font-size: 40px;
+}
+
+.quest-scene .onboarding__tagline {
+  margin-top: var(--sp-1, 4px);
+  font-size: var(--fs-lg);
+}
+
+.quest-scene .onboarding__lead {
+  margin: var(--sp-3, 12px) auto var(--sp-4, 16px);
+}
+
+/* Низ входа одной строкой, без рамок: слева — кто выдаёт аккаунт, справа — язык */
+.quest-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4, 16px);
+  max-width: 34rem;
+  margin: var(--sp-5, 20px) auto 0;
+}
+
+.quest-foot__hint {
+  flex: 1;
+  max-width: none;
+  margin: 0;
+  text-align: left;
+}
+
+.quest-lang {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  cursor: pointer;
+}
+
+.quest-lang__select {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 4px 1.1em 4px 2px;
+  font: 700 var(--fs-sm, 14px) / 1.2 var(--f-body);
+  letter-spacing: 0.04em;
+  color: var(--c-gold);
+  cursor: pointer;
+}
+
+.quest-lang__select:focus-visible {
+  outline: 1px solid rgba(var(--rgb-gold), 0.6);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.quest-lang__select option {
+  color: #111;
+  background: #f4efe4;
+}
+
+.quest-lang__chevron {
+  position: absolute;
+  right: 0;
+  pointer-events: none;
+  font-size: 0.8em;
+  color: var(--c-gold);
+}
+
+/* Картинка входа — кнопка: нажал — на весь экран с увеличением */
+.quest-hero__open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}

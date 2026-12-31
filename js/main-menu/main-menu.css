@@ -1,0 +1,82 @@
+/* «В главное меню» — один образец во всех приложениях (js/main-menu/README.md) */
+.main-who {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3, 12px);
+  min-width: 0;
+  padding: 4px 8px 4px 4px;
+  margin: -4px -8px -4px -4px;
+  border-radius: 16px;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.12s ease;
+}
+.main-who:hover,
+.main-who:focus-visible {
+  outline: none;
+  background: color-mix(in srgb, var(--c-gold) 10%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-gold) 55%, transparent),
+              0 0 18px color-mix(in srgb, var(--c-gold) 35%, transparent);
+}
+/* Нажали — ярче: золотой ободок и ореол вокруг; пока открывается главное меню (is-going), подсветка держится
+   (владелец 19.12.2026: «подсветку сделать ярче… чтобы появлялся ободок вокруг») */
+.main-who:active,
+.main-who.is-going {
+  transform: scale(0.98);
+  background: color-mix(in srgb, var(--c-gold) 16%, transparent);
+  box-shadow: 0 0 0 1.5px var(--c-gold),
+              0 0 26px color-mix(in srgb, var(--c-gold) 60%, transparent),
+              inset 0 0 14px color-mix(in srgb, var(--c-gold) 22%, transparent);
+}
+
+.main-who__text { display: grid; gap: 3px; min-width: 0; line-height: 1.2; }
+.main-who__line { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.main-who__name {
+  overflow: hidden;
+  font-size: var(--fs-sm, 14px);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.main-who__no {
+  flex: none;
+  color: var(--c-gold);
+  font-size: var(--fs-sm, 14px);
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Не кнопка, а подсвеченная золотая строка: мягкое свечение и тонкая черта, тающая к краю */
+.main-who__go {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding-bottom: 2px;
+  color: var(--c-gold);
+  font-size: var(--fs-xs, 12.5px);
+  font-weight: 600;
+  white-space: nowrap;
+  text-shadow: 0 0 10px color-mix(in srgb, var(--c-gold) 45%, transparent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--c-gold) 70%, transparent), transparent) no-repeat left bottom / 100% 1px;
+  transition: text-shadow 0.2s ease;
+}
+.main-who:hover .main-who__go,
+.main-who:focus-visible .main-who__go { text-shadow: 0 0 14px color-mix(in srgb, var(--c-gold) 80%, transparent); }
+.main-who:active .main-who__go,
+.main-who.is-going .main-who__go {
+  text-shadow: 0 0 10px var(--c-gold), 0 0 22px color-mix(in srgb, var(--c-gold) 70%, transparent);
+  background-size: 100% 1.5px;
+}
+.main-who__arrow { font-size: 1.1em; line-height: 1; }
+
+/* Экран без меню (вход, закрытый доступ): та же строка одна, по центру — выход есть везде (владелец 26.12.2026) */
+/* z-index — над зелёной сценой входа (quest.css): её фон во весь экран иначе закрывает строку */
+.main-exit { position: relative; z-index: 1; justify-content: center; width: fit-content; margin: 0 auto calc(var(--sp-6, 24px) + env(safe-area-inset-bottom)); padding: 8px 14px; }
+.main-exit .main-who__go { font-size: 14px; }
+.app:has(+ .main-exit) { min-height: 0; }
+.app:has(+ .main-exit) .onboarding { padding-bottom: var(--sp-3, 12px); }   /* видна сразу, без прокрутки */
+.access-closed .main-exit { margin-bottom: 0; }

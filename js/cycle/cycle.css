@@ -1,0 +1,197 @@
+/* КАЛЕНДАРЬ ЦИКЛА (js/cycle/): кружок с датой в шапке и календарь на три месяца */
+.cycle-btn { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; line-height: 1; flex: none; }
+.cycle-btn__day { font-size: 15px; font-weight: 700; }
+.cycle-btn__week { font-size: 9px; text-transform: uppercase; letter-spacing: .04em; opacity: .75; margin-top: 2px; }
+.cycle-btn.is-period { border-color: #d9536a; box-shadow: inset 0 0 0 1px #d9536a; }
+.cycle-btn.is-soon { border-color: #e9a3b1; }
+
+.cycle { display: grid; gap: 14px; }
+.cycle-month__title { margin: 0 0 6px; }
+.cycle-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cycle-grid__head { font-size: 11px; text-align: center; opacity: .55; text-transform: uppercase; }
+.cycle-grid__head.is-weekend { color: #e6a08f; opacity: .8; }
+.cycle-day {
+  position: relative; isolation: isolate;
+  display: grid; place-items: center; aspect-ratio: 1; min-height: 36px; border-radius: 12px;
+  border: 0; background: none; color: inherit; font: inherit; font-size: 16px;
+}
+button.cycle-day { cursor: pointer; }
+.cycle-day.is-empty { visibility: hidden; }
+/* Выходные — клетка золотисто-красным, как в обычных календарях (владелец 18.11.2026) */
+.cycle-day.is-weekend { background: rgba(226, 150, 110, .2); color: #f0b48a; }
+.cycle-day.is-state { background: rgba(228, 105, 85, .32); color: #ffc2b0; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.cycle-day.is-event { box-shadow: inset 0 0 0 1.5px var(--gold, #d9b56a); color: var(--gold, #d9b56a); font-weight: 700; }
+/* Месячные и ожидаемые — кружок вдвое меньше клетки (владелец 18.11.2026: «они огромные»); цифра поверх */
+.cycle-day.is-period::before, .cycle-day.is-soon::before { content: ""; position: absolute; inset: 19%; border-radius: 50%; z-index: -1; }
+.cycle-day.is-period { color: #fff; font-weight: 700; }
+.cycle-day.is-period::before { background: #c94a62; }
+.cycle-day.is-soon { color: #f3c6cf; }
+.cycle-day.is-soon::before { background: rgba(233, 163, 177, .32); }
+/* Сегодня — ярко-золотой светящийся кружок (владелец 18.11.2026); у месячных — золотое светящееся кольцо вокруг красного */
+.cycle { --today: 240, 194, 75; }
+.cycle-day.is-today::after { content: ""; position: absolute; inset: 19%; z-index: -1; border-radius: 50%; border: 2px solid rgb(var(--today)); box-shadow: 0 0 10px 2px rgba(var(--today), .75); pointer-events: none; }
+.cycle-day.is-today:not(.is-period):not(.is-soon):not(.is-picked)::after { background: radial-gradient(circle at 35% 30%, #ffe08a, rgb(var(--today)) 70%); }
+.cycle-day.is-today:not(.is-period):not(.is-soon):not(.is-picked) { color: #2a1a05; font-weight: 800; }
+.cycle-day.is-editing { outline: 2px dashed var(--gold, #d9b56a); outline-offset: 1px; }
+.cycle__legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; }
+.cycle__legend li { display: flex; align-items: center; gap: 6px; }
+.cycle-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.cycle-dot.is-period { background: #c94a62; }
+.cycle-dot.is-soon { background: rgba(233, 163, 177, .5); }
+.cycle-dot.is-event { box-shadow: inset 0 0 0 2px var(--gold, #d9b56a); }
+.cycle-dot.is-state { background: #e6a08f; opacity: .6; }
+.cycle-dot.is-weekend { border: 1px solid #e6a08f; }
+.cycle__hint { margin: 0; font-size: 13px; }
+.cycle-event { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--gold, #d9b56a); border-radius: 14px; }
+.cycle-event__date { margin: 0; }
+.cycle-event__actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.cycle-month__events { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 2px; font-size: 13px; }
+.cycle-month__events .is-state { color: #e6a08f; }
+.cycle-month__events .is-event { color: var(--gold, #d9b56a); font-weight: 600; }
+.cycle__stats { margin: 0; font-size: 13px; }
+
+/* На телефоне в шапке места для названия нет (у айфонов 402–440 точек оно сжимало кружки в овалы) */
+@media (max-width: 599px) { .app-header__brand { display: none; } }
+
+/* Длина цикла: ‹ 27 дн. › и пояснение */
+.cycle-len { display: grid; gap: 4px; padding: 8px 10px; border: 1px solid var(--c-line, rgba(255,255,255,.12)); border-radius: 14px; }
+.cycle-len__row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; }
+.cycle-len__label { font-weight: 600; font-size: 14px; white-space: nowrap; }
+.cycle-len__step { display: inline-flex; align-items: center; justify-content: center; gap: 2px; }
+.cycle-len__row .cycle-info { justify-self: end; }
+.cycle-len__btn { width: 36px; height: 36px; font-size: 20px; line-height: 1; }
+.cycle-len__btn:disabled { opacity: .35; }
+.cycle-len__value { min-width: 64px; text-align: center; color: var(--gold, #d9b56a); font-size: 16px; }
+.cycle-len__hint { margin: 0; font-size: 12.5px; line-height: 1.4; }
+.cycle-len__auto { margin-left: 4px; padding: 0; border: 0; background: none; color: var(--gold, #d9b56a); font: inherit; text-decoration: underline; cursor: pointer; }
+
+/* У мужчины её дни пульсируют (владелец 17.11.2026): кружок в шапке — кольцом, дни в календаре — лёгким биением.
+   Красный — её дни, розовый — ожидаемые. При «уменьшить движение» — неподвижное яркое кольцо. */
+.cycle-btn.is-pulse { --pulse: 217, 83, 106; border-color: rgb(var(--pulse)); animation: cycle-ring 1.6s ease-out infinite; }
+.cycle-btn.is-pulse.is-soon { --pulse: 233, 163, 177; }
+/* Пульсирует ТОЛЬКО кружок в шапке (владелец 18.11.2026: «в календаре никакой пульсации, просто красные кружочки») */
+@keyframes cycle-ring { 0% { box-shadow: 0 0 0 0 rgba(var(--pulse), .75); } 70%, 100% { box-shadow: 0 0 0 9px rgba(var(--pulse), 0); } }
+@media (prefers-reduced-motion: reduce) {
+  .cycle-btn.is-pulse { animation: none; box-shadow: 0 0 0 3px rgba(var(--pulse), .85); }
+}
+
+/* Вид календаря (владелец 17.11.2026): «90 дней» — лента недель вокруг сегодня; «Весь год» — 12 маленьких месяцев и
+   статистика циклов; месяц из года — целиком, с отметками. */
+.cycle-grid--heads { position: sticky; top: -8px; z-index: 1; background: var(--c-bg-raise, #1b1420); padding: 4px 0; }
+.cycle-roll__month { grid-column: 1 / -1; margin: 8px 0 2px; font-size: 12px; color: var(--gold, #d9b56a); }
+.cycle-day.is-out { opacity: .22; pointer-events: none; }
+.cycle-back { justify-self: start; min-height: 36px; font-size: 13px; }
+
+.cycle-yearnav { display: flex; align-items: center; justify-content: center; gap: 16px; }
+.cycle-yearnav__year { font-size: 18px; color: var(--gold, #d9b56a); min-width: 64px; text-align: center; }
+.cycle-year { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+@media (max-width: 360px) { .cycle-year { grid-template-columns: repeat(2, 1fr); } }
+.cycle-mini { display: grid; gap: 4px; padding: 6px; border: 1px solid var(--c-line, rgba(255,255,255,.12)); border-radius: 12px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.cycle-mini__title { font-size: 11px; }
+.cycle-mini__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; }
+.cycle-mini__d { display: grid; place-items: center; aspect-ratio: 1; border-radius: 3px; font-style: normal; font-size: 9.5px; line-height: 1; opacity: .7; }
+.cycle-mini__d.is-empty { visibility: hidden; }
+.cycle-mini__d.is-weekend { background: rgba(226, 150, 110, .26); color: #f0b48a; opacity: 1; }
+.cycle-mini__d.is-state { background: rgba(228, 105, 85, .5); color: #ffd6c8; opacity: 1; font-weight: 700; }
+.cycle-mini__d.is-period { background: #c94a62; color: #fff; opacity: 1; font-weight: 700; border-radius: 50%; }
+.cycle-mini__d.is-soon { background: rgba(233, 163, 177, .35); opacity: 1; border-radius: 50%; }
+.cycle-mini__d.is-event { box-shadow: inset 0 0 0 1px var(--gold, #d9b56a); opacity: 1; }
+.cycle-mini__d.is-today { outline: 1.5px solid rgb(240, 194, 75); box-shadow: 0 0 5px 1px rgba(240, 194, 75, .8); opacity: 1; }
+.cycle-mini__d.is-today:not(.is-period):not(.is-soon):not(.is-picked) { background: rgb(240, 194, 75); color: #2a1a05; font-weight: 800; border-radius: 50%; outline: 0; }
+
+.cycle-hist { display: grid; gap: 4px; }
+.cycle-hist__list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 8px; }
+.cycle-hist__row { display: grid; gap: 3px; font-size: 13px; }
+.cycle-hist__bar { display: block; height: 8px; border-radius: 4px; background: rgba(233, 163, 177, .3); overflow: hidden; }
+.cycle-hist__red { display: block; height: 100%; background: #c94a62; }
+
+/* Колонки сжимаются по ширине экрана (без этого «Весь год» и лента выходили за край на узком телефоне) */
+.cycle { grid-template-columns: minmax(0, 1fr); }
+.cycle-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.cycle-year { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 360px) { .cycle-year { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.cycle-mini__grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.cycle-mini__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Один календарь (владелец 18.11.2026): оплаченные дни — сама цифра зелёная (месячные остаются белыми на красном);
+   выбранная дата — золотом. Ни дорожек, ни точек. */
+.cycle { --open: 57, 255, 110; } /* неоновый зелёный: виден и на красном кружке (владелец 18.11.2026) */
+.cycle-day.is-open:not(.is-period):not(.is-picked) { color: rgb(var(--open)); font-weight: 700; }
+/* месячные и оплачено одновременно: просто зелёная цифра в красном кружке (владелец 18.11.2026: «убери обводку») */
+.cycle-day.is-period.is-open { color: rgb(var(--open)); font-weight: 800; text-shadow: 0 1px 2px rgba(60, 0, 20, .55); }
+.cycle-day.is-picked { background: var(--gold, #d9b56a); color: #1b1420; font-weight: 700; }
+.cycle-mini__d.is-open:not(.is-period):not(.is-picked) { color: rgb(var(--open)); font-weight: 700; opacity: 1; }
+.cycle-mini__d.is-period.is-open { color: rgb(var(--open)); }
+.cycle-mini__d.is-picked { background: var(--gold, #d9b56a); color: #1b1420; opacity: 1; }
+/* легенда: «Доступ открыт» — зелёное число, «Выходные» — тонированная клетка */
+.cycle-dot.is-open { width: auto; height: auto; border-radius: 0; background: none; color: rgb(var(--open)); font-weight: 700; font-size: 13px; line-height: 1; }
+.cycle-dot.is-open::before { content: "12"; }
+.cycle-dot.is-weekend { border: 0; border-radius: 4px; background: rgba(226, 150, 110, .3); }
+
+/* Одна строка кнопок (владелец 18.11.2026): 90 дней · весь год | праздник · месячные ⌄ — маленькие, в один ряд */
+.cycle-bar { display: flex; align-items: center; gap: 4px; }
+.cycle-bar__btn { flex: 1 1 0; min-width: 0; min-height: 32px; padding: 0 4px; font-size: 12px; white-space: nowrap; }
+.cycle-bar__gap { flex: none; width: 6px; }
+/* Галочка ⌄ — раскрывает пояснение рядом; свёрнуто по умолчанию, открыто — смотрит вверх */
+.cycle-info {
+  flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border-radius: 50%;
+  border: 1px solid var(--c-line, rgba(255,255,255,.25)); background: none; color: var(--gold, #d9b56a); cursor: pointer;
+}
+.cycle-info svg { width: 18px; height: 18px; transform: rotate(90deg); transition: transform .2s ease; }
+.cycle-info.is-open svg { transform: rotate(-90deg); }
+.cycle__help { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--c-line, rgba(255,255,255,.12)); border-radius: 14px; }
+.cycle__help p { margin: 0; }
+.cycle__access { margin-top: -6px; }
+.cycle-len .cycle-hist { margin-top: 6px; }
+
+/* «Весь год»: 13 месяцев, текущий — посередине (владелец 18.11.2026); текущий месяц выделен золотом */
+.cycle-mini.is-now { border-color: var(--c-gold, #d9b56a); }
+.cycle-mini.is-now .cycle-mini__title { color: var(--c-gold, #d9b56a); }
+.cycle-yearnav__year { min-width: 0; font-size: 15px; }
+
+/* Потенциальная овуляция (владелец 25.11.2026: «красное сердечко — зарождение жизни; контур, не заливая цифру светом»).
+   Вероятный день — красный контур сердечка вокруг цифры; остальные дни окна — маленькое сердечко в степени, как «⁺».
+   Без свечения: свет — у «сегодня». Цвет — красный месячных, чуть светлее, чтобы контур читался на тёмном. */
+.cycle { --ovul: #e8566f; }
+.cycle-day__heart, .cycle-day__sup, .cycle-mini__heart, .cycle-mini__sup { position: absolute; display: block; color: var(--ovul); pointer-events: none; line-height: 0; }
+.cycle-day__heart svg, .cycle-day__sup svg, .cycle-mini__heart svg, .cycle-mini__sup svg { width: 100%; height: 100%; display: block; }
+.cycle-day__heart { inset: 6% 8% 2%; }
+.cycle-day__sup { width: 10px; height: 10px; top: 12%; right: 14%; }
+.cycle-mini__d { position: relative; }
+.cycle-mini__d.is-ovul { opacity: 1; }
+.cycle-mini__heart { inset: -3px -2px -2px; }
+.cycle-mini__sup { width: 5px; height: 5px; top: -2px; right: -1px; }
+.cycle-dot.is-ovul, .cycle-dot.is-ovul-peak { width: 14px; height: 14px; border-radius: 0; color: var(--ovul); }
+.cycle-dot.is-ovul svg, .cycle-dot.is-ovul-peak svg { width: 100%; height: 100%; display: block; }
+
+/* Подписи двумя группами (владелец 25.11.2026): «Женские дни» (у мужчины — «Её дни») и «Календарь», между ними —
+   тонкая полоска цвета части, гаснущая к краям. Под каждой группой — её строки. */
+.cycle-key { display: grid; gap: 8px; }
+.cycle-key__title { margin: 0; font-size: 11px; color: var(--c-gold, #d9b56a); }
+.cycle-key .cycle__access { margin-top: 0; }
+.cycle-key__line { width: 100%; height: 1px; margin: 2px 0; border: 0; background: linear-gradient(90deg, transparent, var(--c-gold, #d9b56a) 20%, var(--c-gold, #d9b56a) 80%, transparent); opacity: .55; }
+
+/* Срок доступа — зелёным, тем же неоном, что «Доступ открыт» (владелец 25.11.2026: «должно бросаться в глаза: время
+   ограничено, нужна следующая оплата»). Перебивает приглушённый .faint. */
+.cycle-key .cycle__access { color: rgb(var(--open)); opacity: 1; font-weight: 600; }
+
+/* ДНИ РОЖДЕНИЯ (владелец 29.11.2026: «кружочек маячит своим цветом — ярким»). Сиреневый — единственный цвет календаря,
+   который ни с чем не путается: красный и розовый — месячные, золото — наши праздники, зелёный — доступ, коричневый —
+   государственные праздники. Праздничный, как воздушные шарики; на тёмном фоне контраст 7,5. */
+:root { --bday: 195, 140, 255; }
+.cycle-day.is-bday { box-shadow: inset 0 0 0 2px rgb(var(--bday)); color: rgb(var(--bday)); font-weight: 700; }
+.cycle-mini__d.is-bday { box-shadow: inset 0 0 0 1px rgb(var(--bday)); color: rgb(var(--bday)); opacity: 1; }
+.cycle-dot.is-bday { box-shadow: inset 0 0 0 2px rgb(var(--bday)); }
+.cycle-month__events .is-bday { color: rgb(var(--bday)); font-weight: 600; }
+.cycle__bday-today { margin: 0; padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(var(--bday), .55); background: rgba(var(--bday), .1); color: rgb(var(--bday)); font-weight: 600; }
+.cycle-event__kinds { display: flex; gap: 6px; flex-wrap: wrap; }
+/* Кружок в шапке в день рождения — сиреневое кольцо пульсирует (поверх цвета цикла) */
+.cycle-btn.is-bday { --pulse: var(--bday); border-color: rgb(var(--bday)); animation: cycle-ring 1.6s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .cycle-btn.is-bday { animation: none; box-shadow: 0 0 0 3px rgba(var(--bday), .85); }
+}
+/* «＋ Добавить день рождения» — под подписями календаря, во всю ширину; подсказка, что нажимать, — сиреневым */
+.cycle-addbday { margin-top: 10px; width: 100%; } /* вид — общий для всех кнопок (светящаяся кромка, button.css) */
+.cycle__hint--bday { margin: 0; padding: 8px 12px; border-radius: 12px; border: 1px dashed rgba(var(--bday), .6); color: rgb(var(--bday)); }
+/* Форма дня рождения или праздника открывается целиком: дата над полем не прячется под край листа */
+.cycle-event { scroll-margin: 12px 0; }

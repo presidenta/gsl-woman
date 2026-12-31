@@ -1,0 +1,45 @@
+/* Новости (README.md): колокольчик в шапке с точкой и лента */
+/* Колокольчик на кружке календаря в шапке (bell.js, news.js decorate). Владелец 04.12.2026: спокойно — золотой контур,
+   внутри тёмная пустота, поменьше, чуть покачивается; есть новость или сообщение в чате — красный, залитый, крупнее,
+   звенит и светится. */
+.cycle-btn { position: relative; overflow: visible; }
+.news-bell {
+  position: absolute; top: -9px; right: -8px; width: 19px; height: 19px; color: var(--c-gold); pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .7)); transform-origin: 50% 12%; animation: news-sway 4s ease-in-out infinite;
+}
+.news-bell svg { width: 100%; height: 100%; display: block; }
+.news-bell.is-unread {
+  top: -12px; right: -10px; width: 25px; height: 25px; color: #ff4f43;
+  filter: drop-shadow(0 0 6px rgba(255, 79, 67, .85)) drop-shadow(0 1px 2px rgba(0, 0, 0, .7)); animation: news-ring 1.8s ease-in-out infinite;
+}
+@keyframes news-sway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@keyframes news-ring {
+  0%, 50%, 100% { transform: rotate(0); }
+  55% { transform: rotate(26deg); } 61% { transform: rotate(-24deg); } 67% { transform: rotate(18deg); }
+  73% { transform: rotate(-13deg); } 79% { transform: rotate(7deg); } 85% { transform: rotate(-3deg); }
+}
+@media (prefers-reduced-motion: reduce) { .news-bell, .news-bell.is-unread { animation: none; } }
+/* Непрочитанное в чате — первой строкой ленты; кнопка у новости («Открыть ключом») */
+.news__chat { display: block; margin-bottom: var(--sp-3); padding: var(--sp-2) var(--sp-3); border: 1px solid #ff6658; border-radius: var(--r-md); color: #ff8a7f; font-weight: 700; text-decoration: none; }
+.news__act { margin-top: var(--sp-2); border: 1px solid var(--c-gold); color: var(--c-gold); background: transparent; }
+
+/* Календарь под новостями — свёрнутой папкой */
+.cycle-fold { margin-top: var(--sp-4); }
+.news__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); }
+.news__item { padding-bottom: var(--sp-3); border-bottom: 1px solid color-mix(in srgb, var(--c-gold) 20%, transparent); }
+.news__at { margin: 0; font-size: var(--fs-xs); }
+.news__text { margin: 2px 0 0; white-space: pre-wrap; }
+/* Новость администратора (server.js): заголовок, фото во всю ширину, видео с кнопками, ссылка */
+.news__title { margin: 2px 0 0; font-weight: 700; color: var(--c-gold); }
+.news__media { display: grid; gap: var(--sp-2); margin-top: var(--sp-2); }
+.news__photo, .news__video { display: block; width: 100%; height: auto; max-height: 70vh; object-fit: contain; border-radius: var(--r-md); background: #000; }
+.news__link { display: inline-block; margin-top: var(--sp-2); color: var(--c-gold); }
+
+/* Шапка на узком телефоне: с колокольчиком (и ключом, когда замки включены) значков стало больше — на экранах
+   до 480 точек (все телефоны, айфоны — до 440) они чуть меньше и ближе, чтобы шестерёнка не уезжала за край (проверено на 360, 02.12.2026) */
+.app-header .icon-btn { flex: none; }
+@media (max-width: 480px) {
+  .app-header { gap: 4px; }
+  .app-header .icon-btn { width: 36px; height: 36px; }
+  .app-header .icon-btn svg { width: 19px; height: 19px; }
+}

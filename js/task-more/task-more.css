@@ -1,0 +1,75 @@
+/* БЛОКИ ЗАДАНИЯ (js/task-more/): добавленное — в золотой рамке, история из жизни — пунктиром, «Зачем…» — под чертой;
+   стрелочка в кружке у повтора — мелкая, с подсказкой при наведении (владелец 23.12.2026: «не загружать экран»).
+   Цвета — из tokens.css: у мужской части те же переменные дают его золото (styles/side-man.css). */
+
+.tm-more {
+  margin-top: var(--sp-3, 12px); padding: 10px 12px; border-radius: 14px;
+  border: 1px solid rgba(var(--rgb-gold), .5); background: rgba(var(--rgb-gold), .06);
+}
+.tm-more__title, .tm-life__title, .tm-why__title { margin: 0 0 4px; color: var(--c-gold); }
+.tm-more .card__text, .tm-life .card__text, .tm-why .card__text { margin: 6px 0; }
+.tm-more b { color: var(--c-gold); font-weight: 600; }
+.tm-steps, .tm-items { margin: 6px 0; padding-left: 20px; }
+.tm-steps li, .tm-items li { margin: 6px 0; line-height: 1.5; }
+.tm-compl__list li { font-style: italic; }
+/* Подарок дня (gift: задания Ракова, 25.12.2026) — двойная золотая рамка и тёплый отлив, строка-подарок курсивом */
+.tm-gift {
+  border: 2px solid var(--c-gold);
+  background: linear-gradient(135deg, rgba(var(--rgb-gold), .16), rgba(var(--rgb-rose), .08));
+  box-shadow: 0 0 0 3px rgba(var(--rgb-gold), .10);
+}
+.tm-gift__lead { margin: 2px 0 6px; font-style: italic; color: var(--c-gold); font-size: .92rem; }
+.tm-compl__more { display: inline-block; margin-top: 4px; font-size: .82rem; color: var(--c-gold); text-decoration: none; border-bottom: 1px dotted currentColor; }
+
+.tm-life {
+  margin-top: var(--sp-3, 12px); padding: 10px 12px; border-radius: 14px;
+  border: 1px dashed rgba(var(--rgb-rose), .5); background: rgba(var(--rgb-rose), .07);
+}
+.tm-life__title { color: var(--c-rose); }
+
+.tm-why { margin-top: var(--sp-3, 12px); padding-top: 8px; border-top: 1px solid var(--c-line); color: var(--c-text-dim); }
+
+.tm-often { margin: var(--sp-3, 12px) 0 0; font-style: italic; color: var(--c-text-dim); font-size: .92rem; }
+
+/* Повтор: навык с вариантом Б и стрелочкой */
+.tm-repeat { position: relative; padding-right: 40px; }
+.tm-tag {
+  display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; vertical-align: middle;
+  background: var(--c-gold); color: var(--c-on-gold); font-size: .7rem; font-weight: 600;
+}
+.tm-arrow {
+  position: absolute; top: 2px; right: 0; width: 28px; height: 28px; padding: 0; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  border: 1px solid rgba(var(--rgb-gold), .55); background: transparent; color: var(--c-gold);
+}
+.tm-arrow:hover, .tm-arrow:focus-visible { background: rgba(var(--rgb-gold), .14); outline: none; }
+.tm-arrow__icon { width: 14px; height: 14px; transition: transform .2s; }
+.tm-arrow.is-open .tm-arrow__icon { transform: rotate(90deg); }
+.tm-arrow::after {
+  content: attr(data-tip); position: absolute; right: 0; top: 34px; z-index: 5; white-space: nowrap; pointer-events: none;
+  padding: 5px 10px; border-radius: 8px; border: 1px solid var(--c-line); background: var(--c-bg-raise); color: var(--c-text);
+  font-size: .8rem; font-weight: 400; opacity: 0; transition: opacity .15s;
+}
+.tm-arrow:hover::after, .tm-arrow:focus-visible::after { opacity: 1; }
+@media (hover: none) { .tm-arrow::after { display: none; } }
+.tm-full { margin: 10px -40px 0 0; padding-top: 8px; border-top: 1px dotted var(--c-line-strong); }
+.tm-full[hidden] { display: none; }
+
+/* Шапка карточки после «Свернуть» не прячется под верхней панелью */
+.fold__head { scroll-margin-top: 84px; }
+/* Строка роли в конце задания (поле role) — золотым курсивом, отдельно от «Зачем…» */
+.tm-role { margin-top: var(--sp-3, 12px); }
+.tm-role .card__text { margin: 4px 0; font-style: italic; color: var(--c-gold); }
+
+/* Коротко на виду и «Хочу подробнее» (день 1, 28.12.2026) */
+.tm-brief .task__how { margin-top: 0; }
+.tm-brief .task__say { margin-top: var(--sp-3, 12px); }
+.tm-detail { margin-top: var(--sp-3, 12px); border: 1px solid rgba(var(--rgb-gold), .5); border-radius: 14px; }
+.tm-detail__head {
+  display: flex; align-items: center; justify-content: space-between; min-height: var(--tap, 44px); padding: 8px 14px;
+  cursor: pointer; list-style: none; color: var(--c-gold); font-weight: 600;
+}
+.tm-detail__head::-webkit-details-marker { display: none; }
+.tm-detail__head::after { content: ''; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s; }
+.tm-detail[open] > .tm-detail__head::after { transform: rotate(225deg); }
+.tm-detail > .tm-listen { padding: 0 12px 12px; }

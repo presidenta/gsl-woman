@@ -1,0 +1,4 @@
+/* Экраны с закрытыми материалами: текст не выделяется и не печатается (guard.js); свои записи — как обычно. */
+[data-closed] #app { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+[data-closed] #app :is(input, textarea, [contenteditable], .imsg__example) { -webkit-user-select: text; user-select: text; }
+@media print { [data-closed] body { display: none; } }

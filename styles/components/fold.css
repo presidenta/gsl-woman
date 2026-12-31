@@ -1,0 +1,235 @@
+/* СВОРАЧИВАЕМАЯ КАРТОЧКА (js/ui/fold.js): шапка-кнопка и раздел, который плавно раскрывается по высоте. */
+
+.fold__head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--sp-3);
+  align-items: center;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Место рисунка выше самого рисунка (96 против 88): фигура и стакан стоят внутри карточки с воздухом снизу, а не
+   на её рамке (владелец 15.11.2026: «ноги стоят прямо на контуре»); рисунки не уменьшать — только крупнее. */
+/* Левая колонка одной ширины у всех карточек — тогда подписи и названия стоят ровным столбиком, как у плашки
+   «В поиске» (владелец 15.11.2026). В ней значок в золотом круге; в свёрнутом виде, если есть рисунок
+   (утренняя минута, вода, шаги), — рисунок вместо значка. */
+.fold__mark {
+  display: grid;
+  place-items: center;
+  width: 56px;
+}
+
+.fold__badge {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--c-line-strong);
+  border-radius: 50%;
+  color: var(--c-gold);
+}
+
+.fold__icon svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+
+.fold__thumb {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 96px;
+  border-radius: var(--r-md);
+  background: radial-gradient(60% 70% at 50% 60%, rgba(var(--rgb-gold), 0.12), transparent 75%);
+}
+
+.fold__thumb:empty,
+.fold.is-open .fold__thumb,
+.fold:not(.is-open) .fold__thumb:not(:empty) + .fold__badge {
+  display: none;
+}
+
+.fold__thumb > * {
+  width: 100%;
+  max-height: 100%;
+}
+
+.fold__text {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.fold__lead {
+  color: var(--c-text);
+  font-family: var(--f-display);
+  font-size: var(--fs-md);
+  line-height: 1.3;
+}
+
+.fold.is-open .fold__lead {
+  display: none;
+}
+
+/* Карточка задания: «Магия рук» и в раскрытом виде стоит под подписью — крупно, вместо заголовка в теле */
+.fold.is-open .fold__lead--keep {
+  display: grid;
+  gap: 2px;
+  font-size: var(--fs-xl);
+  line-height: 1.15;
+}
+
+.fold__lead-sub {
+  display: none;
+}
+
+.fold.is-open .fold__lead-sub {
+  display: block;
+}
+
+.fold__side {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+/* Стрелка: вниз — раскрыть, вверх — свернуть. В золотом кольце, чтобы её было видно сразу */
+.fold__arrow {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--g-gold-soft);
+  box-shadow: inset 0 0 0 1px var(--c-line-strong);
+  color: var(--c-gold);
+}
+
+.fold__chevron svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  transform: rotate(90deg);
+  transition: transform var(--t-med) var(--ease);
+}
+
+.fold.is-open > .fold__head .fold__chevron svg {
+  transform: rotate(-90deg);
+}
+
+.fold__head:active .fold__arrow {
+  transform: scale(0.94);
+}
+
+/* Раздел сделан (score/, сборка 57; владелец 14.11.2026): отдельного кружка с галочкой нет — сама стрелка
+   загорается золотом своей части (у женщины — розовое золото, у мужчины — жёлтое), а после названия зелёным —
+   «+N балл». Маленько, аккуратно, без лишних кругов. */
+.fold.is-done .fold__arrow {
+  background: var(--g-gold-smooth);
+  box-shadow: 0 0 0 1px rgba(var(--rgb-glow), 0.55), 0 0 16px -2px rgba(var(--rgb-glow), 0.75);
+  color: var(--c-on-gold);
+}
+
+.fold.is-done .fold__chevron svg {
+  stroke-width: 2.4;
+}
+
+/* Весёлая фраза за подписью карточки дня («ЗАДАНИЕ ДНЯ — «Это шутка или магия?»», владелец 15.11.2026): в
+   кавычках, обычные буквы почти того же размера, что заглавная подпись (крупнее — «смотрится ужасно»), чуть
+   светлее неё — читается как реплика, строка остаётся ровной */
+.fold__teaser {
+  text-transform: none;
+  letter-spacing: 0.01em;
+  color: var(--c-text-dim);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* Внутри строки названия (caps): регистр и разрядка свои, на перенос — вместе с последним словом */
+.fold__plus {
+  text-transform: none;
+  color: var(--c-score);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  text-shadow: 0 0 10px rgba(var(--rgb-score), 0.45);
+}
+
+/* Раздел: высота 0 → по содержимому. Поля внутри — чтобы свечение кнопок и значков не обрезалось */
+.fold__body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--t-slow) var(--ease);
+}
+
+.fold.is-open .fold__body {
+  grid-template-rows: 1fr;
+}
+
+.fold__inner {
+  min-height: 0;
+  margin: 0 -8px;
+  padding: 0 8px;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity var(--t-med) var(--ease);
+}
+
+.fold.is-open .fold__inner {
+  padding-top: var(--sp-2);
+  padding-bottom: 8px;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fold__body,
+  .fold__inner,
+  .fold__chevron svg {
+    transition: none;
+  }
+}
+
+/* Карточка без рисунка (задание, я-сообщение, языки любви…): шапка в две колонки — текст и справа отметка со
+   стрелкой, у правого края, как у карточек с рисунком */
+.fold__head:has(> .fold__thumb:empty) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+/* КУБОК ПРИОРИТЕТА (318–319, по макету владельца 08.12.2026): «Квест дня» — золото 1, «Я-сообщение» — серебро 2,
+   «Пять языков любви» — бронза 3. Кубок с цифрой — в кружке вместо значка, кружок — в кольце своего металла; название —
+   только текст цветом металла (320: цифры в названии убраны); фраза и строка под названием — как были. Рамки карточек стандартные,
+   только у золотой — лёгкий золотой отлив в самой плашке. Не мигает и не гаснет после выполнения. */
+.fold--rank-1 { --cup: var(--c-cup-1); --cup-hi: var(--c-cup-1-hi); --cup-rgb: var(--rgb-cup-1); }
+.fold--rank-2 { --cup: var(--c-cup-2); --cup-hi: var(--c-cup-2-hi); --cup-rgb: var(--rgb-cup-2); }
+.fold--rank-3 { --cup: var(--c-cup-3); --cup-hi: var(--c-cup-3-hi); --cup-rgb: var(--rgb-cup-3); }
+.fold--rank-1 {
+  border-color: rgba(var(--rgb-cup-1), 0.38);
+  background-image: linear-gradient(135deg, rgba(var(--rgb-cup-1), 0.11), rgba(var(--rgb-cup-1), 0.03) 55%, transparent 85%);
+}
+/* Медаль: кольцо металла, внутри — тёмное поле с отсветом металла и кубок */
+.fold--rank-1 .fold__badge, .fold--rank-2 .fold__badge, .fold--rank-3 .fold__badge {
+  border: 1.5px solid var(--cup); color: var(--cup);
+  background: radial-gradient(circle at 50% 32%, rgba(var(--cup-rgb), 0.22), rgba(var(--cup-rgb), 0.05) 68%);
+  box-shadow: inset 0 0 0 2px rgba(var(--rgb-ink), 0.35), 0 0 10px rgba(var(--cup-rgb), 0.18);
+}
+.fold--rank-1 .fold__badge { box-shadow: inset 0 0 0 2px rgba(var(--rgb-ink), 0.35), 0 0 16px rgba(var(--rgb-cup-1), 0.45); }
+.fold__medal { display: block; width: 27px; height: 29px; filter: drop-shadow(0 1px 1.5px rgba(var(--rgb-ink), 0.7)); }
+.fold__medal svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.fold__medal .cup__metal { fill: var(--cup); }
+.fold__medal .cup__line { fill: none; stroke: var(--cup); stroke-width: 1.7; stroke-linecap: round; }
+.fold__medal .cup__shine { fill: none; stroke: var(--cup-hi); stroke-width: 1.3; stroke-linecap: round; opacity: 0.85; }
+.fold__medal .cup__num { fill: var(--c-cup-ink); font-family: var(--f-body); font-size: 12.5px; font-weight: 800; }
+.fold__name { color: var(--cup); }
+/* Золото — с очень мягким свечением, буквы не размываются */
+.fold--rank-1 .fold__name { text-shadow: 0 0 12px rgba(var(--rgb-cup-1), 0.35); }

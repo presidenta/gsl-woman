@@ -1,0 +1,189 @@
+/* «Единая анкета партнёра» (js/anketa/): три шага, слова-кнопки, квадратики + / − / ?, матрица обмена, итог. Один вид в приложении
+   и на странице гостя (anketa.html). Цвета — токены своей части (золото у неё / у него своё). */
+
+
+.anketa-block .help__folder-body { display: grid; gap: var(--sp-3); }
+.anketa-count.is-done { color: var(--c-gold); }
+/* Сколько уже выбрано — неоновым зелёным, как «Доступ открыт» (cycle.css); ноль — цветом счётчика */
+.anketa-count__n.is-some { color: rgb(57, 255, 110); font-weight: 800; }
+.anketa-save { margin-top: var(--sp-3); }
+/* Нажали «Сохранить» — кнопка меняется: «✓ Сохранено», тёмная с зелёной кромкой (save-button.js, 27.12.2026) */
+:root .btn--gold.anketa-save.is-saved { border-color: rgb(57, 255, 110); background: var(--face-dark); color: rgb(57, 255, 110); box-shadow: 0 0 14px rgba(57, 255, 110, .28); text-shadow: none; }
+:root .btn--gold.anketa-save.is-saved svg { display: block; width: 20px; height: 20px; filter: none; }
+.anketa-save.is-saved::after { animation: none; }
+.anketa-save__note { margin: 0; text-align: center; font-size: var(--fs-sm); color: var(--c-text); }
+.anketa-save__note[hidden] { display: none; }
+
+/* Страница гостя: бренд и переключатель языка в одну строку; переключатель — маленький, без рамки (как на входе) */
+.anketa-page__top { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+.anketa-lang { border: 0; background: transparent; color: var(--c-gold); font: inherit; font-size: var(--fs-sm); font-weight: 700; cursor: pointer; padding: 4px 0; }
+.anketa-lang option { color: #000; }
+
+/* Город рождения: подсказки под полем (form.js → placeField) */
+.anketa-geo { display: grid; margin-top: 4px; border: 1px solid var(--c-line-strong); border-radius: var(--r-md); overflow: hidden; background: var(--c-surface); }
+.anketa-geo[hidden] { display: none; }
+.anketa-geo__item { display: grid; gap: 2px; padding: 10px 12px; text-align: left; border: 0; border-bottom: 1px solid var(--c-line); background: none; color: var(--c-text); font: inherit; cursor: pointer; }
+.anketa-geo__item:last-child { border-bottom: 0; }
+.anketa-geo__item:hover, .anketa-geo__item:focus-visible { background: rgba(var(--rgb-gold), 0.1); outline: none; }
+.anketa-geo__name { font-weight: 600; }
+.anketa-geo__region { font-size: var(--fs-xs); color: var(--c-text-dim); }
+.anketa-geo__where { margin: 6px 0 0; font-size: var(--fs-xs); }
+.anketa-geo__credit { margin: 2px 0 0; font-size: 10px; opacity: 0.7; }
+
+.anketa-q { display: grid; gap: var(--sp-2); padding-bottom: var(--sp-3); border-bottom: 1px solid var(--c-line); }
+.anketa-q:last-child { border-bottom: 0; padding-bottom: 0; }
+.anketa-q__label { margin: 0; color: var(--c-text); line-height: 1.35; }
+.anketa-q__hint { margin: 0; font-size: var(--fs-sm); }
+/* Короткие пункты: подпись слева, квадратики справа; не помещаются рядом — под подписью */
+.anketa-q--row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2) var(--sp-3); }
+.anketa-q--row .anketa-q__label { flex: 1 1 130px; min-width: 0; }
+.anketa-q[hidden], .anketa-duo__side[hidden], .anketa-step[hidden], .anketa-check[hidden] { display: none; }
+/* «Я» и под ним «В партнёре приемлемо» — один вопрос: без черты между ними */
+.anketa-q__cap { margin: 0; color: var(--c-text-dim); font-size: var(--fs-sm); }
+.anketa-q:has(+ .anketa-q--joined) { padding-bottom: 0; border-bottom: 0; }
+
+/* Знак внутри квадратика: [+] [−] [?] — крупные, одинаковые; нажатый закрашен (владелец 28.12.2026) */
+.anketa-sq { display: flex; flex: none; flex-wrap: wrap; gap: 6px; }
+.anketa-sq__b { position: relative; display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 2px solid var(--c-gold); border-radius: 9px; background: rgba(var(--rgb-ink), 0.35); color: var(--c-text); font: inherit; font-size: 21px; font-weight: 700; line-height: 1; cursor: pointer; }
+.anketa-sq__b--text { width: auto; padding: 0 10px; font-size: var(--fs-sm); font-weight: 600; }
+.anketa-sq__b::after { content: ''; position: absolute; inset: -4px -3px; }
+.anketa-sq__b[aria-checked='true'] { border-color: transparent; background: var(--g-gold-smooth); color: var(--c-on-gold); }
+.anketa-sq__b[data-v='-'][aria-checked='true'] { background: #e9a5a4; color: #1b0d13; } /* у обеих частей: на золоте мужской «−» слился бы с «+» */
+
+/* «Ему / Мне», «Готова дать / Хочу получать»: две отметки рядом, на узком телефоне — одна под другой */
+.anketa-duo { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); }
+.anketa-duo__side { display: grid; gap: 4px; }
+.anketa-duo__who { color: var(--c-text-dim); font-size: var(--fs-sm); }
+
+/* Слова-кнопки: в кнопке квадратик и слово, идут в строку с переносом; отмечено — галочка (владелец 28.12.2026) */
+.anketa-checks { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.anketa-check { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-height: 42px; padding: 6px 12px 6px 9px; border: 1px solid var(--c-line-strong); border-radius: 10px; background: rgba(var(--rgb-ink), 0.35); color: var(--c-text); font: inherit; font-size: var(--fs-sm); line-height: 1.25; text-align: left; cursor: pointer; }
+.anketa-check__box { display: grid; flex: none; place-items: center; width: 20px; height: 20px; border: 2px solid var(--c-gold); border-radius: 5px; }
+.anketa-check[aria-checked='true'] { border-color: var(--c-gold); background: rgba(var(--rgb-gold), 0.18); }
+.anketa-check[aria-checked='true'] .anketa-check__box { background: var(--g-gold-smooth); }
+.anketa-check[aria-checked='true'] .anketa-check__box::after { content: ''; width: 5px; height: 10px; margin-top: -3px; border: solid var(--c-on-gold); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.anketa-check__text { min-width: 0; overflow-wrap: break-word; }
+
+/* Три шага: «Шаг 1 из 3», названия — нажимаются, пройденные и нынешний — золотой чертой */
+.anketa-form { scroll-margin-top: 72px; }
+.anketa-steps { display: grid; gap: var(--sp-2); margin-bottom: var(--sp-3); }
+.anketa-steps__now { margin: 0; color: var(--c-gold); font-weight: 700; }
+.anketa-steps__tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); }
+.anketa-steps__tab { min-height: 44px; padding: 8px 2px; border: 0; border-top: 4px solid var(--c-line-strong); background: none; color: var(--c-text-dim); font: inherit; font-size: var(--fs-sm); line-height: 1.2; cursor: pointer; }
+.anketa-steps__tab.is-past { border-top-color: var(--c-gold); }
+.anketa-steps__tab[aria-current='step'] { border-top-color: var(--c-gold); color: var(--c-text); font-weight: 700; }
+.anketa-steps__go { display: flex; justify-content: space-between; gap: var(--sp-2); margin-top: var(--sp-4); }
+.anketa-steps__go .btn--gold { margin-left: auto; }
+.anketa-step__extra { margin-top: var(--sp-4); }
+
+.anketa-input { width: 100%; }
+
+/* Подзаголовок группы, подсказка «что значат знаки» под ним и подзаголовок внутри группы */
+.anketa-head { margin: var(--sp-3) 0 0; color: var(--c-gold); }
+.anketa-sub { margin: var(--sp-1) 0 0; color: var(--c-text); font-size: var(--fs-md); }
+.anketa-how { margin: 0; font-size: var(--fs-sm); line-height: 1.4; }
+.anketa-link { justify-self: start; }
+.anketa-private { margin: 0; }
+
+/* Матрица «Запрос ⇄ вклад» */
+.anketa-deal__cap { margin: var(--sp-1) 0 0; color: var(--c-gold); font-size: var(--fs-xs); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.anketa-deal__text { margin: 0; color: var(--c-text-dim); font-size: var(--fs-sm); line-height: 1.45; }
+/* «Дам взамен» по обещаниям (22.12.2026): заголовок абзаца, под ним каждое обещание со своей отметкой */
+.anketa-deal__title { color: var(--c-text); font-weight: 700; }
+.anketa-deal__promise { margin-top: var(--sp-1); color: var(--c-text); }
+.anketa-deal__follow { display: grid; gap: var(--sp-2); padding-left: var(--sp-3); border-left: 2px solid var(--c-gold); }
+.anketa-deal__status { margin: 0; font-weight: 700; }
+.anketa-deal__status:empty { display: none; }
+
+/* Интим в анкете гостя — разделы карты */
+.anketa-intim { display: grid; gap: var(--sp-2); }
+.anketa-intim__title { margin: var(--sp-2) 0 0; color: var(--c-gold); }
+/* Своё желание внизу раздела (324): поле и «Добавить» в строку; своё — с крестиком «убрать» после текста */
+/* Согласие показывать интим тем, кто заполнил по ссылке (327): над разделами блока; гостю без согласия — «скрыто» */
+.anketa-intim__share { padding: var(--sp-3) 0; border-bottom: 1px solid var(--c-line); }
+.anketa-res__locked { margin: 0; }
+.anketa-intim__add { display: flex; gap: var(--sp-2); align-items: center; }
+.anketa-intim__add .anketa-input { flex: 1; min-width: 0; margin: 0; }
+.anketa-intim__x {
+  display: inline-grid; place-items: center; width: 22px; height: 22px; margin-left: 6px; padding: 0; vertical-align: middle;
+  border: 1px solid var(--c-line-strong); border-radius: 50%; background: none; color: var(--c-text-dim); font-size: 14px; line-height: 1; cursor: pointer;
+}
+
+/* Статусы: баланс — зелёный, внимание — золото, перекос — роза */
+[data-status='balance'], [data-status='together'] { color: #7fd6a4; }
+[data-status='attention'], [data-status='tryIt'] { color: var(--c-gold); }
+[data-status='skew'], [data-status='talk'] { color: var(--c-rose, #f19bb0); }
+
+/* Экран в приложении */
+.anketa-send .card__actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.anketa-results { display: grid; gap: var(--sp-2); }
+.anketa-tag { margin-left: var(--sp-2); vertical-align: middle; font-size: var(--fs-xs); }
+.anketa-hide { margin-top: var(--sp-3); }
+/* Разделы итога (пара, друзья, бизнес, родные, дети, другие) и перенос между ними */
+.anketa-group { display: flex; align-items: baseline; gap: var(--sp-2); margin: var(--sp-3) 0 0; color: var(--c-gold, currentColor); }
+.anketa-group__n { font-size: var(--fs-xs); opacity: .7; }
+.anketa-person__note { display: block; margin-top: 2px; font-size: var(--fs-xs); font-weight: 400; opacity: .8; }
+/* «Попросить открыть интим» (22.12.2026): просьба гостя — золотом у имени; кнопки — под замком и над итогом */
+.anketa-person__ask { color: var(--c-gold); font-weight: 700; opacity: 1; }
+.anketa-ask { margin-top: var(--sp-2); }
+.anketa-ask__done { margin-top: var(--sp-2); }
+.anketa-intim-for { margin: var(--sp-2) 0 var(--sp-3); }
+.anketa-move { display: flex; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-3); }
+.anketa-move__cap { flex: none; font-size: var(--fs-xs); }
+.anketa-move .select { flex: 1; min-width: 0; }
+
+/* Итог */
+.anketa-res { display: grid; gap: var(--sp-2); }
+.anketa-res__totals { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); margin: 0 0 var(--sp-2); font-weight: 700; }
+.anketa-res__num--together { color: #7fd6a4; }
+.anketa-res__num--try { color: var(--c-gold); }
+.anketa-res__num--talk { color: var(--c-rose, #f19bb0); }
+.anketa-res__part + .anketa-res__part { margin-top: var(--sp-3); }
+.anketa-res__cap { margin: 0 0 var(--sp-1); }
+.anketa-res__part--together .anketa-res__cap { color: #7fd6a4; }
+.anketa-res__part--tryIt .anketa-res__cap { color: var(--c-gold); }
+.anketa-res__part--talk .anketa-res__cap { color: var(--c-rose, #f19bb0); }
+.anketa-res__list { margin: 0; padding-left: 1.1em; display: grid; gap: var(--sp-2); }
+.anketa-res__label { color: var(--c-text); }
+.anketa-res__answers { display: flex; flex-wrap: wrap; gap: 0 var(--sp-3); color: var(--c-text-dim); font-size: var(--fs-sm); }
+.anketa-res__status { display: block; font-size: var(--fs-sm); }
+
+/* Страница гостя */
+.anketa-page { padding-bottom: var(--sp-7, 64px); }
+.anketa-page__brand { margin: 0 0 var(--sp-2); color: var(--c-gold); }
+.anketa-who { display: grid; gap: var(--sp-2); }
+.anketa-who__label { margin-top: var(--sp-2); }
+.anketa-join { margin-top: var(--sp-4); display: grid; gap: var(--sp-3); }
+.anketa-join__row { display: flex; gap: var(--sp-2); align-items: flex-start; cursor: pointer; }
+.anketa-join__row input { margin-top: 4px; width: 20px; height: 20px; flex: none; accent-color: var(--c-gold); }
+.anketa-join__fields { display: grid; gap: var(--sp-2); }
+.anketa-page .btn--block { margin-top: var(--sp-4); }
+.anketa-error { color: var(--c-rose, #f19bb0); min-height: 1.4em; }
+.anketa-ok { color: #7fd6a4; }
+.anketa-cta { margin-top: var(--sp-4); display: grid; gap: var(--sp-3); }
+.anketa-edit { margin-top: var(--sp-4); }
+
+/* Счётчик итога «совпало · попробовать · обсудить» — строкой под названием: во вложенных блоках рядом не помещается */
+.anketa-person > .help__folder-summary,
+.anketa-res__block > .help__folder-summary { flex-wrap: wrap; row-gap: 6px; }
+.anketa-person > .help__folder-summary .help__count,
+.anketa-res__block > .help__folder-summary .help__count { order: 3; flex-basis: 100%; width: fit-content; max-width: 100%; margin-left: 0; white-space: normal; }
+.anketa-res__block { min-width: 0; }
+
+/* Ссылку открыл участник (invite.js, 28.12.2026) */
+.anketa-invite, .anketa-member { display: grid; gap: var(--sp-3); }
+.anketa-invite .card__actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+/* Совпадения сразу (live.js) */
+.anketa-consent { margin: 0; color: var(--c-gold-soft, inherit); }
+.anketa-q--row { flex-wrap: wrap; }
+.anketa-live { display: grid; gap: 2px; flex-basis: 100%; margin-top: var(--sp-1); font-size: 0.85em; opacity: 0.95; }
+.anketa-live[data-kind='together'] { color: #7fd6a4; }
+.anketa-live[data-kind='talk'] { color: #f0b27a; }
+.anketa-check .anketa-live { margin: 0 0 0 var(--sp-1); flex-basis: auto; }
+.anketa-live-host:not(:empty) { position: sticky; top: 0; z-index: 5; }
+.app .anketa-live-host:not(:empty) { top: calc(var(--header-h) + env(safe-area-inset-top)); }
+.anketa-live-bar, .anketa-live-host .anketa-consent { margin: 0; padding: var(--sp-2) var(--sp-3); border: 1px solid var(--c-line); border-radius: 14px; background: rgba(var(--rgb-bg), 0.96); font-size: 0.9em; }
+.anketa-finish { display: grid; gap: var(--sp-3); margin-top: var(--sp-4); }
+.anketa-cta__steps { margin: 0; padding-left: 1.3em; display: grid; gap: var(--sp-1); }
+.anketa-paste { margin-top: var(--sp-3); }
+.anketa-paste[open] { display: grid; gap: var(--sp-2); }

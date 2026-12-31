@@ -1,0 +1,65 @@
+/* Матрица судьбы (js/charts/matrix/) */
+.mx__svg { display: block; width: 100%; max-width: 340px; margin: var(--sp-3) auto; }
+.mx__line { fill: none; stroke: var(--c-line-strong, var(--c-line)); stroke-width: 1.2; }
+.mx__dot { fill: rgba(0, 0, 0, .55); stroke: var(--c-gold); stroke-width: 1; }
+.mx__dot--big { stroke-width: 2; }
+.mx__num { fill: var(--c-text); font: 700 11px var(--f-body, sans-serif); text-anchor: middle; }
+.mx__cap { margin: var(--sp-4) 0 var(--sp-2); color: var(--c-gold); }
+/* Пара (04.12.2026): что значит место для союза — золотая полоса слева, над текстами чисел */
+.mx__pair-for { margin: var(--sp-2) 0; padding-left: var(--sp-3); border-left: 3px solid var(--c-gold); }
+.mx__table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.mx__table th, .mx__table td { padding: 4px 6px; border-bottom: 1px solid var(--c-line); text-align: center; }
+.mx__table th:first-child, .mx__table td:first-child { text-align: left; }
+.mx__sum td { font-weight: 700; color: var(--c-gold); }
+.hd__cols { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+.hd__acts li { font-size: var(--fs-xs); }
+/* Пара (04.12.2026): две малые карты рядом — его и её, под ними большая общая; пометки «приблизительно» */
+.hd__duo { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }
+.hd__one { min-width: 0; text-align: center; }
+.hd__one .hd__graph { margin: 4px auto !important; }
+.hd__one-name { margin: 0; }
+.hd__one-type { margin: 0; font-size: var(--fs-xs); color: var(--c-gold); font-weight: 700; }
+.hd__approx { margin: var(--sp-2) 0; padding: var(--sp-2) var(--sp-3); border-left: 3px solid var(--c-gold); background: rgba(255, 255, 255, .04); border-radius: 8px; font-size: var(--fs-sm); }
+.mx__sign { fill: var(--c-gold); font: 700 14px var(--f-body, sans-serif); text-anchor: middle; }
+.hd__body { display: block; width: 100%; max-width: 260px; margin: var(--sp-3) auto; }
+.hd__c { fill: transparent; stroke: var(--c-line-strong, var(--c-line)); stroke-width: 1.5; }
+.hd__c.is-on { fill: var(--c-gold); stroke: var(--c-gold); }
+.hd__cn { fill: var(--c-text); font: 600 8px var(--f-body, sans-serif); text-anchor: middle; }
+.hd__off { stroke: rgba(255, 255, 255, .12); stroke-width: 3; }
+.hd__des { stroke: #e0483e; stroke-width: 3.5; }
+.hd__per { stroke: #f3e9d6; stroke-width: 3.5; }
+.hd__per--both { stroke-dasharray: 3 3; }
+.hd__g { fill: var(--c-text-dim); font: 600 6px var(--f-body, sans-serif); text-anchor: middle; paint-order: stroke; stroke: #111; stroke-width: 2px; }
+.hd__g.is-on { fill: var(--c-gold); font-weight: 800; }
+.mx__line--dash { stroke-dasharray: 4 3; }
+.mx__ring { stroke: var(--c-gold, #d4af37); stroke-width: 1.3; opacity: .7; } /* внутренний круг: ограничивает числа, ближние к центру (228) */
+/* Подсветка источников числа (225): наведение/касание строки — точки на рисунке золотом и линия через них */
+.mx__dot, .mx__num { transition: opacity .15s; }
+.mx__svg.is-tracing .mx__dot:not(.is-lit), .mx__svg.is-tracing .mx__dot:not(.is-lit) + .mx__num { opacity: .3; }
+.mx__dot.is-lit { fill: rgba(212, 175, 55, .35); stroke-width: 3; }
+.mx__path { fill: none; stroke: var(--c-gold); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; opacity: .85; pointer-events: none; }
+[data-keys] { cursor: pointer; border-radius: 6px; }
+[data-keys].is-on, li[data-keys]:hover, tr[data-keys]:hover { background: rgba(255, 215, 120, .12); }
+/* Цветные точки по чакрам (235, образец владельца): цвет — заливка кружка, число белое (на жёлтом — тёмное);
+   в подсветке цвет остаётся, обводка белая */
+.mx__dot--violet, .mx__dot--violet.is-lit { fill: #8e3fd6; }
+.mx__dot--blue, .mx__dot--blue.is-lit { fill: #2c63d8; }
+.mx__dot--sky, .mx__dot--sky.is-lit { fill: #1fa9dc; }
+.mx__dot--green, .mx__dot--green.is-lit { fill: #4fb53a; }
+.mx__dot--yellow, .mx__dot--yellow.is-lit { fill: #f1c232; }
+.mx__dot--orange, .mx__dot--orange.is-lit { fill: #f08a24; }
+.mx__dot--red, .mx__dot--red.is-lit { fill: #e0392f; }
+:is(.mx__dot--violet, .mx__dot--blue, .mx__dot--sky, .mx__dot--green, .mx__dot--yellow, .mx__dot--orange, .mx__dot--red).is-lit { stroke: #fff; }
+.mx__num--light { fill: #fff; }
+.mx__num--dark { fill: #1b1405; }
+/* Круг возрастов (235): линия, «N лет» золотом, числа между точками, возраст вдоль радиуса */
+.mx__age-ring { stroke: var(--c-gold, #d4af37); opacity: .55; }
+.mx__age-main { fill: var(--c-gold); font: 700 8px var(--f-body, sans-serif); text-anchor: middle; }
+.mx__age-num { fill: var(--c-text); font: 700 7px var(--f-body, sans-serif); text-anchor: middle; }
+.mx__age-yr { fill: var(--c-text-dim, #a89f8a); font: 500 4.4px var(--f-body, sans-serif); }
+/* Увеличение рисунка (235): касание рисунка или кнопки — на весь экран (js/zoom/) */
+.mx__pic { text-align: center; }
+.mx__svg { max-width: none; } /* во всю ширину карточки (владелец 28.11.2026: «увеличь круг максимально») */
+.mx__num--sm { font-size: 8.5px; }
+.mx__svg--zoom { cursor: zoom-in; }
+.mx__zoom { margin: 0 auto var(--sp-3); padding: 6px 14px; border: 1px solid rgba(212, 175, 55, .45); border-radius: 999px; background: none; color: var(--c-gold); font: inherit; font-size: var(--fs-sm); }

@@ -1,0 +1,1 @@
+var n=t=>Array.isArray(t)?t.map(n):t&&typeof t=="object"?Object.fromEntries(Object.keys(t).sort().map(r=>[r,n(t[r])])):t,s=(t,r)=>JSON.stringify(n(t??null))===JSON.stringify(n(r??null));export{s as a};

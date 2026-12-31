@@ -1,0 +1,13 @@
+/* Стили страницы по порядку: новый файл — строкой сюда, потом `npm run files` (tools/build.mjs собирает в один). */
+@import './tokens.css';
+@import './side-man.css';
+@import './fonts.css';
+@import './base.css';
+@import './components/button.css';
+@import './components/card.css';
+@import './components/controls.css';
+@import './components/plate.css';
+@import '../js/screens/help/help.css';
+@import '../js/anketa/anketa.css';
+@import '../js/honest-test/honest.css';
+@import '../js/date-field/date-field.css';

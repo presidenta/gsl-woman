@@ -1,0 +1,164 @@
+/* ЭКРАН «НАСТРОЙКИ» и общие для него и первого входа поля времени. */
+
+.settings__section + .settings__section {
+  margin-top: var(--sp-4);
+}
+
+.settings__heading {
+  margin-bottom: var(--sp-4);
+  font-family: var(--f-body);
+}
+
+.settings__section .field + .field {
+  margin-top: var(--sp-5);
+}
+
+.time-list {
+  display: grid;
+}
+
+.time-list__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) 0;
+}
+
+.time-list__row + .time-list__row {
+  border-top: 1px solid var(--c-line);
+}
+
+.time-list__name {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.time-list__name strong {
+  font-size: var(--fs-md);
+}
+
+.time-list__hint {
+  color: var(--c-text-faint);
+  font-size: var(--fs-xs);
+  line-height: 1.35;
+}
+
+.time-list__input {
+  width: 7.6em;
+  min-height: 44px;
+  padding: var(--sp-2) var(--sp-3);
+  font-size: var(--fs-lg);
+  text-align: center;
+}
+
+.settings__ok {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--c-gold);
+  font-weight: 700;
+}
+
+.settings__ok-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.settings__version {
+  margin-top: var(--sp-6);
+  text-align: center;
+  font-size: var(--fs-xs);
+}
+
+/* «Стереть все мои данные» — самая последняя строка, мелко и тихо, без цвета тревоги */
+.settings__danger {
+  margin-top: var(--sp-2);
+  text-align: center;
+}
+
+.settings__reset {
+  padding: var(--sp-2);
+  border: 0;
+  background: none;
+  color: var(--c-text-faint);
+  font-size: var(--fs-2xs);
+  opacity: 0.7;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+
+/* Аккаунт и значок — первые карточки; между ними и остальными тот же шаг */
+.account + .settings__section,
+.account + .install {
+  margin-top: var(--sp-4);
+}
+
+/* Версия и «Обновить»: строка по центру, кнопка маленькая; пока проверяем — значок крутится */
+.settings__version-row {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-6);
+}
+
+.settings__version-row .settings__version {
+  margin-top: 0;
+}
+
+.settings__update svg {
+  width: 16px;
+  height: 16px;
+}
+
+.settings__update.is-spinning svg {
+  animation: settings-spin 0.9s linear infinite;
+}
+
+@keyframes settings-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings__update.is-spinning svg { animation: none; }
+}
+
+/* Вход в «Пять языков любви» — строка-карточка: сердце, название, стрелка */
+.settings__link {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  color: var(--c-text);
+  text-decoration: none;
+}
+
+.settings__link-text {
+  flex: 1;
+  font-family: var(--f-display);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  color: var(--c-champagne);
+}
+
+.settings__link-chevron svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  color: var(--c-gold);
+}
+
+/* «Виджет и будильник» (native-card.js): строки разрешений с отметкой и кнопкой «Включить» */
+.native-status { display: grid; gap: var(--sp-2); margin: var(--sp-3) 0; }
+.native-row { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-2) var(--sp-3); border: 1px solid var(--c-line); border-radius: var(--r-md); }
+.native-row__mark { display: grid; place-items: center; width: 24px; height: 24px; flex: none; border-radius: 50%; background: rgba(var(--rgb-gold), 0.12); color: var(--c-gold); font-weight: 700; }
+.native-row__mark svg { width: 14px; height: 14px; }
+.native-row__title { flex: 1; color: var(--c-text); font-size: var(--fs-sm); }
+.native-row__fix { padding: 6px 14px; border: 1px solid var(--c-gold); border-radius: 999px; background: none; color: var(--c-gold); font: inherit; font-size: var(--fs-xs); font-weight: 700; }
+.native-card__sub { margin-top: var(--sp-5); color: var(--c-champagne); font-family: var(--f-display); font-size: var(--fs-lg); }
+.native-card__hint { margin-top: var(--sp-2); font-size: var(--fs-xs); line-height: var(--lh-text); }
+.native-card__get { margin-top: var(--sp-3); justify-content: center; text-align: center; text-decoration: none; }
+
+/* «Часть приложения» — только администратору (settings.js → partCard): пояснение над переключателем */
+.settings__hint { margin: var(--sp-2) 0 var(--sp-3); font-size: var(--fs-xs); line-height: var(--lh-text); }

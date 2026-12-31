@@ -1,0 +1,13 @@
+/* Номер кабинета и кто пригласил — в «Обо мне» (js/cabinet-info/README.md): поле только для чтения */
+.cabinet-info { display: grid; gap: var(--sp-5, 20px); }
+.settings__section .field + .cabinet-info,
+.settings__section .cabinet-info + .field { margin-top: var(--sp-5, 20px); }
+.cabinet-info__value {
+  padding: 13px 16px;
+  border: 1px solid var(--c-line, rgba(255, 255, 255, 0.12));
+  border-radius: var(--r-md, 14px);
+  color: var(--c-gold);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}

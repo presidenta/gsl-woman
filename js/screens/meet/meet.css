@@ -1,0 +1,128 @@
+/* ЭКРАН «ЗНАКОМСТВО»: карточки-списки и форма записи после свидания. Цвета и отступы — только токены. */
+
+.meet__intro {
+  margin: 0 0 var(--sp-4);
+  color: var(--c-text-dim);
+}
+
+.meet__card + .meet__card {
+  margin-top: var(--sp-4);
+}
+
+.meet__heading {
+  margin: 0 0 var(--sp-3);
+}
+
+.meet__list {
+  margin: 0;
+  padding-left: var(--sp-5);
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.meet__card--questions .meet__list li::marker {
+  content: '? ';
+  color: var(--c-gold, currentColor);
+}
+
+.meet__form {
+  display: grid;
+  gap: var(--sp-3);
+  margin-top: var(--sp-4);
+}
+
+.meet__notes {
+  margin-top: var(--sp-5);
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.meet__note {
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-md, 12px);
+  padding: var(--sp-3) var(--sp-4);
+}
+
+.meet__note summary {
+  cursor: pointer;
+}
+
+.meet__answers {
+  margin: var(--sp-3) 0 0;
+}
+
+.meet__answers dt {
+  font-size: 0.85em;
+  color: var(--c-text-dim);
+  margin-top: var(--sp-2);
+}
+
+.meet__answers dd {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.meet__remove {
+  margin-top: var(--sp-3);
+}
+
+/* Технология знакомства: номер темы, вопросы, зелёные и красные сигналы с галочками, итог */
+.meet__num {
+  display: inline-grid;
+  place-items: center;
+  width: 1.6em;
+  height: 1.6em;
+  margin-right: var(--sp-2);
+  border-radius: var(--r-pill);
+  border: 1px solid var(--c-gold);
+  color: var(--c-gold);
+  font-weight: 600;
+}
+
+.meet__sub {
+  margin: var(--sp-4) 0 var(--sp-2);
+}
+
+.meet__list--ask li::marker {
+  content: '? ';
+  color: var(--c-gold);
+}
+
+/* Сигналы темы — общий вид флагов (styles/components/flags.css); итог — под тремя темами */
+.meet__flags {
+  margin-top: var(--sp-2);
+}
+
+.meet__total .faint {
+  margin: 0;
+}
+
+.meet__chip {
+  margin-left: var(--sp-2);
+}
+
+/* С 79 — каждый раздел плашкой со стрелкой; между плашками — тот же шаг, что в «Библиотеке» */
+.meet__plate { margin-top: var(--sp-3); }
+
+/* Три темы и итог — одна рамка (09.12.2026): обычная рамка карточки, как у плашек (334: золотая кромка «главной»
+   выглядела главным разделом — владелец: «сделай стандартной»), внутри поле поуже, чтобы плашкам
+   хватало ширины на телефоне; заголовок и строка «как пройти» сверху, итог — последним внутри рамки */
+.meet__themes {
+  margin-top: var(--sp-3);
+  padding: var(--sp-3);
+}
+
+.meet__themes-title {
+  margin: var(--sp-1) var(--sp-1) 0;
+  color: var(--c-gold);
+}
+
+.meet__themes-lead {
+  margin: var(--sp-1) var(--sp-1) 0;
+  color: var(--c-text-dim);
+  font-size: var(--fs-sm);
+}
+
+.meet__themes > .meet__total {
+  margin-top: var(--sp-3);
+}
