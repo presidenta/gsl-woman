@@ -136,18 +136,20 @@ function catchUp(ctx, summary) {
   const strip = pastBar(ctx.realDay);
   // С 26.11.2026 карточка у всех всегда (владелец: «у Яны его нету… чтобы он у всех был»): пропусков нет — строка об этом и полоска дней
   /* Свёрнуто в одну строку (владелец 17.11.2026: «огромное, каждый день видно… нажал — открылось, догнал, если хочет»):
-     на виду только «Ещё можно доработать N%», дни — по стрелке. */
+     на виду только «Ещё можно доработать N%», дни — по стрелке. Навёрстывать нечего — низкая кнопка с одним названием
+     (владелец 01.01.2027: «такую же тонкую, как вдохновение дня, без описания»); слова об этом — внутри. */
+  const late = summary.catchUp.length > 0;
   return foldCard({
     id: 'catchup',
-    cls: 'catchup',
+    cls: late ? 'catchup' : 'catchup fold--slim',
     icon: icons.heart,
     title: t('today.catchTitle'),
-    lead: summary.catchUp.length ? t('today.catchText', {
+    lead: late ? t('today.catchText', {
       percent: summary.lagPercent,
       days: `${summary.lagDays} ${plural(summary.lagDays, 'plural.days')}`,
-    }) : t('today.catchNone'),
+    }) : '',
     keepLead: true,
-    body: [strip, h('div', { class: 'catch-list' },
+    body: [late ? null : h('p', { class: 'card__text' }, t('today.catchNone')), strip, h('div', { class: 'catch-list' },
       ...summary.catchUp.map((day) => {
         const p = dayPlan(day, ctx.lang);
         return h('button', {

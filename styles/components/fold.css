@@ -233,3 +233,12 @@
 .fold__name { color: var(--cup); }
 /* Золото — с очень мягким свечением, буквы не размываются */
 .fold--rank-1 .fold__name { text-shadow: 0 0 12px rgba(var(--rgb-cup-1), 0.35); }
+
+/* НИЗКАЯ КНОПКА В ОДНУ СТРОКУ (владелец 01.01.2027): «Вдохновение дня» и «Можно наверстать», пока навёрстывать нечего, —
+   46–48 точек вместо 80–114, чтобы «Квест дня» стоял выше. Нажимается вся */
+.fold--slim { padding-block: 0; }
+.fold--slim .fold__head { min-height: 44px; }
+.fold--slim > .fold__head .fold__badge { width: 30px; height: 30px; }
+.fold--slim > .fold__head .fold__icon svg { width: 16px; height: 16px; }
+.fold--slim > .fold__head .fold__arrow { width: 28px; height: 28px; }
+.fold--slim.is-open { padding-bottom: var(--sp-4); }

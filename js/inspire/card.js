@@ -13,7 +13,7 @@ export function inspireCard(ctx, plan) {
   const fresh = !isSeen(plan.day);
   return foldCard({
     id: 'inspire',
-    cls: `inspire${fresh ? ' is-fresh' : ''}`,
+    cls: `fold--slim inspire${fresh ? ' is-fresh' : ''}`,
     icon: icons.sparkle,
     title: ins('title'),
     status: fresh ? h('span', { class: 'inspire__dot', title: ins('fresh'), 'aria-hidden': 'true' }) : null,
