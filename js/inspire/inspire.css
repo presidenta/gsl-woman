@@ -1,9 +1,16 @@
 /* «Вдохновение дня» (js/inspire/): пока не прочитано — красная рамка и точка, как у срочного (--rgb-urgent) */
+/* Низкая кнопка в одну строку (владелец 01.01.2027): сама карточка — 46–48 точек вместо 80–114, нажимается вся */
+.inspire { padding-block: 0; }
+.inspire .fold__head { min-height: 44px; }
+.inspire .fold__badge { width: 30px; height: 30px; }
+.inspire .fold__icon svg { width: 16px; height: 16px; }
+.inspire .fold__arrow { width: 28px; height: 28px; }
+.inspire.is-open { padding-bottom: var(--sp-4); }
 .inspire.is-fresh {
   border: 2px solid rgb(var(--rgb-urgent));
   box-shadow: 0 0 14px rgba(var(--rgb-urgent), 0.3);
 }
-.inspire.is-fresh .fold__title, .inspire.is-fresh .fold__lead { color: rgb(var(--rgb-urgent)); }
+.inspire.is-fresh .fold__title { color: rgb(var(--rgb-urgent)); }
 .inspire__dot {
   display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%;
   background: rgb(var(--rgb-urgent));
