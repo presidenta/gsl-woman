@@ -6,6 +6,7 @@ import { langData } from '../../program/source.js';
 import { PROFILES } from '../../profile/profile.js';
 import { choiceList } from '../../ui/controls.js';
 import { icons } from '../../ui/icons.js';
+import { flushToasts } from '../../ui/toast.js';
 
 /* «МОИ ОТНОШЕНИЯ» — ВЫБОР ОБЯЗАТЕЛЕН (владелец 28.12.2026: «вначале всем ставится молча „Замужем“… раздел должен быть
    пустой, а женщина должна обязательно отметить»). Только женская часть. Два места: поле первого входа (onboarding.js) и
@@ -49,8 +50,9 @@ export function renderAsk(view, { onDone }) {
     draft = null;
     settings.update({ profile: field.value() });
     onDone();
+    flushToasts();
   });
-  add(view, h('div', { class: 'onboarding' },
+  add(view, h('div', { class: 'onboarding', dataset: { quiet: '' } },
     h('div', { class: 'onboarding__mark' }, svg(icons.sparkle)),
     h('h1', { class: 'onboarding__tagline' }, t('onboarding.relAsk')),
     h('p', { class: 'onboarding__lead' }, t('onboarding.relAskLead')),

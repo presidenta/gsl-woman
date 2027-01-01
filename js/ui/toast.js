@@ -12,8 +12,18 @@ function ensureHost() {
   return host;
 }
 
+/* Экран с обязательным вопросом ([data-quiet], «Какие у тебя сейчас отношения?») уведомления не закрывают: ждут ответа
+   (01.01.2027). flushToasts — экран ушёл, показать отложенное. */
+const waiting = [];
+const quiet = () => Boolean(globalThis.document?.querySelector?.('[data-quiet]'));
+export function flushToasts() {
+  if (!quiet()) waiting.splice(0).forEach(toast);
+}
+
 /** tone: 'alert' — красная плашка (напоминание, reminders/reminders.css). */
-export function toast({ title, text, onClick, ms = 3200, tone }) {
+export function toast(options) {
+  if (quiet()) { waiting.push(options); return; }
+  const { title, text, onClick, ms = 3200, tone } = options;
   const node = h('div', { class: tone === 'alert' ? 'toast toast--alert' : 'toast' },
     title ? h('div', { class: 'toast__title' }, title) : null,
     text ? h('div', { class: 'toast__text' }, text) : null,

@@ -25,7 +25,8 @@ export function weekText() {
   const s = settings.get();
   if (!s.startDate) return '';
   const day = programDay(s.startDate, isoDate());
-  const week = sourceWeek(s.lang, weekOf(Math.max(1, day)));
+  // По-русски на любом языке приложения: слова замков (about) сервер шлёт по-русски
+  const week = sourceWeek('ru', weekOf(Math.max(1, day)));
   return [week?.title, ...(week?.tasks || []).map((t) => t?.title || t?.name)].filter(Boolean).join(' ');
 }
 

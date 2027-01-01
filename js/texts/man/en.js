@@ -450,6 +450,7 @@ export default {
     showTaskHint: 'Anyone who looks at your lock screen will see it. When off, a neutral phrase arrives instead.',
     account: 'Account',
     mainMenu: 'To main menu',
+    mainMenuShort: 'Menu',
     cabinetNo: 'Cabinet number',
     inviter: 'Invited by',
     logout: 'Sign out',

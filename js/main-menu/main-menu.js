@@ -36,7 +36,10 @@ export const nameLine = (name, no) => h('span', { class: 'main-who__line' },
 
 /** Золотая строка «← В главное меню». */
 export const goLine = () => h('span', { class: 'main-who__go' },
-  h('span', { class: 'main-who__arrow', 'aria-hidden': 'true' }, '←'), t('settings.mainMenu'));
+  h('span', { class: 'main-who__arrow', 'aria-hidden': 'true' }, '←'),
+  h('span', { class: 'main-who__label' }, t('settings.mainMenu')),
+  // Узкий экран (320): «В главное меню» заходило под круглые кнопки — слово короче (01.01.2027)
+  h('span', { class: 'main-who__label main-who__label--short', 'aria-hidden': 'true' }, t('settings.mainMenuShort')));
 
 /** Экран без шапки (вход, закрытый доступ, «Кто ты?», первая настройка): выход — отдельной строкой. */
 export const exitLine = () => h('a', { class: 'main-who main-exit', href: MAIN_CABINET, onclick: toMainMenu }, goLine());

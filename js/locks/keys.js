@@ -6,7 +6,7 @@ import { OPEN_FIRST, firstOnTop, recommended } from './recommend.js';
 import { KEY_ICON } from './look/icons.js';
 import { lockImg, keyImg, peekLock } from './look/art.js';
 import { playTurn } from './look/turn.js';
-import { lt } from './texts.js';
+import { lt, ltHas } from './texts.js';
 
 /* КЛЮЧИ УЧАСТНИКА (README.md): кнопка в шапке — золотой ключ и число; нажал — лист «Твои ключи»: подсказка, что открыть,
    и все замки по разделам. Нажал замок — ключ поворачивается в замке (look/turn.js), замок открыт. Видно сразу, и пока
@@ -30,7 +30,7 @@ function pickItem(l, rec = false) {
   return h('button', {
     type: 'button', class: `lk-pick__item${rec ? ' is-rec' : ''}`,
     onclick: async () => { if (await openWithKey(l.id)) closeSheet(); },
-  }, lockImg('closed'), h('span', {}, l.title,
+  }, lockImg('closed'), h('span', {}, data.nameOf(l),
     rec && l.id === OPEN_FIRST ? h('span', { class: 'faint lk-pick__note' }, lt('openFirst')) : null));
 }
 
@@ -47,7 +47,7 @@ export function openKeys(profile) {
   const closed = data.catalog().filter((l) => !data.unlocked(l.id));
   const rec = recommended(profile);
   const groups = Object.entries(data.sections())
-    .map(([key, title]) => [title, firstOnTop(closed.filter((l) => l.section === key))])
+    .map(([key, title]) => [ltHas(`section.${key}`) ? lt(`section.${key}`) : title, firstOnTop(closed.filter((l) => l.section === key))])
     .filter(([, list]) => list.length);
   openSheet({
     title: lt('keysTitle', { n: data.keys() }),

@@ -1,6 +1,7 @@
 import { request, current } from '../account/session.js';
 import { read, write, writeQuiet, remove, subscribe } from '../core/store.js';
 import { isoDate } from '../core/dates.js';
+import { anketaLang } from '../anketa/texts.js';
 import * as sync from '../sync/sync.js';
 
 /* ДАННЫЕ КЛЮЧЕЙ И ЗАМКОВ (README.md). Сервер — planner gsl/locks/ (/api/gsl/locks…). Состояние: { on, keys,
@@ -26,7 +27,9 @@ export const keys = () => state?.keys || 0;
 export const known = () => Boolean(state?.catalog?.length);
 export const sections = () => state?.sections || {};
 export const catalog = () => state?.catalog || [];
-export const titleOf = (id) => catalog().find((l) => l.id === id)?.title || '';
+/** Название замка на языке приложения; перевода нет — по-русски (сервер: gsl/locks/titles.js, 01.01.2027). */
+export const nameOf = (l) => l?.[anketaLang()] || l?.title || '';
+export const titleOf = (id) => nameOf(catalog().find((l) => l.id === id));
 
 /** Открыт ли замок ключом (или администратором, абонементом) — по записи, независимо от переключателя. */
 export function unlocked(id) {

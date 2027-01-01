@@ -2,6 +2,18 @@
 import { anketaLang } from '../anketa/texts.js';
 
 const RU = {
+  // Разделы списка ключей
+  'section.surveys': 'Анкеты',
+  'section.goals': 'Мои цели',
+  'section.letters': 'Письмо себе в будущее',
+  'section.redflag': 'Красный флаг',
+  'section.meet': 'Первое свидание',
+  'section.questions': 'Вопросы',
+  'section.compliments': 'Комплименты',
+  'section.kids': 'Дети',
+  'section.archive': 'Тайный архив',
+  'section.charts': 'Карты рождения',
+  'section.intim': 'Интим 18⁺',
   keys: 'Ключи',
   keysTitle: 'Твои ключи: {n}',
   keysLead: 'Ключ даётся за каждый рабочий день квеста: отмечаешь задание дня — ключ твой. За неделю — до 5 ключей, дни 6 и 7 — выходные, без ключа. Заработанные ключи не сгорают. Каждым ключом открываешь один замок — любой, какой хочешь.',
@@ -21,6 +33,18 @@ const RU = {
 };
 
 const UA = {
+  // Разделы списка ключей
+  'section.surveys': 'Анкети',
+  'section.goals': 'Мої цілі',
+  'section.letters': 'Лист собі в майбутнє',
+  'section.redflag': 'Червоний прапор',
+  'section.meet': 'Перше побачення',
+  'section.questions': 'Запитання',
+  'section.compliments': 'Компліменти',
+  'section.kids': 'Діти',
+  'section.archive': 'Таємний архів',
+  'section.charts': 'Карти народження',
+  'section.intim': 'Інтим 18⁺',
   keys: 'Ключі',
   keysTitle: 'Твої ключі: {n}',
   keysLead: 'Ключ дається за кожен робочий день квесту: позначаєш завдання дня — ключ твій. За тиждень — до 5 ключів, дні 6 і 7 — вихідні, без ключа. Зароблені ключі не згорають. Кожним ключем відкриваєш один замок — будь-який, який хочеш.',
@@ -40,6 +64,18 @@ const UA = {
 };
 
 const EN = {
+  // Разделы списка ключей
+  'section.surveys': 'Questionnaires',
+  'section.goals': 'My goals',
+  'section.letters': 'A letter to my future self',
+  'section.redflag': 'Red flag',
+  'section.meet': 'First date',
+  'section.questions': 'Questions',
+  'section.compliments': 'Compliments',
+  'section.kids': 'Children',
+  'section.archive': 'Secret archive',
+  'section.charts': 'Birth charts',
+  'section.intim': 'Intimacy 18⁺',
   keys: 'Keys',
   keysTitle: 'Your keys: {n}',
   keysLead: 'You get a key for every working day of the quest: mark the task of the day — and the key is yours. Up to 5 keys a week; days 6 and 7 are days off, without a key. The keys you have earned never expire. Each key opens one lock — any one you like.',
@@ -64,3 +100,5 @@ export function lt(key, vars = {}) {
   const v = PACKS[anketaLang()][key] ?? RU[key];
   return String(v).replace(/\{(\w+)\}/g, (_, k) => (k in vars ? vars[k] : `{${k}}`));
 }
+
+export const ltHas = (key) => key in RU;

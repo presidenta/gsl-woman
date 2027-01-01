@@ -31,7 +31,7 @@
               inset 0 0 14px color-mix(in srgb, var(--c-gold) 22%, transparent);
 }
 
-.main-who__text { display: grid; gap: 3px; min-width: 0; line-height: 1.2; }
+.main-who__text { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; min-width: 0; line-height: 1.2; }
 .main-who__line { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
 .main-who__name {
   overflow: hidden;
@@ -71,6 +71,13 @@
   text-shadow: 0 0 10px var(--c-gold), 0 0 22px color-mix(in srgb, var(--c-gold) 70%, transparent);
   background-size: 100% 1.5px;
 }
+.main-who__go { max-width: 100%; }
+.main-who__label { overflow: hidden; text-overflow: ellipsis; }
+.main-who__label--short { display: none; }
+@media (max-width: 359px) {
+  .main-who:not(.main-exit) .main-who__label { display: none; }
+  .main-who:not(.main-exit) .main-who__label--short { display: inline; }
+}
 .main-who__arrow { font-size: 1.1em; line-height: 1; }
 
 /* Экран без меню (вход, закрытый доступ): та же строка одна, по центру — выход есть везде (владелец 26.12.2026) */
@@ -80,3 +87,8 @@
 .app:has(+ .main-exit) { min-height: 0; }
 .app:has(+ .main-exit) .onboarding { padding-bottom: var(--sp-3, 12px); }   /* видна сразу, без прокрутки */
 .access-closed .main-exit { margin-bottom: 0; }
+/* Карточка в настройках на узком экране: имя и «В меню» — друг под другом (01.01.2027) */
+@media (max-width: 359px) {
+  .account__who { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .account__who .main-who__line { max-width: 100%; }
+}
