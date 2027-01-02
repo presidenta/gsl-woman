@@ -31,6 +31,10 @@ const MAX = 60;
    setAction(name, fn) — кнопка у новости с act: name (у «Ты заработала ключ» — «Открыть ключом» → лист ключей). */
 let chatUnread = () => 0;
 export const setChat = (fn) => { chatUnread = fn; };
+/* setInvites(fn) — присланные анкеты, которые ждут ответа ([{ title, href }]; js/anketa/inbox.js): колокольчик красный, строки сверху. */
+let invites = () => [];
+export const setInvites = (fn) => { invites = fn; };
+const inviteList = () => { try { return invites() || []; } catch { return []; } };
 const actions = {};
 export const setAction = (name, fn) => { actions[name] = fn; };
 
@@ -83,7 +87,7 @@ export function block() {
   const everything = all();
   writeQuiet(SEEN, everything.map((n) => n.id));
   // Прочитал — колокольчик снова спокойный (если в чате ничего не ждёт)
-  if (!chatCount()) document.querySelectorAll('.news-bell.is-unread').forEach((b) => b.replaceWith(svg(BELL_QUIET_ICON, 'news-bell')));
+  if (!chatCount() && !inviteList().length) document.querySelectorAll('.news-bell.is-unread').forEach((b) => b.replaceWith(svg(BELL_QUIET_ICON, 'news-bell')));
 
   let history = false;
   const wrap = h('div', { class: 'news' });
@@ -108,9 +112,10 @@ export function block() {
       history ? h('p', { class: 'caps news__mode' }, nt('historyTitle')) : null,
       // Непрочитанное в чате — первой строкой, со ссылкой (не хранится: сообщения прочитаны — строки нет)
       !history && chatCount() ? h('a', { class: 'news__chat', href: '#/us' }, nt('chat', { n: chatCount() })) : null,
+      ...(history ? [] : inviteList().map((i) => h('a', { class: 'news__chat', href: i.href }, i.title))),
       list.length
         ? h('ul', { class: 'news__list' }, ...list.map(row))
-        : !history && chatCount() ? null : h('p', { class: 'card__text' }, nt(!history && cleared() ? 'cleared' : 'empty')),
+        : !history && (chatCount() || inviteList().length) ? null : h('p', { class: 'card__text' }, nt(!history && cleared() ? 'cleared' : 'empty')),
     ].filter(Boolean));
   };
   historyBtn.addEventListener('click', () => { history = !history; paint(); });
@@ -171,7 +176,7 @@ export function startServer() {
     с новостями сверху. Возвращает ту же кнопку. */
 export function decorate(button) {
   if (!button) return button;
-  const n = unread() + chatCount();
+  const n = unread() + chatCount() + inviteList().length;
   button.append(n ? svg(BELL_ICON, 'news-bell is-unread') : svg(BELL_QUIET_ICON, 'news-bell'));
   if (n) button.setAttribute('aria-label', `${button.getAttribute('aria-label') || ''} · ${nt('open')}`);
   return button;

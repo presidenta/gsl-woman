@@ -1,6 +1,7 @@
 import { current } from '../account/session.js';
 import * as circles from '../circles/circles.js';
 import { createChannel } from './channel.js';
+import * as inbox from '../anketa/inbox.js';
 
 /* ЖИВОЙ КАНАЛ (владелец 05.12.2026: «уровень Telegram… как в Facebook, Telegram, WhatsApp… десятки тысяч одновременно»).
    Как у больших мессенджеров: пока приложение открыто, у него одно постоянное соединение с сервером, и сервер сам
@@ -20,6 +21,7 @@ const channel = createChannel({
   onEvent(name, data) {
     if (name === 'circle' && data?.c) circles.pullOne(data.c, data.v).catch(() => {});
     else if (name === 'ready' || name === 'circles' || name === 'resync') circles.refresh().catch(() => {});
+    if (name === 'anketa' || name === 'ready' || name === 'resync') inbox.refresh(); // прислали анкету или на неё ответили
   },
 });
 

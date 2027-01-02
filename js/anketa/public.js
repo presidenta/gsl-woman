@@ -9,6 +9,8 @@ import { createSender } from './sender.js';
 import { ht } from '../honest-test/texts.js';
 import { resultCard } from '../honest-test/honest.js';
 import { upgrade } from './upgrade.js';
+import { account, openMember, redeem } from './member.js';
+import { askView } from './ask-in.js';
 
 /* Язык страницы гостя (владелец 26.11.2026: анкета — на русском, украинском и английском): выбранный раньше на этом
    устройстве, иначе — язык браузера (украинский → UA, английский и прочие → EN, русский → RU). Переключатель — вверху. */
@@ -28,19 +30,22 @@ let lang = guessLang();
 const applyLang = () => { document.documentElement.lang = lang === 'ua' ? 'uk' : lang; };
 applyLang();
 
-/* СТРАНИЦА ГОСТЯ «ЕДИНОЙ АНКЕТЫ ПАРТНЁРА» (anketa.html#<ссылка>). Владелец 26.11.2026: анкету отправляют ссылкой, «как
-   реферальную»; кто открыл — заполняет без входа и сразу видит итог, может сразу оставить заявку на доступ к приложению.
+/* СТРАНИЦА ПО ССЫЛКЕ (anketa.html#<ссылка>). С 02.01.2027 без входа больше не отвечают (владелец: «там задаётся вопрос: а вы уже
+   в проекте?.. войдите… зарегистрируйтесь… и объединяется уже в одну анкету внутри проекта»):
+     — вошёл в этом браузере — сразу его кабинет (member.js);
+     — не вошёл — «Ты уже в проекте?» (ask-in.js): вход здесь или регистрация проекта, обратно — с пропуском (#<ссылка>&pass=…).
 
-   Ответы уходят сразу, по одному (владелец 28.12.2026: «заполнение анкеты — это уже согласие на обмен данными»): строка об
-   этом — до первого вопроса, согласие — первый ответ; само открытие ссылки ничего не отправляет. Под ответом сразу видно,
-   совпало ли (live.js). Отметки «Интим 18⁺» уходят только с «Готово». После «Готово» — итог и приглашение завести кабинет.
-
-   Черновик и «кто я» — на этом устройстве (ключ gsl-anketa-guest:<ссылка>): закрыл страницу — вернулся к тому же месту;
-   после сохранения — id и secret, по ним итог открывается снова и ответы можно поправить. Сервер — planner
-   gsl/anketa/routes.js (/api/anketa/…). Приложение и его хранилище здесь не грузятся. */
+   ПРЕЖНИЕ ГОСТИ (26.11.2026 – 02.01.2027: «кто открыл — заполняет без входа и сразу видит итог») ничего не потеряли: их ответы
+   и итог открываются в том же браузере, как раньше, и правятся здесь же; рядом — «Перенести в свой кабинет». «Кто я» — на этом
+   устройстве (ключ gsl-anketa-guest:<ссылка>): id и secret. Ответы уходят сразу, по одному; отметки «Интим 18⁺» — только с
+   «Готово». Сервер — planner gsl/anketa/routes.js. Само приложение здесь не грузится. */
 
 const page = document.getElementById('page');
-const token = decodeURIComponent(location.hash.slice(1)).replace(/[^A-Za-z0-9_-]/g, '');
+// #<ссылка>; после регистрации и входа в кабинете игры — ещё &pass=<пропуск> или &in=1 (сразу форма входа)
+const [first = '', ...more] = decodeURIComponent(location.hash.slice(1)).split('&');
+const token = first.replace(/[^A-Za-z0-9_-]/g, '');
+const extraHash = new URLSearchParams(more.join('&'));
+if (more.length) history.replaceState(null, '', `#${token}`); // пропуск одноразовый — в истории и в пересланной ссылке ему не место
 const KEY = `gsl-anketa-guest:${token}`;
 const open = new Set(); // всё закрыто (376)
 
@@ -85,8 +90,11 @@ function langSwitch() {
     // Вопросы и подписи итога — с сервера на новом языке; ответы — те же (ключи на всех языках одни)
     try {
       info = await api(`/api/anketa/${token}?lang=${lang}`);
+      if (member) { member.relang(info); return; }
       if (state.id) result = (await api(`/api/anketa/${token}/${state.id}`, { secret: state.secret, lang })).result;
     } catch { /* без сети — надписи сменятся, вопросы останутся прежними */ }
+    if (member) return;
+    if (asking) { ask(asking); return; }
     draw();
   });
   return sel;
@@ -99,20 +107,8 @@ function header() {
   ];
 }
 
-/* Ссылку открыл участник (владелец 28.12.2026; invite.js): кабинет в этом же браузере — кнопка сразу, иначе — подсказка, как
-   открыть её у себя. Читается только запись «кто вошёл» и своя ссылка; само приложение здесь не грузится. */
-function own(key) { try { return JSON.parse(localStorage.getItem(`gsl-woman:${key}`)); } catch { return null; } }
-const account = own('account')?.token ? own('account') : null;
-const isMine = () => Boolean(account) && own('anketa')?.link === token;
-function memberCard() {
-  const me = String(account?.displayName || '').trim().split(/\s+/)[0];
-  return h('section', { class: 'card anketa-member' },
-    h('h2', { class: 'card__title' }, at('memberTitle')),
-    h('p', { class: 'card__text' }, me ? at('memberHere', { me }) : at('memberLead', { name: info.from.name })),
-    h('a', { class: `btn ${account ? 'btn--gold' : 'btn--ghost'}`, href: `./#/anketa?from=${token}` }, at('memberBtn')),
-    account ? null : h('p', { class: 'faint' }, at('memberApp')),
-    account ? null : h('p', { class: 'faint' }, at('memberNew')));
-}
+let member = null; // открытый кабинет (member.js)
+let asking = null; // вопрос «Ты уже в проекте?» поверх итога прежнего гостя
 function drawOwn() {
   page.replaceChildren(h('div', { class: 'anketa-page__top' }, h('p', { class: 'caps anketa-page__brand' }, at('brand')), langSwitch()),
     h('section', { class: 'card anketa-member' }, h('p', { class: 'card__text' }, at('invite.own')),
@@ -151,24 +147,27 @@ function paintLiveNow() {
   page.querySelector('.anketa-live-host')?.replaceChildren(...(state.id ? [liveBar(result, info.from.name)] : []));
 }
 
-/* В КОНЦЕ — СВОЙ КАБИНЕТ (владелец 28.12.2026: «в конце человеку предлагают зарегистрироваться в проект»). Заявку, как и раньше,
-   одобряет администратор; ответы и связь с отправителем переходят в кабинет (planner gsl/anketa/ties.js → moveGuest). */
-function joinCard() {
-  const name = info.from.name;
-  const email = h('input', { class: 'input', type: 'email', value: state.email || '', maxlength: '120', autocomplete: 'email', placeholder: at('guestEmail'), 'aria-label': at('guestEmail') });
-  const phone = h('input', { class: 'input', type: 'tel', value: state.phone || '', maxlength: '32', autocomplete: 'tel', placeholder: at('guestPhone'), 'aria-label': at('guestPhone') });
-  email.addEventListener('change', () => { state.email = email.value.trim(); save(); });
-  phone.addEventListener('change', () => { state.phone = phone.value.trim(); save(); });
-  const err = h('p', { class: 'anketa-error', role: 'alert' });
-  const btn = h('button', { type: 'button', class: 'btn btn--gold btn--block', onclick: () => { state.email = email.value.trim(); state.phone = phone.value.trim(); submit(btn, err, true); } }, at('joinBtn'));
-  return h('section', { class: 'card anketa-cta' },
-    h('h2', { class: 'card__title' }, at('joinTitle')), h('p', { class: 'card__text' }, at('joinLead', { name })),
-    h('ol', { class: 'anketa-cta__steps' }, ...at('joinSteps').map((x) => h('li', {}, x.replace('{name}', name)))),
-    email, phone, btn, err);
+/* ПЕРЕНЕСТИ В СВОЙ КАБИНЕТ — прежнему гостю: ответы и связь с отправителем переходят туда (planner gsl/anketa/ties.js → moveGuest),
+   отправитель видит его один раз. */
+const moveCard = () => h('section', { class: 'card anketa-cta' }, h('p', { class: 'card__text' }, at('in.moveLead', { name: info.from.name })),
+  h('button', { type: 'button', class: 'btn btn--gold btn--block', onclick: () => ask({ note: at('in.moveLead', { name: info.from.name }), onBack: () => { asking = null; draw(); } }) }, at('in.move')));
+function drawMoved() { ask({ start: 'in', note: at('movedLead', { name: info.from.name }) }); }
+
+/** «Ты уже в проекте?» */
+function ask(opts = {}) {
+  asking = opts;
+  page.replaceChildren(header()[0], askView({ token, lang, from: info.from, ...opts, onIn: () => { asking = null; enter(); } }));
+  scrollTo(0, 0);
 }
-function drawMoved() {
-  page.replaceChildren(...header(), h('section', { class: 'card anketa-member' }, h('h2', { class: 'card__title' }, at('movedTitle')),
-    h('p', { class: 'card__text' }, at('movedLead', { name: info.from.name })), h('a', { class: 'btn btn--gold', href: './#/anketa?result' }, at('memberBtn'))));
+
+/** Кабинет открыт — дальше всё в нём. Ответы, данные здесь гостем, переедут с «Соединить». */
+async function enter() {
+  const old = state.id ? { id: state.id, secret: state.secret, answers: state.answers } : answered() ? { answers: state.answers } : null;
+  member = await openMember({
+    page, token, lang: () => lang, info, guest: old, onOwn: drawOwn, top: () => [header()[0]],
+    onMoved: () => { try { localStorage.removeItem(KEY); } catch { /* приватное окно */ } state = { answers: {}, intim: {} }; },
+    onOut: () => { member = null; ask({ start: 'in' }); },
+  });
 }
 
 /** Черновик, начатый до новой анкеты (28.12.2026), — по новой анкете. */
@@ -180,11 +179,10 @@ function migrate() {
   save();
 }
 
-/** «Готово» (join — заявка на доступ): вся анкета вместе с отметками интима. */
-async function submit(btn, err, join = false) {
+/** «Готово»: вся анкета вместе с отметками интима. */
+async function submit(btn, err) {
   if (!state.name?.trim() || !state.gender) { err.textContent = at('guestNeedName'); return; }
   if (!answered()) { err.textContent = at('guestNeedAny'); return; }
-  if (join && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(state.email || '')) { err.textContent = at('guestNeedEmail'); return; }
   err.textContent = '';
   btn.disabled = true;
   const label = btn.textContent;
@@ -193,7 +191,6 @@ async function submit(btn, err, join = false) {
     if (!state.id) sender.touch(); // запись ещё не заведена (связь только появилась)
     if (!await sender.flush()) throw new Error('offline');
     const body = { id: state.id, secret: state.secret, name: state.name.trim(), gender: state.gender, answers: state.answers, intim: state.intim, lang, ...extra() };
-    if (join) Object.assign(body, { join: true, email: state.email, ...(state.phone ? { phone: state.phone } : {}) });
     const r = await api(`/api/anketa/${token}`, body);
     Object.assign(state, { joined: r.joined || state.joined, done: true });
     save();
@@ -252,7 +249,6 @@ function drawForm() {
   page.replaceChildren(
     ...header(),
     h('p', { class: 'help__intro' }, at('guestLead', { name: info.from.name })),
-    state.id ? null : memberCard(), // уже ответил(а) гостем — правит здесь
     h('section', { class: 'card anketa-who' },
       h('label', { class: 'field__label' }, at('guestName')), name, h('p', { class: 'faint' }, at('guestNameLead')),
       /* Анкета — для пары мужчина–женщина (владелец 01.12.2026): пол — противоположный тому, кто прислал, без выбора.
@@ -322,15 +318,12 @@ function drawResult() {
   if (result) nodes.push(secondResultView(result, info.from.name));
   nodes.push(h('button', { type: 'button', class: 'btn btn--ghost btn--block', onclick: () => goTo('second') },
     at(secondStarted() ? 'guestEdit' : 'secondFill')));
-  // Участнику кабинет не предлагаем: он уже есть — перенести ответы туда
-  if (account) nodes.push(memberCard());
-  else if (!state.joined) nodes.push(joinCard());
+  nodes.push(moveCard());
   page.replaceChildren(...nodes);
 }
 
 function draw() {
   paintSide();
-  if (isMine()) { drawOwn(); return; }
   if (mode === 'result') drawResult();
   else if (mode === 'second') drawSecond();
   else drawForm();
@@ -348,6 +341,9 @@ async function start() {
   // Пол — противоположный тому, кто прислал: анкета для пары мужчина–женщина (владелец 01.12.2026)
   if (info.from.gender) state.gender = info.from.gender === 'female' ? 'male' : 'female';
   migrate();
+  if (extraHash.get('pass')) { try { await redeem(extraHash.get('pass')); } catch { extraHash.set('in', '1'); } } // пропуск истёк — войдёт сам
+  if (account()) { await enter(); return; }
+  if (extraHash.get('in')) { ask({ start: 'in' }); return; }
   if (state.id) {
     try {
       const r = await api(`/api/anketa/${token}/${state.id}`, { secret: state.secret, lang });
@@ -356,13 +352,14 @@ async function start() {
       state.intimAsked = r.intimAsked === true;
     } catch (e) {
       if (e.message === 'moved') { drawMoved(); return; }
-      if (e.status === 404) Object.assign(state, { id: null, secret: null, done: false });
+      if (e.status === 404) { Object.assign(state, { id: null, secret: null, done: false }); ask(); return; }
       mode = 'form';
     }
   }
+  if (!state.id) { ask(); return; }
   draw();
   // Прошлый раз ответы не успели уйти (согласие уже было: запись начата) — отправить
-  if (state.dirty && (state.id || state.next)) sender.touch();
+  if (state.dirty) sender.touch();
 }
 
 start();

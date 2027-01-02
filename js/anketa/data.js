@@ -126,7 +126,9 @@ export async function pull() {
   if (!s.sent) { await send(); return changed; }
   // Согласие на новом телефоне — с сервера (там оно уже есть, а здесь ещё «нет»)
   if (remote?.answers?.shareIntim === true && !local().shareIntim) saveLocal({ ...local(), shareIntim: true });
-  if (!Object.keys(s.answers).length && Object.keys(theirs).length) {
+  /* Здесь всё отправлено, а на сервере другое — значит, ответили на другом устройстве или по присланной ссылке (member.js):
+     берём оттуда, иначе следующая правка здесь стёрла бы те ответы (02.01.2027). */
+  if (Object.keys(theirs).length && !sameData(theirs, s.answers)) {
     saveLocal({ ...local(), answers: theirs, sent: true });
     return true;
   }

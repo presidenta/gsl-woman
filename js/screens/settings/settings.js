@@ -27,6 +27,8 @@ import { questMark } from '../../quest/quest.js';
 // Данные рождения для «Карт рождения» — здесь, в «Про меня» (владелец 26.11.2026); хранятся в анкете (js/anketa/)
 import * as anketaData from '../../anketa/data.js';
 import { formView } from '../../anketa/form.js';
+import { at } from '../../anketa/texts.js';
+import * as inbox from '../../anketa/inbox.js';
 import { request } from '../../account/session.js';
 import { shortcutCard } from '../../shortcut/shortcut.js'; // своя кнопка на панели (239)
 
@@ -234,6 +236,10 @@ export function render(view, ctx) {
           save: anketaData.saveNow }) : null;
       })(),
       start.node,
+      h('hr', { class: 'divider' }),
+      // Находят ли меня те, кто отправляет анкету (владелец 02.01.2027: «находить можно всех»); то же — у «Кому отправить»
+      switchRow({ title: at('send.findable'), hint: at('send.findableHint'), checked: inbox.findable(),
+        onChange: (on) => inbox.setFindable(on).catch(() => { toast({ title: at('offline') }); ctx.rerender(); }) }),
     ),
 
     profileCard(ctx),

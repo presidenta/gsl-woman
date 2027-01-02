@@ -5,7 +5,7 @@
    (public.js). Так этот файл не тянет за собой тексты всего приложения: страница гостя грузит только анкету. */
 const RU = {
   plateTitle: 'Главная анкета для двоих', // было «Единая анкета партнёра» (владелец 28.12.2026)
-  searchLead: 'Отправь ссылку тому, с кем познакомилась(ся): он(а) заполнит без входа — и вы сразу увидите, что совпадает',
+  searchLead: 'Отправь ссылку тому, с кем познакомилась(ся): он(а) ответит в своём кабинете — и вы сразу увидите, что совпадает',
   pairLead: 'Что совпало, что попробовать вместе и что обсудить на берегу',
   plateLead: 'Для знакомства и для пары: что совпало, что попробовать вместе, что обсудить на берегу',
   title: 'Главная анкета для двоих',
@@ -37,7 +37,6 @@ const RU = {
   privateNote: 'Видишь ты, а в связанной паре и твой партнёр',
   // Отправка
   sendTitle: 'Отправить анкету',
-  sendLead: 'Своя постоянная ссылка: кто её откроет, заполнит анкету без входа и сразу увидит ваш итог. Итог появится и здесь. Участник GSL откроет её в своём кабинете и поделится готовой анкетой.',
   sendBtn: 'Отправить ссылку',
   copyBtn: 'Скопировать ссылку',
   copied: 'Ссылка скопирована',
@@ -135,7 +134,7 @@ const RU = {
 
 const UA = {
   plateTitle: 'Головна анкета для двох',
-  searchLead: 'Надішли посилання тому, з ким познайомилась(ся): він(вона) заповнить без входу — і ви одразу побачите, що збігається',
+  searchLead: 'Надішли посилання тому, з ким познайомилась(ся): він(вона) відповість у своєму кабінеті — і ви одразу побачите, що збігається',
   pairLead: 'Що збіглося, що спробувати разом і що обговорити на березі',
   plateLead: 'Для знайомства і для пари: що збіглося, що спробувати разом, що обговорити на березі',
   title: 'Головна анкета для двох',
@@ -166,7 +165,6 @@ const UA = {
   list3: ['1', '2', '3'],
   privateNote: 'Бачиш ти, а в пов’язаній парі й твій партнер',
   sendTitle: 'Надіслати анкету',
-  sendLead: 'Своє постійне посилання: хто його відкриє, заповнить анкету без входу й одразу побачить ваш підсумок. Підсумок з’явиться і тут.',
   sendBtn: 'Надіслати посилання',
   copyBtn: 'Скопіювати посилання',
   copied: 'Посилання скопійовано',
@@ -257,7 +255,7 @@ const UA = {
 
 const EN = {
   plateTitle: 'Main questionnaire for two',
-  searchLead: 'Send the link to someone you have met: they fill it in without signing in — and you both see right away what matches',
+  searchLead: 'Send the link to someone you have met: they answer in their own account — and you both see right away what matches',
   pairLead: 'What matches, what to try together and what to discuss up front',
   plateLead: 'For getting acquainted and for couples: what matches, what to try together, what to discuss up front',
   title: 'Main questionnaire for two',
@@ -287,7 +285,6 @@ const EN = {
   list3: ['1', '2', '3'],
   privateNote: 'Seen by you and, in a linked couple, by your partner',
   sendTitle: 'Send the questionnaire',
-  sendLead: 'Your own permanent link: whoever opens it fills in the questionnaire without signing in and sees your result right away. The result also appears here.',
   sendBtn: 'Send the link',
   copyBtn: 'Copy the link',
   copied: 'Link copied',

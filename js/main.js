@@ -58,7 +58,9 @@ import * as later from './later/later.js'; // «Тайный архив» и «�
 import { laterView } from './later/view.js';
 import { again, fine } from './later/again.js';
 import * as anketaScreen from './screens/anketa/anketa.js'; // «Единая анкета партнёра» (js/anketa/, 26.11.2026)
-import { takeInviteLink } from './anketa/invite-link.js';
+import { takeInviteLink, pendingInvite } from './anketa/invite-link.js';
+import * as anketaInbox from './anketa/inbox.js'; // «Тебе прислали анкету» — поверх любого экрана (02.01.2027)
+import { at as anketaText } from './anketa/texts.js';
 import * as dealScreen from './screens/anketa/second.js'; // «Честный тест» — вторая анкета (28.12.2026)
 import * as checkScreen from './checks/checks.js'; // анкеты по идеям книг Ольги Валяевой (js/checks/, 11.12.2026)
 import * as aboutScreen from './share/screen.js'; // «Карты рождения и языки любви» по ссылке (js/share/, 01.12.2026)
@@ -279,7 +281,7 @@ function takeKvantLink() {
   if (!pass || account.current()) return;
   gate = { mode: 'loading', message: '' };
   account.redeem(pass)
-    .then(() => { loadProgram(); sync.now(); live.restart(); })
+    .then(() => { loadProgram(); sync.now(); live.restart(); if (pendingInvite()) router.go('anketa'); })
     .catch((err) => {
       const key = `login.err.${err?.code}`;
       const text = t(key);
@@ -405,7 +407,7 @@ function draw() {
 
   if (!ctx.settings.onboarded) {
     // Пришёл по ссылке-приглашению (js/join-link/) — после первой настройки сразу в «Совместные квесты», там вход по коду
-    onboarding.render(bareScreen(), { onDone: () => { router.go(pendingJoin() ? 'us' : 'today'); draw(); } });
+    onboarding.render(bareScreen(), { onDone: () => { router.go(pendingInvite() ? 'anketa' : pendingJoin() ? 'us' : 'today'); draw(); } });
     return;
   }
 
@@ -588,6 +590,9 @@ stay.start();
 locks.onEvent(news.fromLocks(account.current()?.gender, () => recommended(settings.get().profile).map((l) => l.title)));
 news.setAction('keys', () => openKeys(settings.get().profile));
 news.setChat(() => circles.unread().length); // сообщения в чате — колокольчик тоже красный
+// Прислали анкету: красный колокольчик, строка в новостях; окно — когда приложение открыто и человек не на самой анкете
+news.setInvites(() => anketaInbox.waiting().map((i) => ({ title: anketaText('invite.title', { name: i.from.name }), href: '#/anketa' })));
+anketaInbox.start(() => Boolean(shell?.view.isConnected && account.current() && access.isOpen() && router.currentRoute() !== 'anketa' && !document.querySelector('[data-quiet], .ask-backdrop')));
 cycle.setTop(news.block); // календарь открывается новостями (js/news/)
 news.startServer(); // новости администратора: текст, фото, видео (js/news/server.js, 08.12.2026)
 locks.start(); // ключи и замки: состояние с сервера, день квеста — по отметке задания (js/locks/)
@@ -668,6 +673,7 @@ live.start();
 navigator.serviceWorker?.addEventListener('message', (e) => {
   if (e.data?.type !== 'gsl-push') return;
   circles.wake();
+  anketaInbox.refresh();
   sync.now();
 });
 watchHabits();

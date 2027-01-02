@@ -9,17 +9,19 @@ import { formView } from '../../anketa/form.js';
 import { resultView } from '../../anketa/result.js';
 import { at } from '../../anketa/texts.js';
 import * as later from '../../later/later.js';
+import * as inbox from '../../anketa/inbox.js';
 import { ht } from '../../honest-test/texts.js';
 import { myMarks, setMark, keyOf, ownList, addOwn, removeOwn } from '../../intim/map.js';
 
 /* ЭКРАН «ЕДИНАЯ АНКЕТА ПАРТНЁРА» (#/anketa; #/anketa?result — сразу к «Ответам по моей ссылке»,
    #/anketa?result=<id> — к этому человеку: так открывает уведомление). Владелец 26.11.2026: анкета — в
    «Артефактах» → «Анкеты»; «Наш итог» — с парой и с каждым, кому отправилась анкета, «даже если пара не создана»;
-   «Отправить анкету» — ссылкой, которую человек заполняет без входа (страница anketa.html), «как реферальная».
+   «Отправить анкету» — участнику (имя, логин, почта, №) или ссылкой (страница anketa.html): send.js.
    Модуль — js/anketa/ (README.md). */
 
 const open = new Set(['life']);
-const part = () => later.got('invite'); // анкета по чужой ссылке (js/anketa/invite.js) — загружена к этому экрану
+const part = () => later.got('invite'); // «Прислали анкету» и «Кому отправить» (js/anketa/invite.js, send.js) — загружены к этому экрану
+inbox.onChange(() => { if (here?.view.isConnected) { part()?.inboxChanged(); part()?.sendChanged(); } });
 let results = null; // последний ответ сервера — без мигания при перерисовке
 let loading = false;
 let pulledAt = 0;
@@ -80,7 +82,7 @@ function paintHere() {
   const g = fillingNow();
   here.view.querySelector('#anketa-results')?.replaceWith(resultsCard(here.ctx));
   part()?.paintLive(here.view, g?.result, g?.name);
-  here.bar.replaceChildren(...(here.invite?.waiting() ? [part().consentLine()] : g && part() ? [part().liveBar(g.result, g.name)] : []));
+  here.bar.replaceChildren(...(g && part() ? [part().liveBar(g.result, g.name)] : []));
   here.end.replaceChildren(...(g ? [finishCard(g)] : []));
 }
 function finishCard(g) {
@@ -217,19 +219,17 @@ export function render(view, ctx) {
     data.pull().then((changed) => { if (changed) ctx.rerender(); }).catch(() => {}).finally(() => load(ctx));
   }
   // Прислали чужую ссылку — карточка вверху; согласие дано — итоги спросить сразу
-  const invite = part()?.inviteView({ onShared: () => data.results().then((r) => { results = r; paintHere(); }).catch(() => {}), onPaint: () => { if (here) paintHere(); } });
-  here = { view, ctx, invite, bar: h('div', { class: 'anketa-live-host' }), end: h('div', {}) };
+  const onShared = () => data.results().then((r) => { results = r; paintHere(); }).catch(() => {});
+  const invite = part()?.inviteView({ onShared });
+  here = { view, ctx, bar: h('div', { class: 'anketa-live-host' }), end: h('div', {}) };
   add(view,
     h('h1', { class: 'screen-title' }, at('title')), // название — одно с плашкой (anketa/texts.js)
     h('p', { class: 'help__intro' }, form.lead),
     invite?.node || null,
     h('section', { class: 'card anketa-send' },
       h('h2', { class: 'card__title' }, at('sendTitle')),
-      h('p', { class: 'card__text' }, at('sendLead')),
       h('p', { class: 'card__text anketa-send__who' }, at('sendWho', { part: form.part })), // только противоположному полу (01.12.2026)
-      h('div', { class: 'card__actions' },
-        h('button', { type: 'button', class: 'btn btn--gold', onclick: share }, at('sendBtn')),
-        h('button', { type: 'button', class: 'btn btn--ghost', onclick: copy }, at('copyBtn'))),
+      part()?.sendView({ share, copy, onShared }), // «Участнику» или «По ссылке» (02.01.2027)
       part()?.pasteBox(ctx)),
     resultsCard(ctx),
     here.bar,
@@ -238,7 +238,7 @@ export function render(view, ctx) {
       next: h('a', { class: 'btn btn--gold', href: '#/deal' }, at('stepNext', { title: ht('short') })),
       skip: ['birth'], // данные рождения — в настройках «Про меня» (владелец 26.11.2026: «нелогично, где её вводить»)
       get: data.get,
-      set: (k, v) => { data.set(k, v); invite?.answered(); },
+      set: data.set,
       open,
       /* Карта желаний — прямо здесь (владелец 26.11.2026: «в анкете — только анкета, никуда не переводить»). Отметки те
          же, что в разделе «Интим 18⁺»: одна карта, отмечено здесь — видно и там */

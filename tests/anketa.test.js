@@ -102,11 +102,11 @@ test('чужая ссылка: берётся из вставленного те
   assert.match(at('consent'), /сразу видит твои ответы, комментарии и то, в чём вы совпадаете/);
 });
 
-test('надписи: итог без процентов, гость — заявка и почта', () => {
+test('надписи: итог без процентов, по ссылке — «Ты уже в проекте?»', () => {
   assert.equal(at('totals', { a: 12, b: 3, c: 4 }), 'совпало 12 · попробовать 3 · обсудить 4');
   assert.ok(!/%/.test(at('totals', { a: 1, b: 1, c: 1 })));
   assert.match(at('guestFrom', { name: 'Анна' }), /Анна/);
-  assert.ok(at('joinBtn') && at('guestEmail'));
+  assert.ok(at('in.question') && at('in.no'));
 });
 
 test('стыковка: экран #/anketa, стиль, страница гостя, ссылки из «Анкет», «В поиске», «Знакомства», «Мы»', () => {
@@ -318,4 +318,20 @@ test('«Честный тест» — вторая анкета: после гл
   assert.match(file('../js/anketa/form.js'), /\.\.\.SECOND\]\.includes\(b\.key\)/);
   assert.match(file('../js/anketa/public.js'), /mode === 'second'\) drawSecond\(\)/, 'гость заполняет обе по одной ссылке');
   assert.match(file('../js/together/view.js'), /secondResultView\(p\.result/);
+});
+
+test('отправка участнику и по ссылке — одни слова на трёх языках; согласие — только «Соединить» (владелец 02.01.2027)', async () => {
+  const src = (f) => readFileSync(new URL(`../js/anketa/${f}`, import.meta.url), 'utf8');
+  for (const f of ['texts-send.js', 'texts-guest.js']) {
+    const keys = [...src(f).matchAll(/^ {2}'((?:send|invite|in)\.[A-Za-z]+)':/gm)].map((m) => m[1]);
+    const n = Object.values(Object.groupBy(keys, (k) => k)).map((x) => x.length);
+    assert.ok(keys.length > 30 && n.every((x) => x === 3), `${f}: у каждой надписи три языка`);
+  }
+  // Окно в приложении, карточка на экране и страница по ссылке зовут одинаково
+  for (const f of ['inbox.js', 'invite.js', 'member.js']) {
+    for (const key of ['invite.title', 'invite.rule', 'invite.join']) assert.ok(src(f).includes(`'${key}'`), `${f}: ${key}`);
+  }
+  // Связь создаёт только accept() и кнопка страницы — ответ на вопрос её не создаёт
+  const makers = ['data.js', 'invite.js', 'public.js', 'send.js', 'ask-in.js'].filter((f) => /anketa\/invite\/\$\{[^}]+\}`, *\{/.test(src(f)));
+  assert.deepEqual(makers, []);
 });

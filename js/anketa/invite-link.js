@@ -1,4 +1,4 @@
-import { writeQuiet } from '../core/store.js';
+import { read, writeQuiet } from '../core/store.js';
 import { current } from '../account/session.js';
 
 /* Ссылка на чужую анкету, пришедшая до входа (invite.js): запомнить на телефоне и убрать из адреса. */
@@ -12,6 +12,9 @@ export function tokenFrom(text) {
   const t = /anketa\.html#([A-Za-z0-9_-]+)/.exec(s)?.[1] || s;
   return TOKEN.test(t) ? t : null;
 }
+
+/** Ссылка ждёт входа или первой настройки — после них человеку сразу на анкету (main.js). */
+export const pendingInvite = () => { const v = read(KEY, null); return Boolean(v?.token) && Date.now() - (v.at || 0) < 14 * 24 * 60 * 60 * 1000; };
 
 export function keep(token) {
   writeQuiet(KEY, { token, at: Date.now(), owner: current()?.userId || null });
